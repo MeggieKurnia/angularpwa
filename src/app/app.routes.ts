@@ -11,9 +11,10 @@ export const routes: Routes = [
 	 	component: Home,
 	 	canActivate: [authGuard],
 	 	children:[
+	 		{path: '', component: Profile },
 	 		{path:'welcome', component: Profile},
-	 		{path: '', redirectTo: 'welcome', pathMatch: 'full' }
+	 		
 	 	]
 	},
-	{ path: '**', redirectTo: 'login', pathMatch: 'full' }
+	{ path: '**', redirectTo: '' }
 ];

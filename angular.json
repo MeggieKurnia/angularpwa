@@ -36,14 +36,6 @@
               "src/assets/vendor/css/pages/page-auth.css"
             ],
             "scripts": [
-              // "src/assets/vendor/js/helpers.js",
-              // "src/assets/js/config.js",
-              // "src/assets/vendor/libs/jquery/jquery.js",
-              // "src/assets/vendor/libs/popper/popper.js",
-              // "src/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js",
-              // "src/assets/vendor/js/menu.js",
-              // "src/assets/vendor/libs/apex-charts/apexcharts.js",
-              // "src/assets/js/main.js",
             ],
             "server": "src/main.server.ts",
             "outputMode": "server",
@@ -53,6 +45,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
