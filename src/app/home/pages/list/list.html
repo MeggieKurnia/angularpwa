@@ -1,0 +1,27 @@
+<div class="card">
+  <div class="card-body">
+  	<div *ngIf="loading()" class="skeleton" style="width:30vh; height:7vh; margin-bottom:10px;"></div>
+    <h5 class="card-title" *ngIf="!loading()">List Of {{title()}}</h5>
+	<ng-container *ngIf="loading();">
+		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
+	</ng-container>
+    <div class="table table-responsive" *ngIf="!loading()">
+    	<table class="table table-striped">
+    		<thead>
+	    		<tr>
+	    			<th>Nama</th>
+	    			<th>Alamat</th>
+	    			<th>No Handphone</th>
+	    		</tr>
+    		</thead>
+    		<tbody>
+	    		<tr *ngFor="let d of [0,1,2,3,4,5]; let i = index">
+	    			<td>Nama {{i+1}}</td>
+	    			<td>Alamat {{i+1}}</td>
+	    			<td>No Handphone {{i+1}}</td>
+	    		</tr>
+    		</tbody>
+    	</table>
+    </div>
+</div>
+</div>

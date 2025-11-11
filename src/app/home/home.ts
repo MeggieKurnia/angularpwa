@@ -1,19 +1,24 @@
 import { Component, inject, PLATFORM_ID , OnInit, OnDestroy, AfterViewInit} from '@angular/core';
 import {  RouterModule,RouterOutlet } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
+import { Sidebar } from './sidebar/sidebar';
 
 declare var $: any;
 @Component({
   selector: 'app-home',
-  imports: [RouterOutlet,RouterModule],
+  imports: [RouterOutlet,RouterModule,Sidebar],
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
 })
 export class Home implements OnInit, OnDestroy,AfterViewInit{
    private platformId = inject(PLATFORM_ID);
    private scripts: HTMLScriptElement[] = [];
-
-  ngOnInit(){}
+   user?: Record<string,any>;
+  ngOnInit(){
+    if(typeof window !== 'undefined'){
+      this.user = JSON.parse(localStorage.getItem("user")!);
+    }
+  }
 
   ngAfterViewInit(){
     if (isPlatformBrowser(this.platformId)) {
@@ -44,12 +49,11 @@ export class Home implements OnInit, OnDestroy,AfterViewInit{
     // Load semua script berurutan
     scripts.reduce((p, src) => p.then(() => loadScript(src)), Promise.resolve())
       .then(() => {
-        console.log('Semua script sudah siap!');
-
         $(document).ready(() => {
-          console.log('DOM siap!');
           (window as any)['Helpers']?.setAutoUpdate(true);
-          
+          $('.menu-link').click(()=>{
+            $('.customizer-hide').removeClass('layout-menu-expanded');
+          });
         });
       })
       .catch(err => console.error(err));

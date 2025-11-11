@@ -12,8 +12,6 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 app.use(express.json());
 app.use(cookieParser());
 
-// const API_HOST = environment.url_api+":"+environment.portApi;
-
 /* API Proxy */
 app.post('/api/:type', async (req, res) => {
   try {
@@ -55,6 +53,11 @@ app.post('/api/:type', async (req, res) => {
   }
 });
 
+app.get('/api/listof/:param', async(req,res)=>{
+  console.log(req.params.param);
+  res.json({status:true});
+});
+
 app.get('/me', (req, res) => {
   if (req.cookies?.sess_express) {
     return res.json({ status: true });
@@ -62,14 +65,12 @@ app.get('/me', (req, res) => {
   return res.json({ status: false });
 });
 
-/* Static (PWA assets) */
 app.use(express.static(browserDistFolder, {
   maxAge: '1y',
   index: false,
   redirect: false,
 }));
 
-/* ✅ Single SSR Handler — The one that must run for all Angular routes */
 app.use((req, res, next) => {
   angularApp
     .handle(req)
@@ -79,7 +80,6 @@ app.use((req, res, next) => {
     .catch(next);
 });
 
-/* Start server */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = environment.port || 4000;
   app.listen(port, () => {

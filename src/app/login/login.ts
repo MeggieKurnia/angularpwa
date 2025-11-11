@@ -58,7 +58,11 @@ export class Login implements AfterViewInit{
     this.loginForm = this.fb.group({
       email: ['', [Validators.required]],
       password: ['', [Validators.required]]
-    })
+    });
+    const user = localStorage.getItem("user")!;
+    if(user){
+      localStorage.removeItem("user");
+    }
   }
 
   async onSubmit(){
@@ -68,7 +72,8 @@ export class Login implements AfterViewInit{
     const {email,password} = this.loginForm.value;
     var req = await this.service.onLogin(email,password);
     if((req as any)['status'] == true){
-      console.log("OK");
+      const user = (req as any).data;
+      localStorage.setItem("user",JSON.stringify((req as any)['data']['user']));
       this.router.navigate(['welcome']);
     }else{
       alert("ERROR LOGIN");

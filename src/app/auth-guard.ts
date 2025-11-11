@@ -15,7 +15,6 @@ export const authGuard: CanActivateFn = async (route, state) => {
     const router = inject(Router);
     const cek = await service.onCeklogin();
     const res = await cek.json();
-    console.log(state.url);
     if(res.status){
       if(state.url == "/login" || state.url == "/"){
         return router.parseUrl('/welcome');
