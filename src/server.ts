@@ -55,7 +55,37 @@ app.post('/api/:type', async (req, res) => {
 
 app.get('/api/listof/:param', async(req,res)=>{
   console.log(req.params.param);
-  res.json({status:true});
+  var endpoint = '';
+  if(req.params.param == 'outlet'){
+    endpoint = 'outlet/view';
+  }
+  if(!endpoint){
+    res.status(200).json({status:false});
+  }else{
+    const token = req.cookies?.sess_express;
+    const api = environment.url_api+':'+environment.portApi+environment.version_api;
+    const url = api+endpoint;
+    const data = await fetch(url, {
+                                    headers: {
+                                      'Content-Type':'application/json',
+                                      'Authorization':'Bearer '+token
+                                    },
+                                    method:'POST',
+                                    body:JSON.stringify({search:''})
+                                  }
+                            );
+    const resp = await data.json();
+    if(typeof resp['status'] !== 'undefined'){
+      res.status(resp['code']).json(resp);
+    }else{
+      res.status(200).json({status:false});
+    }
+  }
+});
+
+app.get('/logout',(req,res)=>{
+  res.clearCookie('sess_express');
+  res.status(200).json({status:true});
 });
 
 app.get('/me', (req, res) => {

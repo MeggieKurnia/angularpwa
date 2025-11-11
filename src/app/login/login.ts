@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 
 
 declare var $: any;
+
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule, CommonModule],
@@ -21,37 +22,19 @@ export class Login implements AfterViewInit{
   private platformId = inject(PLATFORM_ID);
   private scripts: HTMLScriptElement[] = [];
 
-   ngAfterViewInit(){
+  ngAfterViewInit(){
     if (isPlatformBrowser(this.platformId)) {
-    const scripts = [
-      '/assets/vendor/js/helpers.js',
-      '/assets/vendor/libs/jquery/jquery.js',
-      '/assets/vendor/js/bootstrap.js',
-      '/assets/js/main.js'
-    ];
-
-    // Fungsi untuk load script satu per satu
-    const loadScript = (src: string) => {
-      return new Promise<void>((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.async = false;
-        script.onload = () => resolve();
-        script.onerror = () => reject(`Failed to load ${src}`);
-        document.body.appendChild(script);
+      $(document).ready(()=>{
+        setTimeout(()=>{
+          this.reInitjs();
+        },100)
       });
-    };
-
-    // Load semua script berurutan
-    scripts.reduce((p, src) => p.then(() => loadScript(src)), Promise.resolve())
-      .then(() => {
-        $(document).ready(() => {
-          (window as any)['Helpers']?.setAutoUpdate(true);
-          
-        });
-      })
-      .catch(err => console.error(err));
+    }
   }
+
+  reInitjs():void{
+    const helper = (window as any).Helpers;
+    helper.initPasswordToggle();
   }
 
   constructor(){
@@ -59,9 +42,11 @@ export class Login implements AfterViewInit{
       email: ['', [Validators.required]],
       password: ['', [Validators.required]]
     });
-    const user = localStorage.getItem("user")!;
-    if(user){
-      localStorage.removeItem("user");
+    if (isPlatformBrowser(this.platformId)) {
+      const user = localStorage.getItem("user")!;
+      if(user){
+        localStorage.removeItem("user");
+      }
     }
   }
 

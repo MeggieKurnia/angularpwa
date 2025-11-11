@@ -6,19 +6,22 @@
 		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
 	</ng-container>
     <div class="table table-responsive" *ngIf="!loading()">
-    	<table class="table table-striped">
+    	<div class="center-title" *ngIf="data() == null">
+    		<p class="text-center">{{header()?.[0]}}</p>
+    	</div>
+    	<table class="table table-striped" *ngIf="data() != null">
     		<thead>
 	    		<tr>
-	    			<th>Nama</th>
-	    			<th>Alamat</th>
-	    			<th>No Handphone</th>
+	    			<th *ngFor="let h of header()">{{h.replaceAll("_"," ")}}</th>
 	    		</tr>
     		</thead>
     		<tbody>
-	    		<tr *ngFor="let d of [0,1,2,3,4,5]; let i = index">
-	    			<td>Nama {{i+1}}</td>
-	    			<td>Alamat {{i+1}}</td>
-	    			<td>No Handphone {{i+1}}</td>
+	    		<tr *ngFor="let d of data() let i = index">
+	    				<td *ngFor="let x of key;">
+	    					<span *ngIf="x != 'action'">{{callbackRender(d,x)}}</span>
+
+	    					<app-action *ngIf="x == 'action'" [data]="callbackRender(d,x)"></app-action> 
+	    				</td>
 	    		</tr>
     		</tbody>
     	</table>

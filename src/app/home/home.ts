@@ -1,7 +1,8 @@
-import { Component, inject, PLATFORM_ID , OnInit, OnDestroy, AfterViewInit} from '@angular/core';
-import {  RouterModule,RouterOutlet } from '@angular/router';
+import { Component, inject, PLATFORM_ID , OnInit, AfterViewInit} from '@angular/core';
+import {  RouterModule,RouterOutlet, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { Sidebar } from './sidebar/sidebar';
+import { AuthService } from '../auth-service';
 
 declare var $: any;
 @Component({
@@ -10,10 +11,13 @@ declare var $: any;
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
 })
-export class Home implements OnInit, OnDestroy,AfterViewInit{
+export class Home implements OnInit,AfterViewInit{
    private platformId = inject(PLATFORM_ID);
    private scripts: HTMLScriptElement[] = [];
+   private router = inject(Router);
    user?: Record<string,any>;
+   srvlogin = inject(AuthService)
+
   ngOnInit(){
     if(typeof window !== 'undefined'){
       this.user = JSON.parse(localStorage.getItem("user")!);
@@ -22,46 +26,118 @@ export class Home implements OnInit, OnDestroy,AfterViewInit{
 
   ngAfterViewInit(){
     if (isPlatformBrowser(this.platformId)) {
-    const scripts = [
-      '/assets/vendor/js/helpers.js',
-      '/assets/js/config.js',
-      '/assets/vendor/libs/jquery/jquery.js',
-      '/assets/vendor/libs/popper/popper.js',
-      '/assets/vendor/js/bootstrap.js',
-      '/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js',
-      '/assets/vendor/js/menu.js',
-      '/assets/vendor/libs/apex-charts/apexcharts.js',
-      '/assets/js/main.js'
-    ];
-
-    // Fungsi untuk load script satu per satu
-    const loadScript = (src: string) => {
-      return new Promise<void>((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.async = false;
-        script.onload = () => resolve();
-        script.onerror = () => reject(`Failed to load ${src}`);
-        document.body.appendChild(script);
+      $(document).ready(()=>{
+        setTimeout(()=>{
+          this.reInitJs();
+        },100)
       });
+    }
+  }
+
+  reInitJs():void{
+    try {
+     var helper = (window as any).Helpers;
+     const layoutMenuElements = Array.from(document.querySelectorAll<HTMLElement>('#layout-menu'));
+      layoutMenuElements.forEach(function (element: HTMLElement) {
+        const menux = (window as any).Menu;
+        const menu = new menux(element, {
+          orientation: 'vertical',
+          closeChildren: false
+        });
+
+        // Change parameter to true if you want scroll animation
+        helper.scrollToActive(false);
+        helper.mainMenu = menu;
+     });
+
+     let menuToggler = document.querySelectorAll('.layout-menu-toggle');
+      menuToggler.forEach(item => {
+        item.addEventListener('click', event => {
+          event.preventDefault();
+          helper.toggleCollapsed();
+        });
+     });
+
+     const layoutMenu = document.getElementById('layout-menu');
+      if (layoutMenu) {
+        this.delay(layoutMenu, () => {
+          if (!helper.isSmallScreen()! ) {
+            const toggleEl = document.querySelector('.layout-menu-toggle') as HTMLElement | null;
+            if (toggleEl) {
+              toggleEl.classList.add('d-block');
+            }
+          }
+        });
+      }
+
+     const accordionActiveFunction = (e: Event) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+
+        const item = target.closest('.accordion-item') as HTMLElement | null;
+        if (!item) return;
+
+        if (e.type === 'show.bs.collapse') {
+          item.classList.add('active');
+        } else if (e.type === 'hide.bs.collapse') {
+          item.classList.remove('active');
+        }
+      };
+
+      const accordionElements = Array.from(document.querySelectorAll<HTMLElement>('.accordion'));
+
+      accordionElements.forEach((accordionEl) => {
+        accordionEl.addEventListener('show.bs.collapse', accordionActiveFunction);
+        accordionEl.addEventListener('hide.bs.collapse', accordionActiveFunction);
+      });
+
+      const fd = document.getElementById('layout-menu') as HTMLElement | null;
+      if (fd) {
+        this.delay(fd, function () {
+          // not for small screen
+          if (!helper.isSmallScreen()) {
+            var r = document.querySelector('.layout-menu-toggle') as HTMLElement | null;
+            if(r){
+              r.classList.add('d-block');
+            }
+          }
+        });
+      }
+     helper.setAutoUpdate(true);
+    } catch (e) {
+      console.error(' Sneat reinit failed:', e);
+    }
+  }
+
+  delay(elem: HTMLElement, callback: () => void): void {
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+
+    elem.onmouseenter = () => {
+      const helper = (window as any).Helpers;
+      if (!helper.isSmallScreen()) {
+        timeout = setTimeout(callback, 300);
+      } else {
+        timeout = setTimeout(callback, 0);
+      }
     };
 
-    // Load semua script berurutan
-    scripts.reduce((p, src) => p.then(() => loadScript(src)), Promise.resolve())
-      .then(() => {
-        $(document).ready(() => {
-          (window as any)['Helpers']?.setAutoUpdate(true);
-          $('.menu-link').click(()=>{
-            $('.customizer-hide').removeClass('layout-menu-expanded');
-          });
-        });
-      })
-      .catch(err => console.error(err));
-  }
-  }
+    elem.onmouseleave = () => {
+      const toggleEl = document.querySelector('.layout-menu-toggle') as HTMLElement | null;
+      if (toggleEl) toggleEl.classList.remove('d-block');
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+    };
+ }
 
-  ngOnDestroy() {
-    //this.scripts.forEach(s => s.remove());
+  onLogout(){
+    this.srvlogin.onLogout().then(async (res: any)=>{
+      const data = await res.json();
+      if(data.status){
+        this.router.navigate(['/login']);
+      }
+    })
   }
 
 }

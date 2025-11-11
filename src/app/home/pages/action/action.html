@@ -1,0 +1,7 @@
+<div class="demo-inline-spacing">
+@for (x of data?.['action']; track $index) {
+  <button [ngClass]="'btn btn-' + (config[x]['color'])+ ' rounded-pill'">{{config[x]['txt']}}</button>
+}@empty {
+  <div>-</div>
+}
+</div>

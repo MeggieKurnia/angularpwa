@@ -11,4 +11,10 @@ export class AuthService {
     });
     //return this.http.get("/me",{ withCredentials: true });
   }
+
+  async onLogout(){
+    return await fetch(`${window.location.origin}/logout`, {
+      credentials: 'include'
+    });
+  }
 }
