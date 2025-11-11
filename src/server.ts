@@ -56,8 +56,13 @@ app.post('/api/:type', async (req, res) => {
 app.get('/api/listof/:param', async(req,res)=>{
   console.log(req.params.param);
   var endpoint = '';
-  if(req.params.param == 'outlet'){
-    endpoint = 'outlet/view';
+  const avail = ['outlet','customer'];
+  if(avail.includes(req.params.param)){
+    if(req.params.param == 'outlet'){
+      endpoint = 'outlet/view';
+    }else if(req.params.param == 'customer'){
+      endpoint = 'customer/view';
+    }
   }
   if(!endpoint){
     res.status(200).json({status:false});
@@ -86,6 +91,25 @@ app.get('/api/listof/:param', async(req,res)=>{
 app.get('/logout',(req,res)=>{
   res.clearCookie('sess_express');
   res.status(200).json({status:true});
+});
+
+//delete
+app.delete('/api/delete/:type/:param',async(req,res)=>{
+  const t = req.params.type;
+  if(t == 'customer'){
+    const token = req.cookies?.sess_express;
+    const api = environment.url_api+':'+environment.portApi+environment.version_api;
+    const url = api+'customer/remove/'+req.params.param;
+    const resp = await fetch(url,{headers:{'Authorization':'Bearer '+token},method:'DELETE'});
+    const js = await resp.json();
+    if(typeof js['status'] !== 'undefined'){
+      res.status(js['code']).json(js);
+    }else{
+      res.status(500).json({status:false,code:500});
+    }
+  }else{
+    res.status(404).send();
+  }
 });
 
 app.get('/me', (req, res) => {

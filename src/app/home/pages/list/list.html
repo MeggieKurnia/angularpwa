@@ -20,7 +20,8 @@
 	    				<td *ngFor="let x of key;">
 	    					<span *ngIf="x != 'action'">{{callbackRender(d,x)}}</span>
 
-	    					<app-action *ngIf="x == 'action'" [data]="callbackRender(d,x)"></app-action> 
+	    					<app-action *ngIf="x == 'action'" [data]="callbackRender(d,x)" (handlerAct)=
+	    					"actHandler($event)"></app-action> 
 	    				</td>
 	    		</tr>
     		</tbody>

@@ -13,8 +13,19 @@ export class AuthService {
   }
 
   async onLogout(){
-    return await fetch(`${window.location.origin}/logout`, {
-      credentials: 'include'
+    return new Promise(async(res,rej)=>{
+      const logout = await fetch(`${window.location.origin}/logout`, {
+        credentials: 'include'
+      });
+      const j = await logout.json();
+      if(j.status){
+        localStorage.removeItem("user");
+        res(true);
+      }else{
+        rej(false);
+      }
+
     });
+
   }
 }

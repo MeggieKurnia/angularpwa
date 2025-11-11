@@ -133,11 +133,8 @@ export class Home implements OnInit,AfterViewInit{
 
   onLogout(){
     this.srvlogin.onLogout().then(async (res: any)=>{
-      const data = await res.json();
-      if(data.status){
         this.router.navigate(['/login']);
-      }
-    })
+    });
   }
 
 }

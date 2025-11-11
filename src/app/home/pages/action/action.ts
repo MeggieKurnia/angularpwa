@@ -1,5 +1,7 @@
-import { Component, Input,OnInit } from '@angular/core';
+import { Component, Input,OnInit, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ListService } from '../list/list-service';
+
 @Component({
   selector: 'app-action',
   imports: [CommonModule],
@@ -8,6 +10,7 @@ import { CommonModule } from '@angular/common';
 })
 export class Action implements OnInit{
   @Input() data?:Record<string,any>;
+  @Output() handlerAct = new EventEmitter<{type: string; data:any}>();
   config:Record<string,Record<string,any>> = {
     delete:{
       "color":"danger",
@@ -23,7 +26,14 @@ export class Action implements OnInit{
     }
   };
   ngOnInit(){
-    console.log(this.data);
+  }
+
+  act(type: string){
+    if(type == 'delete'){
+      //this.service.onDeleteData(this.data?.['data']);
+      const data = this.data?.['data'];
+      this.handlerAct.emit({type:type,data:data})
+    }
   }
 
 }

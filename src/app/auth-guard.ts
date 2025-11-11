@@ -6,6 +6,7 @@ import { map,tap } from 'rxjs/operators';
 
 
 export const authGuard: CanActivateFn = async (route, state) => {
+  console.log("AUTH GUARG");
   const platformId = inject(PLATFORM_ID);
   if (!isPlatformBrowser(platformId)) {
     return true;
