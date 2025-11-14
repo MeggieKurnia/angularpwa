@@ -1,13 +1,13 @@
-import { Component, inject, PLATFORM_ID , OnInit, AfterViewInit} from '@angular/core';
+import { Component, inject, PLATFORM_ID , OnInit, AfterViewInit, signal} from '@angular/core';
 import {  RouterModule,RouterOutlet, Router } from '@angular/router';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, CommonModule} from '@angular/common';
 import { Sidebar } from './sidebar/sidebar';
 import { AuthService } from '../auth-service';
 
 declare var $: any;
 @Component({
   selector: 'app-home',
-  imports: [RouterOutlet,RouterModule,Sidebar],
+  imports: [RouterOutlet,RouterModule,Sidebar, CommonModule],
   templateUrl: './home.html',
   styleUrls: ['./home.css'],
 })
@@ -17,10 +17,14 @@ export class Home implements OnInit,AfterViewInit{
    private router = inject(Router);
    user?: Record<string,any>;
    srvlogin = inject(AuthService)
+   loading = signal(true);
 
   ngOnInit(){
     if(typeof window !== 'undefined'){
-      this.user = JSON.parse(localStorage.getItem("user")!);
+      const local = localStorage.getItem("user");
+      if(local){
+        this.user = JSON.parse(local);
+      }
     }
   }
 
@@ -28,6 +32,7 @@ export class Home implements OnInit,AfterViewInit{
     if (isPlatformBrowser(this.platformId)) {
       $(document).ready(()=>{
         setTimeout(()=>{
+          this.loading.set(false);
           this.reInitJs();
         },100)
       });
@@ -103,7 +108,9 @@ export class Home implements OnInit,AfterViewInit{
           }
         });
       }
+     helper.init();
      helper.setAutoUpdate(true);
+     helper.setCollapsed(true, false);
     } catch (e) {
       console.error(' Sneat reinit failed:', e);
     }

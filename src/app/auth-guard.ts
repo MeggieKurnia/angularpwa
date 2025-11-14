@@ -6,7 +6,6 @@ import { map,tap } from 'rxjs/operators';
 
 
 export const authGuard: CanActivateFn = async (route, state) => {
-  console.log("AUTH GUARG");
   const platformId = inject(PLATFORM_ID);
   if (!isPlatformBrowser(platformId)) {
     return true;
@@ -19,12 +18,10 @@ export const authGuard: CanActivateFn = async (route, state) => {
     if(res.status){
       if(state.url == "/login" || state.url == "/"){
         return router.parseUrl('/welcome');
-        return false;
       }
     }else{
       if(state.url !== "/login"){
         return router.parseUrl('/login');
-        return false;
       }
     }
     return true;

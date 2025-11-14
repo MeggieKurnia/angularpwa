@@ -1,18 +1,25 @@
 <div class="card">
   <div class="card-body">
   	<div *ngIf="loading()" class="skeleton" style="width:30vh; height:7vh; margin-bottom:10px;"></div>
-    <h5 class="card-title" *ngIf="!loading()">List Of {{title()}}</h5>
+    <h5 class="card-title" *ngIf="!loading()">List of {{ucTitle()}}</h5>
 	<ng-container *ngIf="loading();">
 		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
 	</ng-container>
-    <div class="table table-responsive" *ngIf="!loading()">
+    <div *ngIf="useCreate()">
+  			<button class="btn btn-info" (click)="createForm()">
+  				<span class="icon-base bx bx-plus-circle me-1"></span>Create
+  			</button>
+  	</div>
+    <div class="table table-responsive" *ngIf="!loading()" style="margin-top: 30px;">
+
     	<div class="center-title" *ngIf="data() == null">
     		<p class="text-center">{{header()?.[0]}}</p>
     	</div>
+    	
     	<table class="table table-striped" *ngIf="data() != null">
     		<thead>
 	    		<tr>
-	    			<th *ngFor="let h of header()">{{h.replaceAll("_"," ")}}</th>
+	    			<th *ngFor="let h of header()">{{callbackHeader(h)}}</th>
 	    		</tr>
     		</thead>
     		<tbody>

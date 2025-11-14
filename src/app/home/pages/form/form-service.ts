@@ -1,0 +1,43 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient,HttpHeaders } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FormService {
+  
+  http = inject(HttpClient);
+
+  async onSubmitForm(type: string, body: any){
+    try{
+       const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json'
+          }),
+          withCredentials:true
+        };
+        console.log(body);
+      return await firstValueFrom(this.http.post("/api/"+type,body,httpOptions));
+    }catch(er){
+      return {status:false};
+    }
+  }
+
+  async onGetById(id: string, slug:string){
+    try{
+      const req: any = await firstValueFrom(this.http.get("/api/get/get-"+slug+"-"+id,{withCredentials:true}));
+      if(typeof req.status !== 'undefined' && typeof req.data !== 'undefined'){
+        if(req['status']){
+          return req['data'][0];
+        }else{
+          return false;
+        }
+      }
+      return false;
+    }catch(er){
+      return false;
+    }
+  }
+
+}

@@ -25,12 +25,19 @@ export class Action implements OnInit{
       "txt":"Add"
     }
   };
+
+
   ngOnInit(){
   }
 
   act(type: string){
     if(type == 'delete'){
-      //this.service.onDeleteData(this.data?.['data']);
+      const confim = window.confirm('Yakin mau hapus data ?');
+      if(confim){
+        const data = this.data?.['data'];
+        this.handlerAct.emit({type:type,data:data})
+      }
+    }else{
       const data = this.data?.['data'];
       this.handlerAct.emit({type:type,data:data})
     }

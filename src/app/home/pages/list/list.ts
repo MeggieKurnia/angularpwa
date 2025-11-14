@@ -1,16 +1,20 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, signal, AfterViewInit } from '@angular/core';
+import { CommonModule, formatDate, registerLocaleData} from '@angular/common';
 import { ActivatedRoute,Router } from '@angular/router';
 import { ListService } from './list-service';
 import { Action } from '../action/action';
 import { AuthService } from '../../../auth-service';
+import localeId from '@angular/common/locales/id';
+
+registerLocaleData(localeId, 'id-ID');
+
 @Component({
   selector: 'app-list',
   imports: [CommonModule, Action],
   templateUrl: './list.html',
   styleUrl: './list.css',
 })
-export class List implements OnInit {
+export class List implements OnInit, AfterViewInit {
  loading = signal(false);
  title = signal<string | null>(null);
  route = inject(ActivatedRoute);
@@ -20,6 +24,7 @@ export class List implements OnInit {
  header = signal<string[] | null>(null);
  data = signal<any | null>(null);
  key?:string[];
+ useCreate = signal(false);
 
  ngOnInit(){
   this.getData();
@@ -28,7 +33,8 @@ export class List implements OnInit {
  getData(){
     this.route.paramMap.subscribe(params => {
       const slug = params.get("slug")!;
-      this.loading.set(true);setTimeout(()=>{
+      this.loading.set(true);
+      setTimeout(()=>{
         this.service.onGetList(slug!).then((v: any)=> {
           this.title.set(slug);
           this.loading.set(false);
@@ -38,16 +44,22 @@ export class List implements OnInit {
               if(slug == 'outlet'){
                 this.key = this.key.filter(k => !['updated_at','outlet_id'].includes(k));
               }
+              if(slug == "customer"){
+                this.key = this.key.filter(k => !['customer_id'].includes(k));
+              }
               this.key.push("action");
               this.header.set(this.key);
               this.data.set(v['data']);
+              this.useCreate.set(true);
             }else{
               this.header.set(["Data Tidak Ditemukan"]);
               this.data.set(null);
+              this.useCreate.set(false);
             }
           }else{
             this.header.set(["Data Tidak Ditemukan"]);
             this.data.set(null);
+            this.useCreate.set(false);
           }
         }).catch((err: any)=>{
           if(err.status === 401){
@@ -61,8 +73,22 @@ export class List implements OnInit {
     });
  }
 
+ ngAfterViewInit(){
+ }
+
+
+
  range(n: number) {
   return Array.from({ length: n });
+ }
+
+ callbackHeader(title:string):string{
+  if(this.title() == 'outlet'){
+    if(title == "outlet_code") return "Kode Outlet";
+    else if(title == "outlet_name") return "Nama Outlet";
+    else if(title == "created_at") return "Created At";
+  }
+  return title.replaceAll("_"," ");
  }
 
  callbackRender(arr:any, kys: string){
@@ -72,11 +98,15 @@ export class List implements OnInit {
     }else{
       return {action:['delete','edit'], data:arr};
     }
-    // const x = this.header();
-    // const d = x?.filter(k => k != 'action');
-    // //console.log(d);
-    // this.header.set(d!);
-    //return {};
+  }
+  if(this.title() == 'outlet'){
+    if(kys == 'created_at'){
+      const vl = arr[kys];
+      if(!vl) return "-";
+      const dt = new Date(vl);
+      const format = formatDate(dt, "EEEE dd MMM yyyy HH:mm:ss","id-ID")
+      return format;
+    }
   }
   return arr[kys];
  }
@@ -85,13 +115,34 @@ export class List implements OnInit {
   if(event.type === 'delete'){
     if(this.title() == 'customer'){
       this.service.onDeleteData(this.title(), event.data['phone']).then((v:any)=>{
-        console.log(v);
         this.getData();
       });
     }else{
       alert('Belum tersedia');
     }
+  }else if(event.type == 'edit'){
+    const slugx = this.title()!;
+    let id = '';
+    if(slugx == 'outlet'){
+      id = event.data['outlet_id'];
+    }else if(slugx == 'customer'){
+      id = event.data['customer_id'];
+    }
+    this.router.navigate([`dynamic/${slugx}/form/edit/${id}`]);
   }
  }
+
+
+ createForm(){
+    const frm = this.title();
+    if(frm){
+      this.router.navigate([`dynamic/${frm}/form/create`]);
+    }
+ }
+
+ ucTitle() {
+    const txt = this.title()!;
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  }
 
 }

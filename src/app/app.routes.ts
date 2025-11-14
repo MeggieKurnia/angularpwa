@@ -5,16 +5,21 @@ import { Profile } from './home/pages/profile/profile';
 import { authGuard } from './auth-guard';
 import { loginGuard } from './login-guard';
 import { List } from './home/pages/list/list';
+import { Form } from './home/pages/form/form';
 export const routes: Routes = [
 	{ path: 'login', component: Login, canActivate: [loginGuard] },
 	{ 
 		path: '',
 	 	component: Home,
 	 	canActivate: [authGuard],
+	 	canActivateChild:[authGuard],
 	 	children:[
 	 		{path: '', component: Profile },
 	 		{path:'welcome', component: Profile},
-	 		{path:'dynamic/:slug/list', component: List}
+	 		{path:'dynamic/:slug/list', component: List},
+	 		{path:'dynamic/:slug/form/:type',component: Form},
+	 		{path:'dynamic/:slug/form/:type/:id',component: Form},
+
 	 		
 	 	]
 	},

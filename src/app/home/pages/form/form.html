@@ -1,0 +1,34 @@
+<div class="card">
+	<div class="card-body">
+		<div class="card-title" style="color: blue; cursor: pointer;" (click)="back()">
+			<span class="icon-base bx bx-caret-left me-1"></span> Back To List {{ucfirst(slug)}}
+		</div>
+		<div class="card-title">{{formName}}</div>
+		<div class="text-center" *ngIf="isloading()">
+			<div class="skeleton" *ngFor="let d of [0,1,2,3,4,5]" style="width: 100%; height: 20px; margin-top: 20px;"></div>
+		</div>
+		<form [formGroup]="formData" method="POST" (ngSubmit)="submitForm()" *ngIf="!isloading()">
+			<input type="hidden" [value]="idform" *ngIf="idform" formControlName="id">
+			<div class="mb-4" *ngFor="let f of fields">
+			 
+			  <label class="form-label">{{f.label}}</label>
+
+
+			  <!-- SELECT -->
+			  <select *ngIf="f.type == 'select'" [formControlName]="f.key" class="form-control">
+			  	{{ f.key }} : {{ formData.get(f.key)?.value }}
+			  		<option *ngFor="let s of f.option" [value]="s.value">{{s.title}}</option>
+			  </select>
+
+			  <!-- TEXT,PASSWORD, DATE -->
+			  <input *ngIf="['text','password','date'].includes(f.type)" [type]="f.type" class="form-control" placeholder="" [formControlName]="f.key" />
+
+			  <!-- TEXTAREA -->
+			  <textarea *ngIf="f.type == 'textarea'" class="form-control" [formControlName]="f.key"></textarea>
+			</div>
+			<div>
+				<button class="btn btn-danger" [disabled]="!formData.valid">{{typeForm == 'create' ? "Create" : "Update"}}</button>
+			</div>
+		</form>
+	</div>
+</div>

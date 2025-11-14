@@ -2,8 +2,14 @@
     <div class="layout-wrapper layout-content-navbar">
       <div class="layout-container">
         <!-- Menu -->
-
-       <app-sidebar [data]="user"></app-sidebar>
+       <aside id="layout-menucc" *ngIf="loading()" class="layout-menu menu-vertical menu bg-menu-theme">
+            <ul class="menu-inner py-1" style="margin-top: 10px;">
+              <li *ngFor="let d of [0,1,2,3,4,5,6,7,8,9,10]" class="menu-item">
+                  <a class="skeleton menu-link" style="width:20; height: 15px; margin-bottom: 5px;"></a>
+              </li>
+            </ul>
+      </aside>
+       <app-sidebar [data]="user" *ngIf="!loading()"></app-sidebar>
         <!-- / Menu -->
 
         <!-- Layout container -->
@@ -22,7 +28,12 @@
 
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
-              <div class="navbar-nav align-items-center">
+              <div class="navbar-nav align-items-center" *ngIf="loading()">
+                <div class="nav-item d-flex align-items-center">
+                  <div class="skeleton" style="width:250px; height: 20px;"></div>
+                </div>
+              </div>
+              <div class="navbar-nav align-items-center" *ngIf="!loading()">
                 <div class="nav-item d-flex align-items-center">
                   Welcome, {{user?.['username'] || null}}
                 </div>
@@ -90,7 +101,16 @@
               </ul>
             </div>
           </nav>
-          <div class="content-wrapper">
+          <div class="content-wrapper" *ngIf="loading()">
+            <div class="container-xxl flex-grow-1 container-p-y">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="skeleton" style="width:100%; height: 20px; margin-bottom: 5px;" *ngFor="let x of [0,1,2,3,4,5]"></div>
+                  </div>
+                </div>
+            </div>
+          </div>
+          <div class="content-wrapper" *ngIf="!loading()">
             <div class="container-xxl flex-grow-1 container-p-y">
               <router-outlet></router-outlet>
             </div>
