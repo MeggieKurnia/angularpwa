@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, Input, OnInit, inject, signal, PLATFORM_ID, AfterViewInit } from '@angular/core';
 import {  RouterModule, Router, NavigationEnd, Event } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { filter } from 'rxjs/operators';
@@ -11,7 +11,7 @@ declare var $: any;
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
-export class Sidebar implements OnInit {
+export class Sidebar implements OnInit, AfterViewInit {
   @Input() data?:Record<string,any>;
   active = signal('/');
   route = inject(Router);
@@ -29,26 +29,110 @@ export class Sidebar implements OnInit {
     });
     if(isPlatformBrowser(this.platform)){
       $(document).ready(function(){
-        var helper = (window as any).Helpers;
+        const helper = (window as any).Helpers;
         $('.tolnk').click(()=>{
           helper.toggleCollapsed();
         });
-        $('.layout-menu-toggle').click(()=>{
-          helper.toggleCollapsed();
-        });
-        $('.menu-toggle').click((event: any)=>{
-           // const el = $(event.currentTarget); // currentTarget adalah element yang diklik
-           // const prn = el.parent();
-           // prn.toggleClass('open');
-            // if (prn.hasClass('open')) {
-            //   prn.removeClass('open');
-            // } else {
-            //   prn.addClass('open');
-            // }
-        })
       })
     }
   }
+
+  ngAfterViewInit() {
+    if(isPlatformBrowser(this.platform)){
+    var helper = (window as any).Helpers;
+     const layoutMenuElements = Array.from(document.querySelectorAll<HTMLElement>('#layout-menu'));
+      layoutMenuElements.forEach(function (element: HTMLElement) {
+        const menux = (window as any).Menu;
+        const menu = new menux(element, {
+          orientation: 'vertical',
+          closeChildren: false
+        });
+
+        // Change parameter to true if you want scroll animation
+        helper.scrollToActive(false);
+        helper.mainMenu = menu;
+     });
+
+     let menuToggler = document.querySelectorAll('.layout-menu-toggle');
+      menuToggler.forEach(item => {
+        item.addEventListener('click', event => {
+          event.preventDefault();
+          helper.toggleCollapsed();
+        });
+     });
+
+     const layoutMenu = document.getElementById('layout-menu');
+      if (layoutMenu) {
+        this.delay(layoutMenu, () => {
+          if (!helper.isSmallScreen()! ) {
+            const toggleEl = document.querySelector('.layout-menu-toggle') as HTMLElement | null;
+            if (toggleEl) {
+              toggleEl.classList.add('d-block');
+            }
+          }
+        });
+      }
+
+     const accordionActiveFunction = (e: any) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const item = target.closest('.accordion-item') as HTMLElement | null;
+      if (!item) return;
+
+      if (e.type === 'show.bs.collapse') {
+        item.classList.add('active');
+      } else if (e.type === 'hide.bs.collapse') {
+        item.classList.remove('active');
+      }
+    };
+
+      const accordionElements = Array.from(document.querySelectorAll<HTMLElement>('.accordion'));
+
+      accordionElements.forEach((accordionEl) => {
+        accordionEl.addEventListener('show.bs.collapse' as any, accordionActiveFunction as any);
+        accordionEl.addEventListener('hide.bs.collapse' as any, accordionActiveFunction as any);
+      });
+
+      const fd = document.getElementById('layout-menu') as HTMLElement | null;
+      if (fd) {
+        this.delay(fd, function () {
+          // not for small screen
+          if (!helper.isSmallScreen()) {
+            var r = document.querySelector('.layout-menu-toggle') as HTMLElement | null;
+            if(r){
+              r.classList.add('d-block');
+            }
+          }
+        });
+      }
+     helper.init();
+     helper.setAutoUpdate(true);
+     helper.setCollapsed(true, false);
+   }
+  }
+
+  delay(elem: HTMLElement, callback: () => void): void {
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+
+    elem.onmouseenter = () => {
+      const helper = (window as any).Helpers;
+      if (!helper.isSmallScreen()) {
+        timeout = setTimeout(callback, 300);
+      } else {
+        timeout = setTimeout(callback, 0);
+      }
+    };
+
+    elem.onmouseleave = () => {
+      const toggleEl = document.querySelector('.layout-menu-toggle') as HTMLElement | null;
+      if (toggleEl) toggleEl.classList.remove('d-block');
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = null;
+      }
+    };
+ }
 
   getIcon(p :string):string{
     const x = p.toLowerCase();
@@ -58,6 +142,8 @@ export class Sidebar implements OnInit {
       return 'bx-cart';
     }else if(x.includes('outlet')){
       return 'bx-store';
+    }else if(x.includes('rak')){
+      return 'bx-cabinet';
     }
     return "bx-right-indent";
   }

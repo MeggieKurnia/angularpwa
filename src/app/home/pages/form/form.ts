@@ -4,6 +4,7 @@ import { ConfigForm } from '@app/config-form';
 import { CommonModule, Location } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { FormService } from './form-service';
+import { Helper } from '@app/helper';
 
 @Component({
   selector: 'app-form',
@@ -16,6 +17,7 @@ export class Form implements OnInit {
   route = inject(ActivatedRoute)
   fb = inject(FormBuilder)
   formData!: FormGroup;
+  helper = inject(Helper);
   formName?:string;
   configForm:any;
   location = inject(Location);
@@ -48,6 +50,8 @@ export class Form implements OnInit {
             this.idform = formEdit['outlet_id'];
           }else if(this.slug == 'customer'){
             this.idform = formEdit['customer_id'];
+          }else if(this.slug == 'rak'){
+            this.idform = formEdit['rack_id'];
           }
           
         }
@@ -92,17 +96,19 @@ export class Form implements OnInit {
   }
 
   async submitForm(){
-    const req = await this.formService.onSubmitForm("form-"+this.slug+"-"+this.typeForm,this.formData.value);
+    const req:any = await this.formService.onSubmitForm("form-"+this.slug+"-"+this.typeForm,this.formData.value);
     if(this.typeForm == 'create'){
       this.formData.reset();
     }
-    const msg = this.typeForm == 'create' ? 'Insert Successfully' : 'Update Successfully';
+    let msg = "No Response from server";
+    if(typeof req.status !== 'undefined'){
+      msg = this.typeForm == 'create' ? 'Insert Successfully' : 'Update Successfully';
+      if(req.status == false){
+        console.log(req);
+        msg = `Error ${this.typeForm == 'create' ? 'Insert' : 'Update'} with Status Code ${req.code}`
+      }
+    }
     alert(msg);
-  }
-
-  ucfirst(str: string): string {
-    if (!str) return '';
-    return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
   back(){

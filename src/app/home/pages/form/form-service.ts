@@ -17,7 +17,6 @@ export class FormService {
           }),
           withCredentials:true
         };
-        console.log(body);
       return await firstValueFrom(this.http.post("/api/"+type,body,httpOptions));
     }catch(er){
       return {status:false};

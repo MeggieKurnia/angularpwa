@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, formatDate, registerLocaleData} from '@angular/common';
 import { ActivatedRoute,Router } from '@angular/router';
 import { ListService } from './list-service';
@@ -14,7 +14,7 @@ registerLocaleData(localeId, 'id-ID');
   templateUrl: './list.html',
   styleUrl: './list.css',
 })
-export class List implements OnInit, AfterViewInit {
+export class List implements OnInit {
  loading = signal(false);
  title = signal<string | null>(null);
  route = inject(ActivatedRoute);
@@ -47,6 +47,9 @@ export class List implements OnInit, AfterViewInit {
               if(slug == "customer"){
                 this.key = this.key.filter(k => !['customer_id'].includes(k));
               }
+              if(slug == "rak"){
+                this.key = this.key.filter(k => !['rack_id'].includes(k));
+              }
               this.key.push("action");
               this.header.set(this.key);
               this.data.set(v['data']);
@@ -72,10 +75,6 @@ export class List implements OnInit, AfterViewInit {
       },100);
     });
  }
-
- ngAfterViewInit(){
- }
-
 
 
  range(n: number) {
@@ -113,13 +112,18 @@ export class List implements OnInit, AfterViewInit {
 
  actHandler(event: {type: string ; data: any}){
   if(event.type === 'delete'){
-    if(this.title() == 'customer'){
-      this.service.onDeleteData(this.title(), event.data['phone']).then((v:any)=>{
-        this.getData();
-      });
-    }else{
-      alert('Belum tersedia');
+    let id:string = '';
+    let slug = this.title()!;
+    if(slug == 'customer'){
+      id = event.data['customer_id'];
+    }else if(slug == 'outlet'){
+      id = event.data['outlet_id'];
+    }else if(slug == 'rak'){
+      id = event.data['rack_id'];
     }
+    this.service.onDeleteData(slug, id).then((v:any)=>{
+      this.getData();
+    });
   }else if(event.type == 'edit'){
     const slugx = this.title()!;
     let id = '';
@@ -127,6 +131,9 @@ export class List implements OnInit, AfterViewInit {
       id = event.data['outlet_id'];
     }else if(slugx == 'customer'){
       id = event.data['customer_id'];
+    }else if(slugx == 'rak'){
+
+      id = event.data['rack_id'];
     }
     this.router.navigate([`dynamic/${slugx}/form/edit/${id}`]);
   }

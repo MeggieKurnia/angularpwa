@@ -115,10 +115,23 @@
               <span class="menu-header-text">Pages</span>
             </li>
             <li [ngClass]="['menu-item',active() == `/dynamic${x['path']}/list` ? 'active' : '']" *ngFor="let x of data?.['menu']">
-              <a routerLink="/dynamic{{x['path']}}/list" class="menu-link tolnk">
+              <a *ngIf="x?.['child'].length == 0" routerLink="/dynamic{{x['path']}}/list" class="menu-link tolnk">
                 <i class="menu-icon tf-icons bx {{getIcon(x['menu_name'])}}"></i>
                 <div>{{x['menu_name']}}</div>
               </a>
+
+
+              <a *ngIf="x?.['child'].length > 0" href="javascript:void(0)" class="menu-link menu-toggle">
+                <i class="menu-icon tf-icons bx {{getIcon(x['menu_name'])}}"></i>
+                <div>{{x['menu_name']}}</div>
+              </a>
+              <ul class="menu-sub" *ngIf="x?.['child'].length > 0">
+                <li class="menu-item" *ngFor="let c of x['child']">
+                  <a routerLink="/dynamic{{c['path']}}/list" class="menu-link tolnk">
+                    <div>{{c['menu_name']}}</div>
+                  </a>
+                </li>
+              </ul>
             </li>
           </ul>
 </aside>

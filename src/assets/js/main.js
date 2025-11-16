@@ -58,26 +58,26 @@ let menu, animate;
   // }
 
   // Display in main menu when menu scrolls
-  let menuInnerContainer = document.getElementsByClassName('menu-inner'),
-    menuInnerShadow = document.getElementsByClassName('menu-inner-shadow')[0];
-  if (menuInnerContainer.length > 0 && menuInnerShadow) {
-    menuInnerContainer[0].addEventListener('ps-scroll-y', function () {
-      if (this.querySelector('.ps__thumb-y').offsetTop) {
-        menuInnerShadow.style.display = 'block';
-      } else {
-        menuInnerShadow.style.display = 'none';
-      }
-    });
-  }
+  // let menuInnerContainer = document.getElementsByClassName('menu-inner'),
+  //   menuInnerShadow = document.getElementsByClassName('menu-inner-shadow')[0];
+  // if (menuInnerContainer.length > 0 && menuInnerShadow) {
+  //   menuInnerContainer[0].addEventListener('ps-scroll-y', function () {
+  //     if (this.querySelector('.ps__thumb-y').offsetTop) {
+  //       menuInnerShadow.style.display = 'block';
+  //     } else {
+  //       menuInnerShadow.style.display = 'none';
+  //     }
+  //   });
+  // }
 
   // Init helpers & misc
   // --------------------
 
-  // Init BS Tooltip
-  const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-  tooltipTriggerList.map(function (tooltipTriggerEl) {
-    return new bootstrap.Tooltip(tooltipTriggerEl);
-  });
+  // // Init BS Tooltip
+  // const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+  // tooltipTriggerList.map(function (tooltipTriggerEl) {
+  //   return new bootstrap.Tooltip(tooltipTriggerEl);
+  // });
 
   // Accordion active class
   // const accordionActiveFunction = function (e) {
@@ -95,24 +95,24 @@ let menu, animate;
   // });
 
   // Auto update layout based on screen size
-  window.Helpers.setAutoUpdate(true);
+  // window.Helpers.setAutoUpdate(true);
 
-  // Toggle Password Visibility
-  // window.Helpers.initPasswordToggle();
+  // // Toggle Password Visibility
+  // // window.Helpers.initPasswordToggle();
 
-  // Speech To Text
-  window.Helpers.initSpeechToText();
+  // // Speech To Text
+  // window.Helpers.initSpeechToText();
 
-  // Manage menu expanded/collapsed with templateCustomizer & local storage
-  //------------------------------------------------------------------
+  // // Manage menu expanded/collapsed with templateCustomizer & local storage
+  // //------------------------------------------------------------------
 
-  // If current layout is horizontal OR current window screen is small (overlay menu) than return from here
-  if (window.Helpers.isSmallScreen()) {
-    return;
-  }
+  // // If current layout is horizontal OR current window screen is small (overlay menu) than return from here
+  // if (window.Helpers.isSmallScreen()) {
+  //   return;
+  // }
 
-  // If current layout is vertical and current window screen is > small
+  // // If current layout is vertical and current window screen is > small
 
-  // Auto update menu collapsed/expanded based on the themeConfig
-  window.Helpers.setCollapsed(true, false);
+  // // Auto update menu collapsed/expanded based on the themeConfig
+  // window.Helpers.setCollapsed(true, false);
 })();
