@@ -1,9 +1,8 @@
+<h4 class="fw-bold py-3 mb-4">
+	<span class="text-muted fw-light" (click)="back()">List {{helper.ucfirst(slug)}} /</span> Form {{helper.ucfirst(typeForm)}}
+</h4>
 <div class="card">
 	<div class="card-body">
-		<div class="card-title" style="color: blue; cursor: pointer;" (click)="back()">
-			<span class="icon-base bx bx-caret-left me-1"></span> Back To List {{helper.ucfirst(slug)}}
-		</div>
-		<div class="card-title">{{formName}}</div>
 		<div class="text-center" *ngIf="isloading()">
 			<div class="skeleton" *ngFor="let d of [0,1,2,3,4,5]" style="width: 100%; height: 20px; margin-top: 20px;"></div>
 		</div>

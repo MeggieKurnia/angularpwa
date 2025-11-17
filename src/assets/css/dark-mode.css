@@ -1,0 +1,308 @@
+/* ---------------------------------------------------
+   FULL DARK MODE CSS - SNEAT
+   --------------------------------------------------- */
+
+/* ----------------------------------------------
+   1) LIGHT MODE VARIABLES (DEFAULT)
+   ---------------------------------------------- */
+:root {
+  --bg: #ffffff;
+  --surface: #f8f9fa;
+  --muted: #6c757d;
+  --text: #212529;
+  --primary: #7367f0;
+  --secondary: #adb5bd;
+  --border: #e9ecef;
+  --card-shadow: 0 1px 2px rgba(0,0,0,0.04);
+
+  /* Buttons */
+  --btn-primary-bg: #7367f0;
+  --btn-primary-color: #fff;
+  --btn-primary-border: #7367f0;
+
+  --btn-secondary-bg: #adb5bd;
+  --btn-secondary-color: #fff;
+  --btn-secondary-border: #adb5bd;
+
+  --btn-outline-bg: transparent;
+  --btn-outline-color: #7367f0;
+  --btn-outline-border: #7367f0;
+
+  --btn-hover-opacity: 0.85;
+}
+
+/* ----------------------------------------------
+   2) DARK MODE VARIABLES (.dark-theme)
+   ---------------------------------------------- */
+.dark-theme {
+  --bg: #0f1720;
+  --surface: #0b1220;
+  --muted: #9aa4b2;
+  --text: #e6eef7;
+  --primary: #a78bfa;
+  --secondary: #7b8794;
+  --border: rgba(255,255,255,0.06);
+  --card-shadow: 0 6px 18px rgba(1,6,12,0.6);
+
+  --btn-primary-bg: #a78bfa;
+  --btn-primary-color: #0b0b12;
+  --btn-primary-border: rgba(167,139,250,0.2);
+
+  --btn-secondary-bg: #7b8794;
+  --btn-secondary-color: #fff;
+  --btn-secondary-border: rgba(123,135,148,0.5);
+
+  --btn-outline-bg: transparent;
+  --btn-outline-color: #a78bfa;
+  --btn-outline-border: #a78bfa;
+
+  --btn-hover-opacity: 0.85;
+}
+
+/* ----------------------------------------------
+   3) DARK MODE AUTO (SYSTEM PREFERENCE)
+   ---------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not(.dark-theme) {
+    --bg: #0f1720;
+    --surface: #0b1220;
+    --muted: #9aa4b2;
+    --text: #e6eef7;
+    --primary: #a78bfa;
+    --secondary: #7b8794;
+    --border: rgba(255,255,255,0.06);
+    --card-shadow: 0 6px 18px rgba(1,6,12,0.6);
+
+    --btn-primary-bg: #a78bfa;
+    --btn-primary-color: #0b0b12;
+    --btn-primary-border: rgba(167,139,250,0.2);
+
+    --btn-secondary-bg: #7b8794;
+    --btn-secondary-color: #fff;
+    --btn-secondary-border: rgba(123,135,148,0.5);
+
+    --btn-outline-bg: transparent;
+    --btn-outline-color: #a78bfa;
+    --btn-outline-border: #a78bfa;
+
+    --btn-hover-opacity: 0.85;
+  }
+}
+
+/* ----------------------------------------------
+   4) GLOBAL STYLES
+   ---------------------------------------------- */
+body {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.content-wrapper,
+.layout-page,
+.app-content,
+.container,
+.card,
+.card-body,
+.menu,
+.menu-item,
+.navbar,
+.sidebar,
+.header-navbar {
+  background-color: transparent;
+}
+
+.card, .menu-card, .offcanvas, .dropdown-menu {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  box-shadow: var(--card-shadow) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* Sidebar / layout-menu */
+.dark-theme #layout-menu,
+.dark-theme .layout-menu,
+.dark-theme aside#layout-menu,
+.dark-theme .bg-menu-theme {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border-right: 1px solid var(--border) !important;
+}
+
+.dark-theme #layout-menu .menu-inner {
+  background-color: transparent !important;
+}
+
+.dark-theme #layout-menu .menu-item,
+.dark-theme #layout-menu .menu-link {
+  color: var(--text) !important;
+}
+
+.dark-theme #layout-menu .menu-link:hover {
+  background-color: rgba(167,139,250,0.12) !important;
+  color: var(--primary) !important;
+}
+
+.dark-theme #layout-menu .menu-item.active > .menu-link {
+  background-color: rgba(167,139,250,0.18) !important;
+  color: var(--primary) !important;
+}
+
+/* Menu hover / active states */
+.menu-item.active > .menu-link,
+.menu-item .menu-link:hover,
+.navbar .nav-link:hover {
+  background-color: rgba(167,139,250,0.12) !important;
+  color: var(--primary) !important;
+  border-color: transparent;
+}
+
+/* Forms */
+input, textarea, select, .form-control {
+  background-color: rgba(255,255,255,0.02);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.form-control::placeholder {
+  color: var(--muted);
+}
+
+/* Tables */
+.table, .table-responsive {
+  color: var(--text);
+  border-color: var(--border);
+}
+.table thead th {
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Modals */
+.modal-content {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Badges */
+.badge {
+  background-color: rgba(255,255,255,0.04);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* Text muted / small */
+.small, .text-muted, .breadcrumb {
+  color: var(--muted) !important;
+}
+
+/* Navbar */
+.navbar, .header-navbar {
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Cards with images */
+.card-img-overlay, .hero {
+  background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45));
+}
+
+/* Charts / SVG */
+svg text, .chart-legend, .apexcharts-text {
+  fill: var(--text) !important;
+  color: var(--text) !important;
+}
+
+/* HR */
+hr {
+  border-color: var(--border) !important;
+}
+
+/* Utilities */
+.bg-light {
+  background-color: rgba(255,255,255,0.02) !important;
+}
+.text-dark {
+  color: var(--text) !important;
+}
+
+/* Icon helper */
+.invert-icon img {
+  filter: invert(1) hue-rotate(180deg) brightness(1.1);
+}
+
+/* Smooth transition */
+body, .card, .navbar, .sidebar, #layout-menu, .menu-link {
+  transition: background-color 180ms ease,
+              color 180ms ease,
+              border-color 180ms ease,
+              box-shadow 200ms ease;
+}
+
+/* ---------------------------------------------------
+   5) BUTTONS
+   --------------------------------------------------- */
+
+/* Default buttons (not primary/secondary/outline) */
+.btn:not(.btn-primary):not(.btn-secondary):not(.btn-outline) {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Primary button */
+.btn-primary {
+  background-color: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-color) !important;
+  border: 1px solid var(--btn-primary-border) !important;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.btn-primary:hover {
+  opacity: var(--btn-hover-opacity);
+}
+
+/* Secondary button */
+.btn-secondary {
+  background-color: var(--btn-secondary-bg) !important;
+  color: var(--btn-secondary-color) !important;
+  border: 1px solid var(--btn-secondary-border) !important;
+}
+.btn-secondary:hover {
+  opacity: var(--btn-hover-opacity);
+}
+
+/* Outline buttons */
+.btn-outline-primary {
+  background-color: var(--btn-outline-bg) !important;
+  color: var(--btn-outline-color) !important;
+  border: 1px solid var(--btn-outline-border) !important;
+}
+.btn-outline-primary:hover {
+  background-color: var(--btn-outline-color);
+  color: var(--btn-outline-bg);
+}
+
+.btn-outline-secondary {
+  background-color: var(--btn-outline-bg) !important;
+  color: var(--btn-outline-color) !important;
+  border: 1px solid var(--btn-outline-border) !important;
+}
+.btn-outline-secondary:hover {
+  background-color: var(--btn-outline-color);
+  color: var(--btn-outline-bg);
+}
+
+/* Active / Focus */
+.btn:active,
+.btn:focus {
+  opacity: 0.9;
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(167,139,250,0.25);
+}
+
+/* Disabled */
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

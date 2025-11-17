@@ -134,6 +134,24 @@ export class Sidebar implements OnInit, AfterViewInit {
     };
  }
 
+ isActive(x: any){
+  return this.active() == '/dynamic' + x.path + '/list' || this.childActive(x);
+ }
+
+ childActive(data:any){
+  const a = this.active()!;
+  let ret = false;
+  if(data['child'].length > 0){
+    data['child'].forEach((v: any,k: any)=>{
+      if(a == `/dynamic${v['path']}/list`){
+        console.log('dsadsa');
+        ret = true;
+      }
+    })
+  }
+  return ret;
+ }
+
   getIcon(p :string):string{
     const x = p.toLowerCase();
     if(x.includes('customer')){

@@ -7,7 +7,7 @@ export class Helper {
 
   constructor(){}
   
-  ucfirst(str: string){
+  ucfirst(str: any){
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1);
   }

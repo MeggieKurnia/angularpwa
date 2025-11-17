@@ -47,7 +47,8 @@ app.post('/api/:type', async (req, res) => {
           const t = req.cookies?.sess_express;
           const x = t.split(".");
           const decodedPayload = JSON.parse(atob(x[1]));
-          req.body['outlet_id'] = decodedPayload['outlet_id'];
+          req.body['outlet_id'] = parseInt(decodedPayload['outlet_id']);
+          req.body['username'] = decodedPayload['username'];
           if(ex[2] == 'create') url = "rack/create";
           if(ex[2] == 'edit'){
             url = "rack/update/"+req.body['id'];
@@ -62,7 +63,7 @@ app.post('/api/:type', async (req, res) => {
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
 
     const js = await backendResponse.json();
-
+    
     if (type === 'login' && js?.status) {
       res.cookie('sess_express', js.data['access_token'], {
         httpOnly: true,
@@ -223,7 +224,6 @@ export const reqHandler = createNodeRequestHandler(app);
 async function requestHttpBackend(endpoint: string,method: string, body:any, headers: any){
   let u =  environment.url_api+':'+environment.portApi+environment.version_api;
   const url = u+endpoint;
-  console.log(url);
   const opt: any = {
     method:method,
     headers:headers
@@ -232,5 +232,6 @@ async function requestHttpBackend(endpoint: string,method: string, body:any, hea
   if(body){ 
     opt.body = JSON.stringify(body);
   }
+  console.log(opt);
   return await fetch(url,opt);
 }

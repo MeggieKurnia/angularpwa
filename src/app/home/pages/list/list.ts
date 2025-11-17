@@ -42,10 +42,10 @@ export class List implements OnInit {
             if(v['data'].length > 0){
               this.key = Object.keys(v['data'][0]);
               if(slug == 'outlet'){
-                this.key = this.key.filter(k => !['updated_at','outlet_id'].includes(k));
+                this.key = this.key.filter(k => !['outlet_code','updated_at','outlet_id','created_at'].includes(k));
               }
               if(slug == "customer"){
-                this.key = this.key.filter(k => !['customer_id'].includes(k));
+                this.key = this.key.filter(k => !['customer_id','active_flag','created_at','updated_at','address'].includes(k));
               }
               if(slug == "rak"){
                 this.key = this.key.filter(k => !['rack_id'].includes(k));
@@ -57,7 +57,7 @@ export class List implements OnInit {
             }else{
               this.header.set(["Data Tidak Ditemukan"]);
               this.data.set(null);
-              this.useCreate.set(false);
+              this.useCreate.set(true);
             }
           }else{
             this.header.set(["Data Tidak Ditemukan"]);
@@ -99,12 +99,19 @@ export class List implements OnInit {
     }
   }
   if(this.title() == 'outlet'){
+    const vl = arr[kys];
     if(kys == 'created_at'){
-      const vl = arr[kys];
       if(!vl) return "-";
       const dt = new Date(vl);
       const format = formatDate(dt, "EEEE dd MMM yyyy HH:mm:ss","id-ID")
       return format;
+    }
+    if(kys == 'active_flag'){
+      if(vl == 'Y'){
+       return '<span class="badge bg-label-primary me-1">Active</span>';
+      }else{
+        return '<span class="badge bg-label-danger me-1">Inactive</span>';
+      }
     }
   }
   return arr[kys];

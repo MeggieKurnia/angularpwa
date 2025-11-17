@@ -1,7 +1,3 @@
-<div class="demo-inline-spacing">
 @for (x of data?.['action']; track $index) {
-  <button [ngClass]="'btn btn-' + (config[x]['color'])+ ' rounded-pill'" (click)="act(x)">{{config[x]['txt']}}</button>
-}@empty {
-  <div>-</div>
+  <button [ngClass]="'btn btn-' + (config[x]['color'])+ ' rounded-pill'" (click)="act(x)" style="margin-right: 3px;">{{config[x]['txt']}}</button>
 }
-</div>
