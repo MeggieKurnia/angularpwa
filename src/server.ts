@@ -18,7 +18,6 @@ app.post('/api/:type', async (req, res) => {
     const type = req.params.type;
     let url = null;
 
-    const api = environment.url_api+':'+environment.portApi;
     let header:Record<string, string> = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
     if (type === 'login') url = 'gen-token';
 
@@ -30,7 +29,14 @@ app.post('/api/:type', async (req, res) => {
       // 1-> module
       // 2-> create / update
 
-      
+      const t = req.cookies?.sess_express;
+      const x = t.split(".");
+      const decodedPayload = JSON.parse(atob(x[1]));
+      if(ex[1] != 'user'){
+        req.body['outlet_id'] = parseInt(decodedPayload['outlet_id']);
+        req.body['username'] = decodedPayload['username'];
+      }
+
       if(ex[1] == 'outlet'){
         if(ex[2] == 'create') url = "outlet/create";
         if(ex[2] == 'edit'){
@@ -44,24 +50,39 @@ app.post('/api/:type', async (req, res) => {
           method = "PUT";
         }
       }else if(ex[1] == 'rak'){
-          const t = req.cookies?.sess_express;
-          const x = t.split(".");
-          const decodedPayload = JSON.parse(atob(x[1]));
-          req.body['outlet_id'] = parseInt(decodedPayload['outlet_id']);
-          req.body['username'] = decodedPayload['username'];
           if(ex[2] == 'create') url = "rack/create";
           if(ex[2] == 'edit'){
             url = "rack/update/"+req.body['id'];
             method = "PUT";
           }
-      }  
-      
+      }else if(ex[1] == 'user'){
+        if(ex[2] == 'create'){
+          url = "user/create";
+          req.body['service'] = '*';
+          req.body['exp_flag'] = 'Y';
+          req.body['active_flag'] = 'Y';
+          req.body['client_type'] = 'INT';
+          req.body['outlet_id'] = parseInt(req.body['outlet_id']);
+        }
+        if(ex[2] == 'edit'){
+          url = "customer/update/"+req.body['id'];
+          method = "PUT";
+        }
+      }else if(ex[1] == 'service'){
+        if(ex[2] == 'create') url = "service/create";
+        if(ex[2] == 'edit'){
+          url = "service/update/"+req.body['id'];
+          method = "PUT";
+        }
+        req.body['price'] = parseInt(req.body['price']);
+        req.body['duration'] = parseInt(req.body['duration']);
+      }
       header['Authorization'] = `Bearer ${req.cookies?.sess_express}`;
     }
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
 
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
-
+   
     const js = await backendResponse.json();
     
     if (type === 'login' && js?.status) {
@@ -69,15 +90,13 @@ app.post('/api/:type', async (req, res) => {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
-        maxAge: js.data['expires_in'] * 1000,
+        maxAge: 30 * 24 * 60 * 60 * 1000,
       });
       const token = js.data['access_token'];
       const parts = token.split('.');
       const decodedPayload = JSON.parse(atob(parts[1]));
       js.data.user = decodedPayload;
     }
-
-
 
     return res.status(200).json(js);
   } catch (err) {
@@ -88,7 +107,7 @@ app.post('/api/:type', async (req, res) => {
 
 app.get('/api/listof/:param', async(req,res)=>{
   var endpoint = '';
-  const avail = ['outlet','customer','rak'];
+  const avail = ['outlet','customer','rak','user','service','menu'];
   if(avail.includes(req.params.param)){
     if(req.params.param == 'outlet'){
       endpoint = 'outlet/view';
@@ -96,6 +115,12 @@ app.get('/api/listof/:param', async(req,res)=>{
       endpoint = 'customer/view';
     }else if(req.params.param == 'rak'){
       endpoint = 'rack/view';
+    }else if(req.params.param == 'user'){
+      endpoint = 'user/view';
+    }else if(req.params.param == 'service'){
+      endpoint = 'service/view';
+    }else if(req.params.param == 'menu'){
+      endpoint = 'menu/view';
     }
   }
   if(!endpoint){
@@ -108,10 +133,13 @@ app.get('/api/listof/:param', async(req,res)=>{
     };
     const t = token.split(".");
     const u = JSON.parse(atob(t[1]));
-    const data = await requestHttpBackend(endpoint,'POST',{outlet_id:parseInt(u.outlet_id),username:u.username}, header);
-  
+    let data = await requestHttpBackend(endpoint,'POST',{outlet_id:parseInt(u.outlet_id)}, header);
+    // if(u.has_outlet){
+    //   data = await requestHttpBackend(endpoint,'POST',{outlet_id:parseInt(u.outlet_id),username:u.username}, header);
+    // }
+   
     const resp = await data.json();
-
+    console
     if(typeof resp['status'] !== 'undefined'){
       res.status(resp['code']).json(resp);
     }else{
@@ -120,15 +148,41 @@ app.get('/api/listof/:param', async(req,res)=>{
   }
 });
 
+app.get('/api/master/:param', async(req,res)=>{
+  try{
+    const p = req.params.param;
+    const ex = p.split("-");
+    const token = req.cookies?.sess_express;
+    const sp = token.split(".");
+    const u = JSON.parse(atob(sp[1]));
+    const header = {
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token
+    };
+    let endpoint = req.params.param;
+    if(ex.length > 1){
+      endpoint = ex[0]+"/"+ex[1];
+    }
+    const data = await requestHttpBackend(endpoint,'POST',{username:u.username}, header);
+    
+    const resp = await data.json();
+    res.status(resp['code']).json(resp);
+  }catch(er){
+    res.status(500).json({status:false});
+  }
+});
+
 app.get('/api/get/:slug',async(req,res)=>{
   const slug = req.params.slug;
   const ex = slug.split("-");
-  if(["outlet","customer","rak"].includes(ex[1])){
+  if(["outlet","customer","rak","user","service"].includes(ex[1])){
     const id = ex[2];
     let endpoint = "";
     if(ex[1] == "outlet") endpoint = "outlet/view/"+id;
     if(ex[1] == "customer") endpoint = "customer/view/"+id;
-    if(ex[1] == "rak") endpoint = "rack/view";
+    if(ex[1] == "rak") endpoint = "rack/view/"+id;
+    if(ex[1] == "user") endpoint = "user/view/"+id;
+    if(ex[1] == "service") endpoint = "service/view/"+id;
 
     const token = req.cookies?.sess_express;
 
@@ -136,14 +190,17 @@ app.get('/api/get/:slug',async(req,res)=>{
                     'Content-Type':'application/json',
                     'Authorization':'Bearer '+token
                   };
-    let data;
-    if(ex[1] == 'rak'){
-      const t = token.split(".");
-      const x = JSON.parse(atob(t[1]));
-      data = await requestHttpBackend(endpoint,'POST',{outlet_id:parseInt(x.outlet_id),username:x.username,rack_id:parseInt(id)}, header);
-    }else{
-      data = await requestHttpBackend(endpoint,'GET',null, header);
-    }
+    //let data;
+    // if(ex[1] == 'rak'){
+    //   const t = token.split(".");
+    //   const x = JSON.parse(atob(t[1]));
+    //   data = await requestHttpBackend(endpoint,'GET',{outlet_id:parseInt(x.outlet_id),username:x.username,rack_id:parseInt(id)}, header);
+    // }else if(ex[1] == 'user'){
+    //   data = await requestHttpBackend(endpoint,'POST',{user_id:parseInt(id)},header);
+    // }else{
+    const data = await requestHttpBackend(endpoint,'GET',null, header);
+    //}
+
     const resp = await data.json();
     // console.log(resp);
     if(typeof resp['status'] !== 'undefined'){
@@ -232,6 +289,6 @@ async function requestHttpBackend(endpoint: string,method: string, body:any, hea
   if(body){ 
     opt.body = JSON.stringify(body);
   }
-  console.log(opt);
+  console.log(url,opt);
   return await fetch(url,opt);
 }

@@ -50,6 +50,13 @@ export class List implements OnInit {
               if(slug == "rak"){
                 this.key = this.key.filter(k => !['rack_id'].includes(k));
               }
+              if(slug == 'user'){
+                this.key = this.key.filter(k => k == 'username');
+              }
+              if(slug == 'menu'){
+                this.key = this.key.filter(k => !['parent_id','child_id','child_path'].includes(k));
+              }
+
               this.key.push("action");
               this.header.set(this.key);
               this.data.set(v['data']);
@@ -87,6 +94,9 @@ export class List implements OnInit {
     else if(title == "outlet_name") return "Nama Outlet";
     else if(title == "created_at") return "Created At";
   }
+  if(this.title() == 'menu'){
+    if(title == 'parent_name') return "Menu Name";
+  }
   return title.replaceAll("_"," ");
  }
 
@@ -114,35 +124,44 @@ export class List implements OnInit {
       }
     }
   }
+  if(this.title() == 'menu'){
+    const vl = arr[kys];
+    if(kys == 'parent_is_active' || kys == 'child_is_active'){
+      if(vl){
+        return '<span class="badge bg-label-primary me-1">Active</span>';
+      }else{
+        return '<span class="badge bg-label-danger me-1">Inactive</span>';
+      }
+    }
+  }
   return arr[kys];
  }
 
  actHandler(event: {type: string ; data: any}){
-  if(event.type === 'delete'){
-    let id:string = '';
-    let slug = this.title()!;
-    if(slug == 'customer'){
-      id = event.data['customer_id'];
-    }else if(slug == 'outlet'){
-      id = event.data['outlet_id'];
-    }else if(slug == 'rak'){
-      id = event.data['rack_id'];
+  let id:string = '';
+  let slug = this.title()!;
+  console.log(event.data);
+  if(slug == 'customer'){
+    id = event.data['customer_id'];
+  }else if(slug == 'outlet'){
+    id = event.data['outlet_id'];
+  }else if(slug == 'rak'){
+    id = event.data['rack_id'];
+  }else if(slug == 'user'){
+    id = event.data['user_id'];
+  }else if(slug == 'service'){
+    id = event.data['service_id'];
+  }
+  if(id){
+    if(event.type === 'delete'){
+      this.service.onDeleteData(slug, id).then((v:any)=>{
+        this.getData();
+      });
+    }else if(event.type == 'edit'){
+      this.router.navigate([`dynamic/${slug}/form/edit/${id}`]);
     }
-    this.service.onDeleteData(slug, id).then((v:any)=>{
-      this.getData();
-    });
-  }else if(event.type == 'edit'){
-    const slugx = this.title()!;
-    let id = '';
-    if(slugx == 'outlet'){
-      id = event.data['outlet_id'];
-    }else if(slugx == 'customer'){
-      id = event.data['customer_id'];
-    }else if(slugx == 'rak'){
-
-      id = event.data['rack_id'];
-    }
-    this.router.navigate([`dynamic/${slugx}/form/edit/${id}`]);
+  }else{
+    alert("ID Not found");
   }
  }
 

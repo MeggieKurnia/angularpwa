@@ -15,12 +15,11 @@
 
 			  <!-- SELECT -->
 			  <select *ngIf="f.type == 'select'" [formControlName]="f.key" class="form-control">
-			  	{{ f.key }} : {{ formData.get(f.key)?.value }}
 			  		<option *ngFor="let s of f.option" [value]="s.value">{{s.title}}</option>
 			  </select>
 
 			  <!-- TEXT,PASSWORD, DATE -->
-			  <input *ngIf="['text','password','date'].includes(f.type)" [type]="f.type" class="form-control" placeholder="" [formControlName]="f.key" />
+			  <input *ngIf="['text','password','date','number'].includes(f.type)" [type]="f.type != 'password' ? 'text' : f.type" class="form-control" placeholder="" [formControlName]="f.key" />
 
 			  <!-- TEXTAREA -->
 			  <textarea *ngIf="f.type == 'textarea'" class="form-control" [formControlName]="f.key"></textarea>

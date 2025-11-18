@@ -119,7 +119,7 @@
                               'open': isActive(x)
                             }"
                 *ngFor="let x of data?.['menu']">
-              <a *ngIf="x?.['child'].length == 0" routerLink="/dynamic{{x['path']}}/list" class="menu-link tolnk">
+              <a *ngIf="x?.['child'].length == 0" [routerLink]="linkTo(x['path'])" class="menu-link tolnk">
                 <i class="menu-icon tf-icons bx {{getIcon(x['menu_name'])}}"></i>
                 <div>{{x['menu_name']}}</div>
               </a>
@@ -131,7 +131,7 @@
               </a>
               <ul class="menu-sub" *ngIf="x?.['child'].length > 0">
                 <li class="menu-item childx" [class.active]="active() == `/dynamic${c['path']}/list`" *ngFor="let c of x['child']">
-                  <a routerLink="/dynamic{{c['path']}}/list" class="menu-link tolnk">
+                  <a [routerLink]="linkTo(c['path'])" class="menu-link tolnk">
                     <div>{{c['menu_name']}}</div>
                   </a>
                 </li>

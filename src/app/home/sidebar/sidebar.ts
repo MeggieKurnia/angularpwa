@@ -135,7 +135,9 @@ export class Sidebar implements OnInit, AfterViewInit {
  }
 
  isActive(x: any){
-  return this.active() == '/dynamic' + x.path + '/list' || this.childActive(x);
+  return this.active() == '/dynamic' + x.path + '/list' 
+  || this.childActive(x) 
+  || this.active() == x.path;
  }
 
  childActive(data:any){
@@ -144,12 +146,16 @@ export class Sidebar implements OnInit, AfterViewInit {
   if(data['child'].length > 0){
     data['child'].forEach((v: any,k: any)=>{
       if(a == `/dynamic${v['path']}/list`){
-        console.log('dsadsa');
         ret = true;
       }
     })
   }
   return ret;
+ }
+
+ linkTo(path: any){
+  if(path == '/order') return path;
+  return `/dynamic${path}/list`;
  }
 
   getIcon(p :string):string{

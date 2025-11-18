@@ -39,4 +39,8 @@ export class FormService {
     }
   }
 
+  async onGetData(param: string){
+    return await firstValueFrom(this.http.get("/api/master/"+param, {withCredentials:true}));
+  }
+
 }

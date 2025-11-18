@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, AfterViewInit } from '@angular/core';
 import { ActivatedRoute,Router } from '@angular/router';
 import { ConfigForm } from '@app/config-form';
 import { CommonModule, Location } from '@angular/common';
@@ -12,7 +12,7 @@ import { Helper } from '@app/helper';
   templateUrl: './form.html',
   styleUrl: './form.css',
 })
-export class Form implements OnInit {
+export class Form implements OnInit, AfterViewInit {
 
   route = inject(ActivatedRoute)
   fb = inject(FormBuilder)
@@ -36,63 +36,92 @@ export class Form implements OnInit {
       this.slug = param.get('slug')!;
       const type = param.get('type')!;
       const id = param.get('id')!;
-      const form = ConfigForm?.[this.slug!];
-      if(typeof form.form !== 'undefined'){
-        let formEdit: any;
-        if(id){
-          formEdit = await this.formService.onGetById(id,this.slug!);
-          if(formEdit === false){
-            alert("Not Found");
-            this.location.back();
-            return;
-          }
-          if(this.slug == 'outlet'){
-            this.idform = formEdit['outlet_id'];
-          }else if(this.slug == 'customer'){
-            this.idform = formEdit['customer_id'];
-          }else if(this.slug == 'rak'){
-            this.idform = formEdit['rack_id'];
-          }
-          
-        }
-        this.typeForm =  type!;
-        this.formName = form.name!;
-        this.configForm = form.form;
-        let data:{[key: string]:any[]} = {};
-        form.form.forEach((f: any,k:any)=>{
-
-          const x = Object.keys(f)[0];
-          this.fields.push({key:x,...f[x]});
-          let val = '';
+      this.setForm(this.slug).then(async(formz:any)=>{
+        if(typeof formz.form !== 'undefined'){
+          let formEdit: any;
           if(id){
-            val = formEdit[x];
-          }
-          const validate = [];
-          if(typeof f[x].required !== 'undefined'){
-            if(f[x].required){
-              validate.push(Validators.required);
+            formEdit = await this.formService.onGetById(id,this.slug!);
+            if(formEdit === false){
+              alert("Not Found");
+              this.location.back();
+              return;
             }
+            if(this.slug == 'outlet'){
+              this.idform = formEdit['outlet_id'];
+            }else if(this.slug == 'customer'){
+              this.idform = formEdit['customer_id'];
+            }else if(this.slug == 'rak'){
+              this.idform = formEdit['rack_id'];
+            }
+            
           }
-          if(typeof f[x].validate !== 'undefined'){
-              f[x].validate.forEach((i: any,k:any)=>{
-                if(['email','number'].includes(i)){
-                  if(i == 'email'){
-                    validate.push(Validators.email);
-                  }else if(i == 'number'){
-                    validate.push(Validators.pattern("^[0-9]*$"));
+          this.typeForm =  type!;
+          this.formName = formz.name!;
+          this.configForm = formz.form;
+          let data:{[key: string]:any[]} = {};
+          formz.form.forEach(async(f: any,k:any)=>{
+            const x = Object.keys(f)[0];
+            this.fields.push({key:x,...f[x]});
+            let val = '';
+            if(id){
+              val = formEdit[x];
+            }
+            const validate = [];
+            if(typeof f[x].required !== 'undefined'){
+              if(f[x].required){
+                validate.push(Validators.required);
+              }
+            }
+            if(typeof f[x].validate !== 'undefined'){
+                f[x].validate.forEach((i: any,k:any)=>{
+                  if(['email','number'].includes(i)){
+                    if(i == 'email'){
+                      validate.push(Validators.email);
+                    }else if(i == 'number'){
+                      validate.push(Validators.pattern("^[0-9]*$"));
+                    }
                   }
-                }
-              });
+                });
+            }
+            data[x] = [val,validate];
+          });
+          if(this.idform){
+            data['id'] = this.idform;
           }
-          data[x] = [val,validate];
-        });
-        if(this.idform){
-          data['id'] = this.idform;
+          this.formData = this.fb.group(data)!;
+          this.isloading.set(false);
         }
-        this.formData = this.fb.group(data)!;
-        this.isloading.set(false);
-      }
+      });
     })
+  }
+
+  setForm(slug: any){
+    return new Promise(async(res,rej)=>{
+      let frm = ConfigForm?.[slug];
+      await Promise.all(
+        frm.form.map(async (l: any) => {
+          const key = Object.keys(l)[0];
+
+          if (l[key].type === 'select' && slug === 'user') {
+            const getOutlet: any = await this.formService.onGetData('outlet-view');
+            const opt = getOutlet?.data.map((ky: any) => ({
+              value: ky.outlet_id,
+              title: ky.outlet_name,
+            }));
+
+            l[key] = {
+              ...l[key],
+              option: opt,
+            };
+          }
+        })
+      );
+      res(frm);
+    });
+  }
+
+  ngAfterViewInit(){
+    
   }
 
   async submitForm(){
@@ -104,7 +133,6 @@ export class Form implements OnInit {
     if(typeof req.status !== 'undefined'){
       msg = this.typeForm == 'create' ? 'Insert Successfully' : 'Update Successfully';
       if(req.status == false){
-        console.log(req);
         msg = `Error ${this.typeForm == 'create' ? 'Insert' : 'Update'} with Status Code ${req.code}`
       }
     }
