@@ -7,6 +7,7 @@ import { loginGuard } from './login-guard';
 import { List } from './home/pages/list/list';
 import { Form } from './home/pages/form/form';
 import { Order } from './home/pages/order/order';
+import { Menu } from './home/menu/menu';
 export const routes: Routes = [
 	{ path: 'login', component: Login, canActivate: [loginGuard] },
 	{ 
@@ -17,6 +18,7 @@ export const routes: Routes = [
 	 	children:[
 	 		{path: '', component: Profile },
 	 		{path:'welcome', component: Profile},
+	 		{path:'menu',component:Menu},
 	 		{path:'order',component:Order},
 	 		{path:'dynamic/:slug/list', component: List},
 	 		{path:'dynamic/:slug/form/:type',component: Form},

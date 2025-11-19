@@ -120,7 +120,7 @@ app.get('/api/listof/:param', async(req,res)=>{
     }else if(req.params.param == 'service'){
       endpoint = 'service/view';
     }else if(req.params.param == 'menu'){
-      endpoint = 'menu/view';
+      endpoint = 'role/menu/view';
     }
   }
   if(!endpoint){
