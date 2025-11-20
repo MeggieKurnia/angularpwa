@@ -1,4 +1,4 @@
-<h4 class="fw-bold py-3 mb-4" *ngIf="state() == 'form'">
+ <h4 class="fw-bold py-3 mb-4" *ngIf="state() == 'form'">
 	<span class="text-muted fw-light" (click)="back()">List Menu /</span> Form Menu
 </h4>
 <div class="card">
@@ -16,7 +16,7 @@
 	  			</button>
 	  		</div>
 			<div class="table table-responsive" *ngIf="!isloading()">
-				<table class="table">
+				<table class="table table-striped table-sm">
 					<thead>
 						<tr>
 							<th *ngFor="let h of headerTable">{{h}}</th>
@@ -25,11 +25,44 @@
 					<tbody>
 						<ng-container *ngIf="dataTable.length > 0; else noData">
 							<tr *ngFor="let d of dataTable">
-								<td>{{d.menu_name}}</td>
 								<td>
-									<button class="btn btn-success" style="margin-right:3px;">Detail</button>
-									<button class="btn btn-success" style="margin-right:3px;">Delete</button>
-									<button class="btn btn-success">Edit</button>
+									<div *ngIf="d.child.length == 0">{{d.menu_name}}</div>
+
+									
+									<div *ngIf="d.child.length > 0"  data-bs-toggle="collapse" [attr.data-bs-target]="'#collapseExample_'+d.menu_id" aria-expanded="true" [attr.aria-controls]="'collapseExample_'+d.menu_id" (click)=toggle(d.menu_id)>
+										{{d.menu_name}} <i [ngClass]="!toggleOpen()['menu_'+d.menu_id] ? 'bx bx-caret-right' : 'bx bx-caret-down'"></i>
+									</div>
+									<div [id]="'collapseExample_'+d.menu_id" [ngClass]="['accordion-collapse collapse', !toggleOpen()['menu_'+d.menu_id] ? 'hide' : 'show']">
+										<div class="d-flex justify-content-center" *ngIf="d.child.length > 0">
+											<strong>Child</strong> 	
+										</div>
+										<table class="table table-stripted table-dark" *ngIf="d.child.length > 0">
+											<thead>
+												<tr>
+													<th>Menu Name</th>
+													<th>Is Active</th>
+													<th>Action</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr *ngFor="let ch of d.child">
+													<td>{{ch.menu_name}}</td>
+													<td><span [ngClass]="['badge', ch.is_active ? 'bg-label-primary' : 'bg-label-danger' ,'me-1']">{{ch.is_active ? 'Active' : 'Inactive'}}</span></td>
+													<td>
+														<button class="btn btn-danger">Delete</button> &nbsp;
+														<button class="btn btn-warning">Edit</button>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</td>
+								<td>
+									<span [ngClass]="['badge',d.is_active ?' bg-label-primary' : ' bg-label-danger','me-1']">{{d.is_active ? 'Active' : 'Inactive'}}</span>
+								</td>
+								<td>
+									<button class="btn btn-danger" style="margin-right:3px;">Delete</button>
+									<button class="btn btn-warning">Edit</button>
 								</td>
 							</tr>
 						</ng-container>
@@ -42,7 +75,10 @@
 		</ng-container>
 
 		<ng-template #formtpl>
-			<form [formGroup]="formData" method="POST" (ngSubmit)="submitForm()">
+			<ng-container *ngIf="isloading()">
+				<div class="skeleton" *ngFor="let _ of [0,1,2,3,4,5]" style="height:10vh; margin-bottom:10px;"></div>
+			</ng-container>
+			<form [formGroup]="formData" method="POST" (ngSubmit)="submitForm()" *ngIf="!isloading()">
 				<div class="mb-4">
 					<label>Name Name</label>
 					<input type="text" class="form-control" formControlName="menu_name">
@@ -52,8 +88,11 @@
 					<input type="text" class="form-control" formControlName="path">
 				</div>
 				<div class="mb-4">
-					<label>Parent ID</label>
-					<input type="text" class="form-control" formControlName="parent_id">
+					<label>Parent</label>
+					<select  class="form-control dsf" formControlName="parent_id">
+						<option [ngValue]="0">as parent</option>
+						<option *ngFor="let s of select()" [value]="s['value']">{{s['title']}}</option>
+					</select>
 				</div>
 				<div>
 					<button class="btn btn-danger" [disabled]="!formData.valid">Create </button>

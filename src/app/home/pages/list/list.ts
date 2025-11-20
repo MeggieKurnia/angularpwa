@@ -134,13 +134,22 @@ export class List implements OnInit {
       }
     }
   }
+  if(["service","rak"].includes(this.title()!)) {
+    const vl = arr[kys];
+    if(kys == 'is_active'){
+      if(vl){
+        return '<span class="badge bg-label-primary me-1">Active</span>';
+      }else{
+        return '<span class="badge bg-label-danger me-1">Inactive</span>';
+      }
+    }
+  }
   return arr[kys];
  }
 
  actHandler(event: {type: string ; data: any}){
   let id:string = '';
   let slug = this.title()!;
-  console.log(event.data);
   if(slug == 'customer'){
     id = event.data['customer_id'];
   }else if(slug == 'outlet'){
@@ -156,6 +165,8 @@ export class List implements OnInit {
     if(event.type === 'delete'){
       this.service.onDeleteData(slug, id).then((v:any)=>{
         this.getData();
+      }).catch((er:any)=>{
+        alert("Elor");
       });
     }else if(event.type == 'edit'){
       this.router.navigate([`dynamic/${slug}/form/edit/${id}`]);

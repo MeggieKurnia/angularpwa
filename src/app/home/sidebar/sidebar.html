@@ -43,7 +43,7 @@
                               'active': isActive(x),
                               'open': isActive(x)
                             }"
-                *ngFor="let x of data?.['menu']">
+                *ngFor="let x of menus">
               <a *ngIf="x?.['child'].length == 0" [routerLink]="linkTo(x['path'])" class="menu-link tolnk">
                 <i class="menu-icon tf-icons bx {{getIcon(x['menu_name'])}}"></i>
                 <div>{{x['menu_name']}}</div>

@@ -16,7 +16,11 @@ export class Sidebar implements OnInit, AfterViewInit {
   active = signal('/');
   route = inject(Router);
   platform = inject(PLATFORM_ID);
+  menus:any[] = [];
 
+  constructor(){
+    
+  }
 
   ngOnInit(){
      this.active.set(this.route.url);
@@ -27,6 +31,7 @@ export class Sidebar implements OnInit, AfterViewInit {
     .subscribe((event: NavigationEnd) => {
         this.active.set(event.urlAfterRedirects);
     });
+    this.menus = this.data?.['menu'] ? [...this.data?.['menu']].sort((a,b)=>a.sort_order - b.sort_order) : [];
     if(isPlatformBrowser(this.platform)){
       $(document).ready(function(){
         const helper = (window as any).Helpers;

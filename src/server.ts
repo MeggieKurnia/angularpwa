@@ -222,7 +222,7 @@ app.get('/logout',(req,res)=>{
 //delete
 app.delete('/api/delete/:type/:param',async(req,res)=>{
   let t = req.params.type;
-  if(["customer","outlet","rak"].includes(t)){
+  if(["customer","outlet","rak","user","service"].includes(t)){
     const token = req.cookies?.sess_express;
     if(t == 'rak'){
       t = 'rack';
@@ -231,9 +231,8 @@ app.delete('/api/delete/:type/:param',async(req,res)=>{
     const header = {
       'Authorization':'Bearer '+token
     };
-    const resp = await requestHttpBackend(endpoint,'DELETE',null,header);
-    // const r = await resp.text();
-    // console.log(r);
+    const resp = await requestHttpBackend(endpoint,t == 'user' ? 'POST' :'DELETE',null,header);
+   
     const js = await resp.json();
     if(typeof js['status'] !== 'undefined'){
       res.status(js['code']).json(js);
