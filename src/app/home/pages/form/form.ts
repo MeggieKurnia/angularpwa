@@ -36,91 +36,100 @@ export class Form implements OnInit, AfterViewInit {
       this.slug = param.get('slug')!;
       const type = param.get('type')!;
       const id = param.get('id')!;
-      this.setForm(this.slug).then(async(formz:any)=>{
-        if(typeof formz.form !== 'undefined'){
-          let formEdit: any;
-          if(id){
-            formEdit = await this.formService.onGetById(id,this.slug!);
-            if(formEdit === false){
-              alert("Not Found");
-              this.location.back();
-              return;
-            }
-            if(this.slug == 'outlet'){
-              this.idform = formEdit['outlet_id'];
-            }else if(this.slug == 'customer'){
-              this.idform = formEdit['customer_id'];
-            }else if(this.slug == 'rak'){
-              this.idform = formEdit['rack_id'];
-            }else if(this.slug == 'service'){
-              this.idform = formEdit['service_id'];
-            }else if(this.slug == 'user'){
-              this.idform = formEdit['user_id'];
-            }
-            
-          }
-          this.typeForm =  type!;
-          this.formName = formz.name!;
-          this.configForm = formz.form;
-          let data:{[key: string]:any[]} = {};
-          formz.form.forEach(async(f: any,k:any)=>{
-            const x = Object.keys(f)[0];
-            this.fields.push({key:x,...f[x]});
-            let val = '';
+      this.formService.onGetFormUseMaster().then((val:any)=>{
+        this.setForm(this.slug, val).then(async(formz:any)=>{
+          if(typeof formz.form !== 'undefined'){
+            let formEdit: any;
             if(id){
-              val = formEdit[x];
-            }
-            const validate = [];
-            if(typeof f[x].required !== 'undefined'){
-              if(f[x].required){
-                validate.push(Validators.required);
+              formEdit = await this.formService.onGetById(id,this.slug!);
+              if(formEdit === false){
+                alert("Not Found");
+                this.location.back();
+                return;
               }
+              if(this.slug == 'outlet'){
+                this.idform = formEdit['outlet_id'];
+              }else if(this.slug == 'customer'){
+                this.idform = formEdit['customer_id'];
+              }else if(this.slug == 'rak'){
+                this.idform = formEdit['rack_id'];
+              }else if(this.slug == 'service'){
+                this.idform = formEdit['service_id'];
+              }else if(this.slug == 'user'){
+                this.idform = formEdit['user_id'];
+              }
+              
             }
-            if(typeof f[x].validate !== 'undefined'){
-                f[x].validate.forEach((i: any,k:any)=>{
-                  if(['email','number'].includes(i)){
-                    if(i == 'email'){
-                      validate.push(Validators.email);
-                    }else if(i == 'number'){
-                      validate.push(Validators.pattern("^[0-9]*$"));
+            this.typeForm =  type!;
+            this.formName = formz.name!;
+            this.configForm = formz.form;
+            let data:{[key: string]:any[]} = {};
+            formz.form.forEach(async(f: any,k:any)=>{
+              const x = Object.keys(f)[0];
+              this.fields.push({key:x,...f[x]});
+              let val = '';
+              if(id){
+                val = formEdit[x];
+              }
+              const validate = [];
+              if(typeof f[x].required !== 'undefined'){
+                if(f[x].required){
+                  validate.push(Validators.required);
+                }
+              }
+              if(typeof f[x].validate !== 'undefined'){
+                  f[x].validate.forEach((i: any,k:any)=>{
+                    if(['email','number'].includes(i)){
+                      if(i == 'email'){
+                        validate.push(Validators.email);
+                      }else if(i == 'number'){
+                        validate.push(Validators.pattern("^[0-9]*$"));
+                      }
                     }
-                  }
-                });
+                  });
+              }
+              data[x] = [val,validate];
+            });
+            if(this.idform){
+              data['id'] = this.idform;
             }
-            data[x] = [val,validate];
-          });
-          if(this.idform){
-            data['id'] = this.idform;
+            this.formData = this.fb.group(data)!;
+            this.isloading.set(false);
           }
-          this.formData = this.fb.group(data)!;
-          this.isloading.set(false);
-        }
+        });
       });
     })
   }
 
-  setForm(slug: any){
+  setForm(slug: any, usemaster: any){
     return new Promise(async(res,rej)=>{
       let frm = ConfigForm?.[slug];
-      await Promise.all(
-        frm.form.map(async (l: any) => {
-          const key = Object.keys(l)[0];
+      if(!usemaster.status){
+        const x = frm.form.filter((k:any)=>{
+          const s = Object.keys(k)[0];
+          return s != 'outlet_id'
+        });
+        res({name:frm.name,form:x});
+      }else{
+        await Promise.all(
+          frm.form.map(async (l: any) => {
+            const key = Object.keys(l)[0];
+            if (key == 'outlet_id') {
+              const getOutlet: any = await this.formService.onGetData('outlet-view');
+              const opt = getOutlet?.data.map((ky: any) => ({
+                value: ky.outlet_id,
+                title: ky.outlet_name,
+              }));
 
-          if (l[key].type === 'select' && slug === 'user') {
-            const getOutlet: any = await this.formService.onGetData('outlet-view');
-            const opt = getOutlet?.data.map((ky: any) => ({
-              value: ky.outlet_id,
-              title: ky.outlet_name,
-            }));
-
-            l[key] = {
-              ...l[key],
-              option: opt,
-            };
-          }
-        })
-      );
-      res(frm);
+              l[key] = {
+                ...l[key],
+                option: opt,
+              };
+            }
+          })
+        );
+        res(frm);
+      }
     });
   }
 

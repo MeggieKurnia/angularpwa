@@ -32,9 +32,9 @@ app.post('/api/:type', async (req, res) => {
       const t = req.cookies?.sess_express;
       const x = t.split(".");
       const decodedPayload = JSON.parse(atob(x[1]));
-      if(ex[1] != 'user'){
-        req.body['outlet_id'] = parseInt(decodedPayload['outlet_id']);
-        req.body['username'] = decodedPayload['username'];
+      if(ex[1] != 'outlet'){
+        req.body['outlet_id'] = decodedPayload['outlet_id'] != 0 ? parseInt(decodedPayload['outlet_id']): parseInt(req.body['outlet_id']);
+        //req.body['username'] = decodedPayload['username'];
       }
 
       if(ex[1] == 'outlet'){
@@ -134,13 +134,12 @@ app.get('/api/listof/:param', async(req,res)=>{
     };
     const t = token.split(".");
     const u = JSON.parse(atob(t[1]));
-    let data = await requestHttpBackend(endpoint,'POST',{outlet_id:parseInt(u.outlet_id)}, header);
-    // if(u.has_outlet){
-    //   data = await requestHttpBackend(endpoint,'POST',{outlet_id:parseInt(u.outlet_id),username:u.username}, header);
-    // }
+    let data = await requestHttpBackend(endpoint,'POST',{}, header);
    
     const resp = await data.json();
-    console
+    if(u['outlet_id'] == 0){
+      resp.hasoutlet=0;
+    }
     if(typeof resp['status'] !== 'undefined'){
       res.status(resp['code']).json(resp);
     }else{
@@ -164,7 +163,11 @@ app.get('/api/master/:param', async(req,res)=>{
     if(ex.length > 1){
       endpoint = ex[0]+"/"+ex[1];
     }
-    const data = await requestHttpBackend(endpoint,'POST',{username:u.username}, header);
+    let body;
+    if(ex[0] == 'outlet'){
+      body = {active_flag:'Y'};
+    }
+    const data = await requestHttpBackend(endpoint,'POST',body, header);
     
     const resp = await data.json();
     res.status(resp['code']).json(resp);
@@ -231,8 +234,8 @@ app.delete('/api/delete/:type/:param',async(req,res)=>{
     const header = {
       'Authorization':'Bearer '+token
     };
-    const resp = await requestHttpBackend(endpoint,t == 'user' ? 'POST' :'DELETE',null,header);
-   
+    const resp = await requestHttpBackend(endpoint,'DELETE',null,header);
+
     const js = await resp.json();
     if(typeof js['status'] !== 'undefined'){
       res.status(js['code']).json(js);
@@ -250,6 +253,21 @@ app.get('/me', (req, res) => {
   }
   return res.json({ status: false });
 });
+
+app.get('/cekoutlet',(req,res)=>{
+    if (req.cookies?.sess_express) {
+      const t = req.cookies?.sess_express;
+      const x = t.split(".");
+      const decodedPayload = JSON.parse(atob(x[1]));
+      if(decodedPayload['outlet_id'] == 0){
+        res.json({ status: true });
+      }else{
+        res.json({ status: false });
+      }
+    }else{
+      res.json({ status: false });
+    }
+})
 
 app.use(express.static(browserDistFolder, {
   maxAge: '1y',

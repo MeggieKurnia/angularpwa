@@ -2,7 +2,7 @@ import { Component, Input, OnInit, inject, signal, PLATFORM_ID, AfterViewInit } 
 import {  RouterModule, Router, NavigationEnd, Event } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { filter } from 'rxjs/operators';
-
+import { SidebarService } from './sidebar-service';
 
 declare var $: any;
 @Component({
@@ -15,9 +15,10 @@ export class Sidebar implements OnInit, AfterViewInit {
   @Input() data?:Record<string,any>;
   active = signal('/');
   route = inject(Router);
+  sidebarsrv = inject(SidebarService);
   platform = inject(PLATFORM_ID);
   menus:any[] = [];
-
+  hasoutlet = signal(false);
   constructor(){
     
   }
@@ -31,6 +32,7 @@ export class Sidebar implements OnInit, AfterViewInit {
     .subscribe((event: NavigationEnd) => {
         this.active.set(event.urlAfterRedirects);
     });
+    
     this.menus = this.data?.['menu'] ? [...this.data?.['menu']].sort((a,b)=>a.sort_order - b.sort_order) : [];
     if(isPlatformBrowser(this.platform)){
       $(document).ready(function(){
@@ -44,6 +46,11 @@ export class Sidebar implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     if(isPlatformBrowser(this.platform)){
+    this.sidebarsrv.onGetFormUseMaster().then((v:any)=>{
+      setTimeout(()=>{
+        this.hasoutlet.set(v['status']);
+      },100);
+    });
     var helper = (window as any).Helpers;
      const layoutMenuElements = Array.from(document.querySelectorAll<HTMLElement>('#layout-menu'));
       layoutMenuElements.forEach(function (element: HTMLElement) {

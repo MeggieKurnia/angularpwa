@@ -36,6 +36,7 @@ export class List implements OnInit {
       this.loading.set(true);
       setTimeout(()=>{
         this.service.onGetList(slug!).then((v: any)=> {
+          console.log(v);
           this.title.set(slug);
           this.loading.set(false);
           if(v['status'] == true){
@@ -48,7 +49,18 @@ export class List implements OnInit {
                 this.key = this.key.filter(k => !['customer_id','active_flag','created_at','updated_at','address'].includes(k));
               }
               if(slug == "rak"){
-                this.key = this.key.filter(k => !['rack_id'].includes(k));
+                if(typeof v.hasoutlet !== 'undefined'){
+                  this.key = this.key.filter(k => !['rack_id'].includes(k));
+                }else{
+                  this.key = this.key.filter(k => !['rack_id','outlet_code','outlet_name'].includes(k));
+                }
+              }
+              if(slug == 'service'){
+                if(typeof v.hasoutlet !== 'undefined'){
+                  this.key = this.key.filter(k => !['service_id','outlet_id'].includes(k));
+                }else{
+                  this.key = this.key.filter(k => !['service_id','outlet_id','outlet_code','outlet_name'].includes(k));
+                }
               }
               if(slug == 'user'){
                 this.key = this.key.filter(k => k == 'username');
@@ -141,6 +153,13 @@ export class List implements OnInit {
         return '<span class="badge bg-label-primary me-1">Active</span>';
       }else{
         return '<span class="badge bg-label-danger me-1">Inactive</span>';
+      }
+    }
+    if(kys == 'is_used'){
+      if(vl){
+        return '<span class="badge bg-label-danger me-1">TRUE</span>';
+      }else{
+        return '<span class="badge bg-label-primary me-1">FALSE</span>';
       }
     }
   }

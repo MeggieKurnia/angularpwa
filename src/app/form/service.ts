@@ -37,18 +37,28 @@ export const FormService = {
 				}
 			},
 			{
+				'is_active':{
+					"type":"select",
+					"label":"Active ?",
+					"option":[
+						{value:"Y", title:"Active"},
+						{value:"N", title:"Inactive"}
+					]
+				},
+			},
+			{
 				"remarks":{
 					"type":"text",
 					"required":true,
 					"label":"Remark"
 				}
 			},
-			// {
-			// 	"outlet_id":{
-			// 		"type":"select",
-			// 		"label":"Outlet",
-			// 		"option":[]
-			// 	}
-			// }
+			{
+				"outlet_id":{
+					"type":"select",
+					"label":"Outlet",
+					"option":[]
+				}
+			}
 	]
 };

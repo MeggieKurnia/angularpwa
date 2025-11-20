@@ -43,4 +43,8 @@ export class FormService {
     return await firstValueFrom(this.http.get("/api/master/"+param, {withCredentials:true}));
   }
 
+  async onGetFormUseMaster(){
+    return await firstValueFrom(this.http.get("/cekoutlet", {withCredentials:true}));
+  }
+
 }

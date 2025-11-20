@@ -1,7 +1,8 @@
  <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-          <div class="app-brand demo text-center">
+          <div class="app-brand demo">
             <a routerLink="welcome" class="app-brand-link">
-              <img class="text-center" src="icons/icon-128x128.png"/>
+              LOGO
+              <!-- <img src="assets/img/avatars/x.png" width="300" height="100" /> -->
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
@@ -21,7 +22,7 @@
             </li>
 
             <!-- Layouts -->
-            <li class="menu-item">
+            <li class="menu-item" *ngIf="hasoutlet()">
               <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-cog"></i>
                 <div data-i18n="Layouts">Setting</div>
@@ -36,7 +37,7 @@
               </ul>
             </li>
 
-            <li class="menu-header small text-uppercase">
+            <li class="menu-header small text-uppercase" *ngIf="menus.length > 0">
               <span class="menu-header-text">Pages</span>
             </li>
             <li class = "menu-item" [ngClass]="{

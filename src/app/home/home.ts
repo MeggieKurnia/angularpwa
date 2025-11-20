@@ -41,7 +41,11 @@ export class Home implements OnInit,AfterViewInit{
 
   onLogout(){
     this.srvlogin.onLogout().then(async (res: any)=>{
-        this.router.navigate(['/login']);
+      const user = localStorage.getItem("user")!;
+      if(user){
+        localStorage.removeItem("user");
+      }
+      this.router.navigate(['/login']);
     });
   }
 

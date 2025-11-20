@@ -27,6 +27,13 @@ export const FormCustomer = {
 				"option":[{"title":"Active","value":"Y"},{"title":"Inactive","value":"N"}],
 				"label":"Active ?"
 			}
+		},
+		{
+			"outlet_id":{
+				"type":"select",
+				"label":"Outlet",
+				"option":[]
+			}
 		}
 	]
 };
