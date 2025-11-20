@@ -43,6 +43,7 @@ app.post('/api/:type', async (req, res) => {
           url ="outlet/update/"+req.body['id'];
           method = "PUT";
         }
+        delete req.body['outlet_id'];
       }else if(ex[1] == 'customer'){
         if(ex[2] == 'create') url = "customer/create";
         if(ex[2] == 'edit'){
