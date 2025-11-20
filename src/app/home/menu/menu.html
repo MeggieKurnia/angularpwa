@@ -1,0 +1,64 @@
+<h4 class="fw-bold py-3 mb-4" *ngIf="state() == 'form'">
+	<span class="text-muted fw-light" (click)="back()">List Menu /</span> Form Menu
+</h4>
+<div class="card">
+	<div class="card-body">
+		<ng-container *ngIf="state() == 'table'; else formtpl">
+			<div *ngIf="isloading()" class="skeleton" style="width:30vh; height:7vh; margin-bottom:10px;">
+			
+			</div>
+			<ng-container *ngIf="isloading()">
+				<div class="skeleton" *ngFor="let _ of [0,1,2,3,4,5]" style="height:10vh; margin-bottom:10px;"></div>
+			</ng-container>
+			<div *ngIf="!isloading()">
+	  			<button class="btn btn-info" (click)="createForm()">
+	  				<span class="icon-base bx bx-plus-circle me-1"></span>Create
+	  			</button>
+	  		</div>
+			<div class="table table-responsive" *ngIf="!isloading()">
+				<table class="table">
+					<thead>
+						<tr>
+							<th *ngFor="let h of headerTable">{{h}}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<ng-container *ngIf="dataTable.length > 0; else noData">
+							<tr *ngFor="let d of dataTable">
+								<td>{{d.menu_name}}</td>
+								<td>
+									<button class="btn btn-success" style="margin-right:3px;">Detail</button>
+									<button class="btn btn-success" style="margin-right:3px;">Delete</button>
+									<button class="btn btn-success">Edit</button>
+								</td>
+							</tr>
+						</ng-container>
+						<ng-template #noData>
+							<tr><td align="center">Data Tidak Ditemukan</td></tr>
+						</ng-template>
+					</tbody>
+				</table>
+			</div>
+		</ng-container>
+
+		<ng-template #formtpl>
+			<form [formGroup]="formData" method="POST" (ngSubmit)="submitForm()">
+				<div class="mb-4">
+					<label>Name Name</label>
+					<input type="text" class="form-control" formControlName="menu_name">
+				</div>
+				<div class="mb-4">
+					<label>Path</label>
+					<input type="text" class="form-control" formControlName="path">
+				</div>
+				<div class="mb-4">
+					<label>Parent ID</label>
+					<input type="text" class="form-control" formControlName="parent_id">
+				</div>
+				<div>
+					<button class="btn btn-danger" [disabled]="!formData.valid">Create </button>
+				</div>
+			</form>
+		</ng-template>
+	</div>
+</div>
