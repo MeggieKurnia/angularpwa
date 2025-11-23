@@ -60,13 +60,13 @@ app.post('/api/:type', async (req, res) => {
         if(ex[2] == 'create'){
           url = "user/create";
           req.body['service'] = '*';
-          req.body['exp_flag'] = 'Y';
-          req.body['active_flag'] = 'Y';
+          req.body['exp_flag'] = 'N';
           req.body['client_type'] = 'INT';
           req.body['outlet_id'] = parseInt(req.body['outlet_id']);
         }
         if(ex[2] == 'edit'){
-          url = "customer/update/"+req.body['id'];
+          url = "user/update/"+req.body['id'];
+          delete req.body['id'];
           method = "PUT";
         }
       }else if(ex[1] == 'service'){
@@ -77,13 +77,32 @@ app.post('/api/:type', async (req, res) => {
         }
         req.body['price'] = parseInt(req.body['price']);
         req.body['duration'] = parseInt(req.body['duration']);
+      }else if(ex[1] == 'menu'){
+        delete req.body['outlet_id'];
+        req.body['sort_order'] = 1;
+        req.body['parent_id'] = parseInt(req.body['parent_id']);
+        if(ex[2] == 'create') url = "menu/create";
+        if(ex[2] == 'edit'){
+          url = "menu/update/"+req.body['menu_id'];
+          method = "PUT";
+        }
+      }else if(ex[1] == 'role'){
+        delete req.body['outlet_id'];
+        if(ex[2] == 'create') url = "role/menu/create";
+        if(ex[2] == 'update'){
+          url = "role/menu/update/"+req.body['role_id'];
+          method = "PUT";
+        }
       }
+
+
       header['Authorization'] = `Bearer ${req.cookies?.sess_express}`;
     }
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
 
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
-   
+    // const txt = await backendResponse.text();
+    // console.log(txt);
     const js = await backendResponse.json();
     
     if (type === 'login' && js?.status) {
@@ -108,7 +127,7 @@ app.post('/api/:type', async (req, res) => {
 
 app.get('/api/listof/:param', async(req,res)=>{
   var endpoint = '';
-  const avail = ['outlet','customer','rak','user','service','menu'];
+  const avail = ['outlet','customer','rak','user','service','menu','role'];
   if(avail.includes(req.params.param)){
     if(req.params.param == 'outlet'){
       endpoint = 'outlet/view';
@@ -121,7 +140,9 @@ app.get('/api/listof/:param', async(req,res)=>{
     }else if(req.params.param == 'service'){
       endpoint = 'service/view';
     }else if(req.params.param == 'menu'){
-      endpoint = 'role/menu/view';
+      endpoint = 'menu/view';
+    }else if(req.params.param == 'role'){
+      endpoint = 'role/view';
     }
   }
   if(!endpoint){
@@ -159,13 +180,16 @@ app.get('/api/master/:param', async(req,res)=>{
       'Content-Type':'application/json',
       'Authorization':'Bearer '+token
     };
-    let endpoint = req.params.param;
+    let endpoint = p;
     if(ex.length > 1){
-      endpoint = ex[0]+"/"+ex[1];
+      endpoint = ex.join('/');
     }
-    let body;
+    if(ex[0] == 'role') endpoint = "menu/view";
+    if(ex[0] == 'idrole') endpoint = "role/view";
+
+    const body: any = {};
     if(ex[0] == 'outlet'){
-      body = {active_flag:'Y'};
+      body.active_flag = 'Y';
     }
     const data = await requestHttpBackend(endpoint,'POST',body, header);
     
@@ -179,7 +203,7 @@ app.get('/api/master/:param', async(req,res)=>{
 app.get('/api/get/:slug',async(req,res)=>{
   const slug = req.params.slug;
   const ex = slug.split("-");
-  if(["outlet","customer","rak","user","service"].includes(ex[1])){
+  if(["outlet","customer","rak","user","service","menu","role"].includes(ex[1])){
     const id = ex[2];
     let endpoint = "";
     if(ex[1] == "outlet") endpoint = "outlet/view/"+id;
@@ -187,6 +211,8 @@ app.get('/api/get/:slug',async(req,res)=>{
     if(ex[1] == "rak") endpoint = "rack/view/"+id;
     if(ex[1] == "user") endpoint = "user/view/"+id;
     if(ex[1] == "service") endpoint = "service/view/"+id;
+    if(ex[1] == "menu") endpoint = "menu/view/"+id;
+    if(ex[1] == "role") endpoint = "role/menu/view/"+id;
 
     const token = req.cookies?.sess_express;
 
@@ -225,17 +251,19 @@ app.get('/logout',(req,res)=>{
 //delete
 app.delete('/api/delete/:type/:param',async(req,res)=>{
   let t = req.params.type;
-  if(["customer","outlet","rak","user","service"].includes(t)){
+  if(["customer","outlet","rak","user","service","menu","role"].includes(t)){
     const token = req.cookies?.sess_express;
     if(t == 'rak'){
       t = 'rack';
     }
-    const endpoint = t+'/remove/'+req.params.param;
+    let endpoint = t+'/remove/'+req.params.param;
+    if(t == "role") endpoint = "role/remove/"+req.params.param;
     const header = {
       'Authorization':'Bearer '+token
     };
     const resp = await requestHttpBackend(endpoint,'DELETE',null,header);
-
+    // const d = await resp.text();
+    // console.log(d);
     const js = await resp.json();
     if(typeof js['status'] !== 'undefined'){
       res.status(js['code']).json(js);
@@ -267,7 +295,15 @@ app.get('/cekoutlet',(req,res)=>{
     }else{
       res.json({ status: false });
     }
-})
+});
+
+app.post('/menux',(req,res)=>{
+  const token = req.cookies?.sess_express;
+  const sp = token.split(".");
+  const u = JSON.parse(atob(sp[1]));
+  res.status(200).json({status:true});
+});
+
 
 app.use(express.static(browserDistFolder, {
   maxAge: '1y',

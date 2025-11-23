@@ -19,12 +19,14 @@ export class Menu implements OnInit {
   formData!: FormGroup;
   toggleOpen = signal<Record<string, any>>({});
   select = signal<{ value: any; title: string }[]>([]);
-
+  edit: boolean = false;
+  menu_id : string = '';
   constructor(){
     const data = {
       menu_name:['',Validators.required],
-      path:['',Validators.required],
+      path:[''],
       parent_id:['',Validators.required],
+      is_active:['']
     };
     this.formData = this.fb.group(data)!;
   }
@@ -69,7 +71,7 @@ export class Menu implements OnInit {
     });
   }
 
-  createForm(){
+  createForm(edit?: any){
     this.state.set('form');
     this.isloading.set(true);
     this.servicemenu.onGetMenu().then((val:any)=>{
@@ -84,9 +86,11 @@ export class Menu implements OnInit {
         {value:0,title:"as parent"}
       ]);
       this.select.set(opt);
-      this.formData.patchValue({
-          parent_id: 0
-      });
+      if(typeof edit === 'undefined'){
+        this.formData.patchValue({
+            parent_id: 0
+        });
+      }
       this.isloading.set(false);
     });
   }
@@ -94,12 +98,13 @@ export class Menu implements OnInit {
   back(){
     this.headerTable = [];
     this.dataTable= [];
+    this.formData.reset();
+    this.edit = false;
+    this.menu_id = '';
     this.toggleOpen.update((o) => {
-      console.log(o);
       const newState: Record<string, boolean> = {};
       
       for (const key in o) {
-        console.log(key);
         newState[key] = false; 
       }
       
@@ -109,8 +114,55 @@ export class Menu implements OnInit {
     this.state.set('table');
   }
 
-  submitForm(){
-    console.log(this.formData.value);
+  async submitForm(){
+    //delete this.formData.value.menu_id;
+    let typex = false;
+    if(this.edit && this.menu_id){
+      this.formData.value['menu_id'] = this.menu_id;
+      typex = true; 
+    }
+    const req: any = await this.servicemenu.onSubmitMenu(this.formData.value, typex);
+    if(req.status){
+      if(!this.edit){
+        alert("Insert Successfully");
+        this.formData.reset();
+      }else{
+        alert("Update Successfully");
+        this.back();
+      }
+    }else{
+      alert("Insert Failed");
+    }
   }
 
+  async getById(id:any){
+    const req: any = await this.servicemenu.onGetById(id);
+    if(typeof req.status !== 'undefined' && req.status){
+      const data = req.data[0];
+      this.formData.patchValue({
+          menu_name: data['menu_name'],
+          path:data['path'],
+          parent_id:data['parent_id'],
+          is_active:data['is_active'] == 'true' ? 'Y' : data['is_active']
+      });
+      this.menu_id = data['menu_id'];
+      this.edit = true;
+      this.createForm(true);
+    }else{
+      alert('Failed Get form');
+    }
+
+  }
+
+  async delMenu(id:any){
+    if (confirm("Yakin ingin menghapus item ini?")) {
+      const req:any = await this.servicemenu.onDeleteMenu(id);
+      if(req.status){
+        alert("Delete Successfully");
+      }else{
+        alert("Delete Failed");
+      }
+      this.back();
+    }
+  }
 }

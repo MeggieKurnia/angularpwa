@@ -3,26 +3,31 @@ import { Login } from './login/login';
 import { Home } from './home/home';
 import { Profile } from './home/pages/profile/profile';
 import { authGuard } from './auth-guard';
+import { onlyAdminGuard } from './auth/only-admin-guard';
+import { authMenuGuard } from './auth/auth-menu-guard';
 import { loginGuard } from './login-guard';
 import { List } from './home/pages/list/list';
 import { Form } from './home/pages/form/form';
 import { Order } from './home/pages/order/order';
 import { Menu } from './home/menu/menu';
+import { Role } from './home/pages/role/role';
 export const routes: Routes = [
 	{ path: 'login', component: Login, canActivate: [loginGuard] },
 	{ 
 		path: '',
 	 	component: Home,
 	 	canActivate: [authGuard],
-	 	canActivateChild:[authGuard],
+	 	canActivateChild:[authGuard, authMenuGuard],
 	 	children:[
 	 		{path: '', component: Profile },
 	 		{path:'welcome', component: Profile},
-	 		{path:'menu',component:Menu},
+	 		{path:'menu',component:Menu, canActivate: [onlyAdminGuard]},
 	 		{path:'order',component:Order},
 	 		{path:'dynamic/:slug/list', component: List},
 	 		{path:'dynamic/:slug/form/:type',component: Form},
 	 		{path:'dynamic/:slug/form/:type/:id',component: Form},
+	 		{path:'role/create', component:Role},
+	 		{path:'role/create/:id', component:Role}
 
 	 		
 	 	]

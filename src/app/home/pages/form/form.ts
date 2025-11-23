@@ -126,6 +126,17 @@ export class Form implements OnInit, AfterViewInit {
                 option: opt,
               };
             }
+            if(this.slug == 'user' && key == 'role_id'){
+              const role: any = await this.formService.onGetData('idrole');
+              const opt = role?.data.filter((f:any)=> f.is_active == "Y").map((ky: any) => ({
+                value: ky.role_id,
+                title: ky.role_name,
+              }));
+              l[key] = {
+                ...l[key],
+                option: opt,
+              };
+            }
           })
         );
         res(frm);

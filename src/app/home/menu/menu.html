@@ -47,10 +47,10 @@
 											<tbody>
 												<tr *ngFor="let ch of d.child">
 													<td>{{ch.menu_name}}</td>
-													<td><span [ngClass]="['badge', ch.is_active ? 'bg-label-primary' : 'bg-label-danger' ,'me-1']">{{ch.is_active ? 'Active' : 'Inactive'}}</span></td>
+													<td><span [ngClass]="['badge', ch.is_active == 'Y' ? 'bg-label-primary' : 'bg-label-danger' ,'me-1']">{{ch.is_active == 'Y' ? 'Active' : 'Inactive'}}</span></td>
 													<td>
-														<button class="btn btn-danger">Delete</button> &nbsp;
-														<button class="btn btn-warning">Edit</button>
+														<button class="btn btn-danger" (click)="delMenu(ch.menu_id)">Delete</button> &nbsp;
+														<button (click)="getById(ch.menu_id)" class="btn btn-warning">Edit</button>
 													</td>
 												</tr>
 											</tbody>
@@ -61,8 +61,8 @@
 									<span [ngClass]="['badge',d.is_active ?' bg-label-primary' : ' bg-label-danger','me-1']">{{d.is_active ? 'Active' : 'Inactive'}}</span>
 								</td>
 								<td>
-									<button class="btn btn-danger" style="margin-right:3px;">Delete</button>
-									<button class="btn btn-warning">Edit</button>
+									<button class="btn btn-danger" style="margin-right:3px;" (click)="delMenu(d.menu_id)">Delete</button>
+									<button class="btn btn-warning" (click)="getById(d.menu_id)">Edit</button>
 								</td>
 							</tr>
 						</ng-container>
@@ -92,6 +92,13 @@
 					<select  class="form-control dsf" formControlName="parent_id">
 						<option [ngValue]="0">as parent</option>
 						<option *ngFor="let s of select()" [value]="s['value']">{{s['title']}}</option>
+					</select>
+				</div>
+				<div class="mb-4">
+					<label>Is Active</label>
+					<select  class="form-control" formControlName="is_active">
+						<option value="Y">Active</option>
+						<option value="N">Inactive</option>
 					</select>
 				</div>
 				<div>

@@ -1,0 +1,207 @@
+import { Component, inject, signal,WritableSignal,OnInit, AfterViewInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { CommonModule, Location } from '@angular/common';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormService } from '../form/form-service';
+
+declare var $: any;
+@Component({
+  selector: 'app-role',
+  imports: [CommonModule,ReactiveFormsModule],
+  templateUrl: './role.html',
+  styleUrl: './role.css',
+})
+export class Role implements OnInit, AfterViewInit{
+
+  route = inject(ActivatedRoute)
+  formbuid = inject(FormBuilder);
+  location = inject(Location);
+  formData!: FormGroup;
+  frmsrv = inject(FormService);
+  isloading = signal(true);
+  menus:any[] = [];
+  xval: WritableSignal<any[]> = signal([]);
+  xparent: WritableSignal<any[]> = signal([]);
+  id:any = '';
+
+  ngOnInit(){
+    this.route.paramMap.subscribe(async (param) => {
+      this.id = param.get('id')!;
+    });
+  }
+
+  ngAfterViewInit(){
+    this.frmsrv.onGetData('role-menu-view').then(async(val: any)=>{
+      if(this.id){
+          const formEdit = await this.frmsrv.onGetById(this.id,'role');
+          this.formData = this.formbuid.group({
+            role_name:[formEdit['role_name'],Validators.required],
+            role_id:formEdit['role_id'],
+            description:[formEdit['description'],Validators.required],
+            is_active:[formEdit['is_active'].toLowerCase(),Validators.required],
+            menu:this.formbuid.array([])
+          });
+          if(formEdit['menu']){
+            formEdit['menu'].forEach((d:any)=>{
+              this.selectedMenus.push(this.formbuid.control(d.menu_id));
+              const id = d.menu_id;
+              const valmn = val.data.find((d:any)=> d.menu_id == id);
+              if(valmn.menu_type.toLowerCase() == 'parent'){
+                this.xparent.update(arr => [...arr,valmn.menu_id]);
+              }else{
+                this.xval.update(arr => [...arr,valmn.menu_id]);
+              }
+            })
+          }
+      }else{
+        this.formData = this.formbuid.group({
+            role_name:['',Validators.required],
+            role_id:[0],
+            description:['',Validators.required],
+            is_active:['',Validators.required],
+            menu:this.formbuid.array([])
+        });
+      }
+      val.data.map((k:any)=>{
+        if(k.menu_type.toString().toLowerCase() == 'parent'){
+          const x = val.data.filter((v: any)=>{
+            if(v.parent_id == k.menu_id){
+              return true;
+            }
+            return false;
+          });
+          this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
+        }
+      });
+      setTimeout(()=>{
+        this.isloading.set(false);
+      },1000);
+    });
+  }
+
+  get selectedMenus(): FormArray {
+    return this.formData.get('menu') as FormArray;
+  }
+
+
+  setValue(e: any, id?: any, pid?:any) {
+    const checkbox = e.target;
+    if (checkbox.checked) {
+      if(!this.selectedMenus.value.includes(checkbox.value)){
+        this.selectedMenus.push(this.formbuid.control(checkbox.value));
+      }
+      if(id != null){
+        this.xparent.set([...this.xparent(),checkbox.value]);
+        this.setChildVal(true,id)
+      }else{
+        if(!this.selectedMenus.value.includes(pid.toString())){
+          this.selectedMenus.push(this.formbuid.control(pid.toString()));
+        }
+        this.xparent.set([...this.xparent(),pid]);
+      }
+    } else {
+      const index = this.selectedMenus.controls.findIndex(x => x.value.toString() == checkbox.value.toString());
+      if (index >= 0) {
+        this.selectedMenus.removeAt(index);
+      }
+      if(id != null){
+        this.setChildVal(false,id);
+      }else{
+        this.removeParent(id,pid);
+      }
+    }
+  }
+
+  removeParent(id:any,pid: any){
+    const x = this.menus.filter(k=> k.id ==pid)
+    .flatMap(m=>m.child.map((c:any)=>c.menu_id.toString()));
+    const rf = this.selectedMenus.controls.filter(l => x.includes(l.value));
+    if(!rf.length){
+      const indexd = this.selectedMenus.controls.findIndex(x => x.value == pid);
+      if (indexd >= 0) {
+        this.selectedMenus.removeAt(indexd);
+      }
+      setTimeout(()=>{
+        //this.xparent.set(this.xparent().filter(val=> val.toString() !== pid.toString()));
+        const dd = this.xparent().filter(val=> val.toString() !== pid.toString());
+        this.xparent.set(dd);
+      },100)
+    }
+
+    
+  }
+
+  setChildVal(ck: boolean, id:any){
+    const x = this.menus.filter(k=>k.id == id && k.child.length > 0)
+    .flatMap(m=>m.child.map((c: any)=>c.menu_id));
+    if(ck){
+      x.map(k=>{
+        if(!this.selectedMenus.value.includes(k)){
+          this.selectedMenus.push(this.formbuid.control(k.toString()));
+        }
+        this.xval.update(ar=>{
+          if(!ar.includes(k)){
+            return [...ar,k];
+          }
+          return ar;
+        });
+      });
+
+    }else{
+      x.map(kz=>{
+        const index = this.selectedMenus.controls.findIndex(xz => xz.value.toString() == kz.toString());
+        if (index >= 0) {
+          this.selectedMenus.removeAt(index);
+          this.xval.set(this.xval().filter(d=> d.toString() != kz.toString()));
+        }
+        
+      });
+     
+    }
+  }
+
+  async formSubmit(){
+    if(this.formData.invalid){
+      alert("Please Check your Form");
+      return;
+    }else{
+      const m = this.selectedMenus.value.map((v:any) => ({menu_id:v,role_id:'',user_id:''}));
+      this.selectedMenus.clear();
+      m.forEach((val:any)=>{
+        this.selectedMenus.push(
+          this.formbuid.group({
+            menu_id: parseInt(val.menu_id),
+          })
+        );
+      });
+      const is_active = this.formData.value['is_active'];
+      this.formData.patchValue({ is_active: is_active == 'y' ? "Y" : "N" });
+      if(!this.id){
+        delete this.formData.value['role_id'];
+      }
+      let url = 'form-role-create';
+      if(this.id) url = 'form-role-update';
+      const req:any = await this.frmsrv.onSubmitForm(url,this.formData.value);
+      
+      if(req['status']){
+        if(!this.id){
+          alert("Insert Successfully");
+          this.xparent.set([]);
+          this.xval.set([]);
+          this.formData.reset();
+          this.selectedMenus.clear();
+          $('input[type="checkbox"]').prop('checked',false);
+        }else{
+          alert("Update Successfully");
+          this.back();
+        }
+      }else{
+        alert("Insert Failed");
+      }
+    }
+  }
+
+  back(){
+    this.location.back();
+  }
+}

@@ -36,7 +36,6 @@ export class List implements OnInit {
       this.loading.set(true);
       setTimeout(()=>{
         this.service.onGetList(slug!).then((v: any)=> {
-          console.log(v);
           this.title.set(slug);
           this.loading.set(false);
           if(v['status'] == true){
@@ -46,7 +45,11 @@ export class List implements OnInit {
                 this.key = this.key.filter(k => !['outlet_code','updated_at','outlet_id','created_at'].includes(k));
               }
               if(slug == "customer"){
-                this.key = this.key.filter(k => !['customer_id','active_flag','created_at','updated_at','address'].includes(k));
+                if(typeof v.hasoutlet !== 'undefined'){
+                  this.key = this.key.filter(k => !['outlet_id','customer_id','active_flag','created_at','updated_at','address'].includes(k));
+                }else{
+                  this.key = this.key.filter(k => !['outlet_id','outlet_code','outlet_name','customer_id','active_flag','created_at','updated_at','address'].includes(k));
+                }
               }
               if(slug == "rak"){
                 if(typeof v.hasoutlet !== 'undefined'){
@@ -63,10 +66,10 @@ export class List implements OnInit {
                 }
               }
               if(slug == 'user'){
-                this.key = this.key.filter(k => k == 'username');
+                this.key = this.key.filter(k => ['username','active_flag'].includes(k));
               }
-              if(slug == 'menu'){
-                this.key = this.key.filter(k => !['parent_id','child_id','child_path'].includes(k));
+              if(slug == 'role'){
+                this.key = this.key.filter(k => !['role_id'].includes(k));
               }
 
               this.key.push("action");
@@ -146,10 +149,10 @@ export class List implements OnInit {
       }
     }
   }
-  if(["service","rak"].includes(this.title()!)) {
+  if(["rak"].includes(this.title()!)) {
     const vl = arr[kys];
     if(kys == 'is_active'){
-      if(vl){
+      if(vl == 'Y'){
         return '<span class="badge bg-label-primary me-1">Active</span>';
       }else{
         return '<span class="badge bg-label-danger me-1">Inactive</span>';
@@ -160,6 +163,33 @@ export class List implements OnInit {
         return '<span class="badge bg-label-danger me-1">TRUE</span>';
       }else{
         return '<span class="badge bg-label-primary me-1">FALSE</span>';
+      }
+    }
+  }
+  if(["service","role"].includes(this.title()!)){
+    const vl = arr[kys];
+    if(kys == 'is_active'){
+      if(vl == "Y"){
+        return '<span class="badge bg-label-primary me-1">Active</span>';
+      }else{
+        return '<span class="badge bg-label-danger me-1">Inactive</span>';
+      }
+    }
+    if(kys == 'is_used'){
+      if(vl){
+        return '<span class="badge bg-label-danger me-1">TRUE</span>';
+      }else{
+        return '<span class="badge bg-label-primary me-1">FALSE</span>';
+      }
+    }
+  }
+  if(['user'].includes(this.title()!)){
+    const vl = arr[kys];
+    if(kys == 'active_flag'){
+      if(vl == "Y"){
+        return '<span class="badge bg-label-primary me-1">Active</span>';
+      }else{
+        return '<span class="badge bg-label-danger me-1">Inactive</span>';
       }
     }
   }
@@ -179,16 +209,27 @@ export class List implements OnInit {
     id = event.data['user_id'];
   }else if(slug == 'service'){
     id = event.data['service_id'];
+  }else if(slug == 'role'){
+    id = event.data['role_id'];
   }
   if(id){
     if(event.type === 'delete'){
       this.service.onDeleteData(slug, id).then((v:any)=>{
+        if(v.status){
+          alert("Delete Successfully");
+        }else{
+          alert("Delete Failed");
+        }
         this.getData();
       }).catch((er:any)=>{
         alert("Elor");
       });
     }else if(event.type == 'edit'){
-      this.router.navigate([`dynamic/${slug}/form/edit/${id}`]);
+      if(slug == 'role'){
+        this.router.navigate([`role/create/${id}`]);
+      }else{
+        this.router.navigate([`dynamic/${slug}/form/edit/${id}`]);
+      }
     }
   }else{
     alert("ID Not found");
@@ -199,7 +240,11 @@ export class List implements OnInit {
  createForm(){
     const frm = this.title();
     if(frm){
-      this.router.navigate([`dynamic/${frm}/form/create`]);
+      if(frm == 'role'){
+        this.router.navigate([`${frm}/create`]);
+      }else{
+        this.router.navigate([`dynamic/${frm}/form/create`]);
+      }
     }
  }
 
