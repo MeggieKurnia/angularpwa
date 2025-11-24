@@ -62,17 +62,19 @@ export class Role implements OnInit, AfterViewInit{
             menu:this.formbuid.array([])
         });
       }
-      val.data.map((k:any)=>{
-        if(k.menu_type.toString().toLowerCase() == 'parent'){
-          const x = val.data.filter((v: any)=>{
-            if(v.parent_id == k.menu_id){
-              return true;
-            }
-            return false;
-          });
-          this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
-        }
-      });
+      if(val.data){
+        val.data.map((k:any)=>{
+          if(k.menu_type.toString().toLowerCase() == 'parent'){
+            const x = val.data.filter((v: any)=>{
+              if(v.parent_id == k.menu_id){
+                return true;
+              }
+              return false;
+            });
+            this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
+          }
+        });
+      }
       setTimeout(()=>{
         this.isloading.set(false);
       },1000);

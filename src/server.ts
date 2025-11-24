@@ -63,6 +63,7 @@ app.post('/api/:type', async (req, res) => {
           req.body['exp_flag'] = 'N';
           req.body['client_type'] = 'INT';
           req.body['outlet_id'] = parseInt(req.body['outlet_id']);
+          req.body['role_id'] = parseInt(req.body['role_id']);
         }
         if(ex[2] == 'edit'){
           url = "user/update/"+req.body['id'];
@@ -161,6 +162,7 @@ app.get('/api/listof/:param', async(req,res)=>{
     if(u['outlet_id'] == 0){
       resp.hasoutlet=0;
     }
+    resp.userdata=u['user_id'];
     if(typeof resp['status'] !== 'undefined'){
       res.status(resp['code']).json(resp);
     }else{
@@ -186,16 +188,17 @@ app.get('/api/master/:param', async(req,res)=>{
     }
     if(ex[0] == 'role') endpoint = "menu/view";
     if(ex[0] == 'idrole') endpoint = "role/view";
+    if(ex[0] == 'service') endpoint = "service/view";
 
     const body: any = {};
     if(ex[0] == 'outlet'){
       body.active_flag = 'Y';
     }
     const data = await requestHttpBackend(endpoint,'POST',body, header);
-    
     const resp = await data.json();
     res.status(resp['code']).json(resp);
   }catch(er){
+    console.log(er);
     res.status(500).json({status:false});
   }
 });
@@ -298,6 +301,13 @@ app.get('/cekoutlet',(req,res)=>{
 });
 
 app.post('/menux',(req,res)=>{
+  const token = req.cookies?.sess_express;
+  const sp = token.split(".");
+  const u = JSON.parse(atob(sp[1]));
+  res.status(200).json({status:true});
+});
+
+app.post('/act', (req,res)=>{
   const token = req.cookies?.sess_express;
   const sp = token.split(".");
   const u = JSON.parse(atob(sp[1]));

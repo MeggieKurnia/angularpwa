@@ -8,7 +8,7 @@ import { firstValueFrom } from 'rxjs';
 export class AuthServiceMenu {
   private http = inject(HttpClient);
 
-  async onCekMenu(params: any){
+  async onCekMenu(params: any, type:string){
     try{
        const httpOptions = {
           headers: new HttpHeaders({
@@ -16,7 +16,8 @@ export class AuthServiceMenu {
           }),
           withCredentials:true
         };
-      const url = 'menux';
+      let url = 'menux';
+      if(type == 'action') url = "act";
       return await firstValueFrom(this.http.post(url,{params:params},httpOptions));
     }catch(er){
       return {status:false};

@@ -25,6 +25,7 @@ export class List implements OnInit {
  data = signal<any | null>(null);
  key?:string[];
  useCreate = signal(false);
+ idActive = signal(null);
 
  ngOnInit(){
   this.getData();
@@ -32,17 +33,25 @@ export class List implements OnInit {
 
  getData(){
     this.route.paramMap.subscribe(params => {
+      this.header.set(null);
+      this.data.set(null);
+      this.useCreate.set(true);
       const slug = params.get("slug")!;
       this.loading.set(true);
       setTimeout(()=>{
         this.service.onGetList(slug!).then((v: any)=> {
+          this.idActive.set(v.userdata ?? null);
           this.title.set(slug);
           this.loading.set(false);
           if(v['status'] == true){
-            if(v['data'].length > 0){
+            if(v['data'] != null && v['data'].length > 0){
               this.key = Object.keys(v['data'][0]);
               if(slug == 'outlet'){
-                this.key = this.key.filter(k => !['outlet_code','updated_at','outlet_id','created_at'].includes(k));
+                if(typeof v.hasoutlet !== 'undefined'){
+                  this.key = this.key.filter(k => !['updated_at','outlet_id','created_at'].includes(k));
+                }else{
+                  this.key = this.key.filter(k => !['outlet_code','updated_at','outlet_id','created_at'].includes(k));
+                }
               }
               if(slug == "customer"){
                 if(typeof v.hasoutlet !== 'undefined'){
@@ -76,10 +85,20 @@ export class List implements OnInit {
               this.header.set(this.key);
               this.data.set(v['data']);
               this.useCreate.set(true);
+              if(slug == 'outlet' || slug == 'role'){
+                if(typeof v.hasoutlet === 'undefined'){
+                  this.useCreate.set(false);
+                }
+              }
             }else{
               this.header.set(["Data Tidak Ditemukan"]);
               this.data.set(null);
               this.useCreate.set(true);
+              if(slug == 'outlet' || slug == 'role'){
+                if(typeof v.hasoutlet === 'undefined'){
+                  this.useCreate.set(false);
+                }
+              }
             }
           }else{
             this.header.set(["Data Tidak Ditemukan"]);
@@ -92,6 +111,12 @@ export class List implements OnInit {
               alert("Session expired");
               this.router.navigate(['login']);
             });
+          }else{
+            console.log(err);
+            alert("Terjadi Kesalahan");
+            this.header.set(["Data Tidak Ditemukan"]);
+            this.data.set(null);
+            this.useCreate.set(false);
           }
         });
       },100);
@@ -116,9 +141,15 @@ export class List implements OnInit {
  }
 
  callbackRender(arr:any, kys: string){
+
   if(kys == 'action'){
     if(this.title() == 'outlet'){
       return {action:['delete','edit','add'], data:arr};
+    }else if(this.title() == 'user'){
+      if(this.idActive() == arr.user_id){
+        return {action:['edit'], data:arr};  
+      }
+      return {action:['delete','edit'], data:arr};
     }else{
       return {action:['delete','edit'], data:arr};
     }
@@ -159,7 +190,7 @@ export class List implements OnInit {
       }
     }
     if(kys == 'is_used'){
-      if(vl){
+      if(vl == 'Y'){
         return '<span class="badge bg-label-danger me-1">TRUE</span>';
       }else{
         return '<span class="badge bg-label-primary me-1">FALSE</span>';

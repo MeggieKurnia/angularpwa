@@ -1,17 +1,17 @@
 import { CanActivateFn } from '@angular/router';
 import { isPlatformBrowser, Location} from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
-import { FormService } from '../home/pages/form/form-service';
+import { AuthServiceMenu } from './auth-service-menu';
 
 export const authMenuGuard: CanActivateFn = async(route, state) => {
   const platformId = inject(PLATFORM_ID);
-  if (!isPlatformBrowser(platformId)) {
+  if (!isPlatformBrowser(platformId) || state['url'] == '/welcome') {
     return true;
   }
   if(isPlatformBrowser(platformId)){
-    const service = inject(FormService);
+    const service = inject(AuthServiceMenu);
     const loc = inject(Location);
-    const cek: any = await service.onGetFormUseMaster();
+    const cek: any = await service.onCekMenu(state['url'], 'menu');
     if(!cek['status']){
         loc.back();
         return false;

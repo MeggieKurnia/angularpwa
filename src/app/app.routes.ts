@@ -26,8 +26,8 @@ export const routes: Routes = [
 	 		{path:'dynamic/:slug/list', component: List},
 	 		{path:'dynamic/:slug/form/:type',component: Form},
 	 		{path:'dynamic/:slug/form/:type/:id',component: Form},
-	 		{path:'role/create', component:Role},
-	 		{path:'role/create/:id', component:Role}
+	 		{path:'role/create', component:Role,canActivate:[onlyAdminGuard]},
+	 		{path:'role/create/:id', component:Role, canActivate:[onlyAdminGuard]}
 
 	 		
 	 	]

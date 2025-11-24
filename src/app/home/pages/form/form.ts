@@ -105,6 +105,26 @@ export class Form implements OnInit, AfterViewInit {
     return new Promise(async(res,rej)=>{
       let frm = ConfigForm?.[slug];
       if(!usemaster.status){
+        if(this.slug == 'user'){
+            await Promise.all(
+             frm.form.map(async (l: any) => {
+                const key = Object.keys(l)[0];
+                if (key == 'role_id') {
+                  const role: any = await this.formService.onGetData('idrole');
+                  if(role.data?.length > 0){
+                    const opt = role?.data.filter((f:any)=> f.is_active == "Y").map((ky: any) => ({
+                      value: ky.role_id,
+                      title: ky.role_name,
+                    }));
+                    l[key] = {
+                      ...l[key],
+                      option: opt,
+                    };
+                  }
+                }
+              })
+            );
+        }
         const x = frm.form.filter((k:any)=>{
           const s = Object.keys(k)[0];
           return s != 'outlet_id'
@@ -126,16 +146,18 @@ export class Form implements OnInit, AfterViewInit {
                 option: opt,
               };
             }
-            if(this.slug == 'user' && key == 'role_id'){
+            if(key == 'role_id' && this.slug == 'user'){
               const role: any = await this.formService.onGetData('idrole');
-              const opt = role?.data.filter((f:any)=> f.is_active == "Y").map((ky: any) => ({
-                value: ky.role_id,
-                title: ky.role_name,
-              }));
-              l[key] = {
-                ...l[key],
-                option: opt,
-              };
+              if(role.data?.length > 0){
+                const opt = role?.data.filter((f:any)=> f.is_active == "Y").map((ky: any) => ({
+                  value: ky.role_id,
+                  title: ky.role_name,
+                }));
+                l[key] = {
+                  ...l[key],
+                  option: opt,
+                };
+              }
             }
           })
         );

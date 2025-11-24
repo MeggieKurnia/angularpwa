@@ -1,0 +1,7 @@
+note:
+- module customer insert {"name":"fdsgsdg","address":"gfdsgfdsg","phone":"646346","active_flag":"Y","outlet_id":1} di db outlet_id nye NULL
+- module customer endpoint getbyid response outlet_id = 0 padahal di db outlet_id nye 1
+- untuk super user ketika login ambil aja semua menu nya
+- di BE tambahkan role id setelah login, di be bisa ga bikin 1 enpoint, endpoint ini berisi apakah user tersebut bisa lanjut untuk akses menu tersebut (param dari FE role_id dan path menu)
+- apa module user harus di share ke user outlet?
+
