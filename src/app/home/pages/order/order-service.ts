@@ -12,4 +12,9 @@ export class OrderService {
   async onGetService(){
     return await firstValueFrom(this.http.get("/api/master/service", {withCredentials:true}));
   }
+
+  async onGetChange(id: any){
+    console.log(id);
+    return await firstValueFrom(this.http.get("/api/get/get-service-"+id,{withCredentials:true}));
+  }
 }

@@ -194,6 +194,9 @@ app.get('/api/master/:param', async(req,res)=>{
     if(ex[0] == 'outlet'){
       body.active_flag = 'Y';
     }
+    if(ex[0] == 'service'){
+      body.is_active = 'Y';
+    }
     const data = await requestHttpBackend(endpoint,'POST',body, header);
     const resp = await data.json();
     res.status(resp['code']).json(resp);
