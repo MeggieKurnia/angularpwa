@@ -43,10 +43,11 @@ export class Order implements OnInit,AfterViewInit {
         address:[''],
         pickup_time:[''],
         delivery_time:[''],
+        customer_id:[''],
         orders: this.fb.array(
           [this.initOrder()]
         ),
-        remark:['']
+        notes:['']
       });
       this.isloading.set(false);
     });
@@ -66,10 +67,22 @@ export class Order implements OnInit,AfterViewInit {
       unit:[''],
       quantity:[1],
       status:[''],
-      note:[''],
+      notes:[''],
       price_per_unit:[''],
       duration:['']
     })
+  }
+
+  async searchCust(val: any){
+    const value = val.target.value;
+    if(value){
+      const search: any = await this.srv.onSearchCustomer(value,'customer');
+      if(search.data?.length > 0){
+        const data = search.data[0];
+        this.formdata.patchValue({name:data.name,address:data.address,customer_id:data.customer_id});
+        console.log(this.formdata.value);
+      }
+    }
   }
 
 
@@ -111,22 +124,24 @@ export class Order implements OnInit,AfterViewInit {
     );
     this.orders.value.map((c:any)=>{
       if(c.service){
-        console.log('das');
         this.dataservice.filter((k:any)=> k.value != c.service);
       }
     });
     this.cd.detectChanges();
-    console.log(this.dataservice,this.orders.value);
   }
 
   getAvailableServices(i: number) {
-    const selectedServices = this.orders.value
-      .map((c: any) => c.service)
-      .filter((val: any) => val !== null && val !== '');
-
-    return this.dataservice.filter(
-      s => !selectedServices.includes(s.value) || s.value === this.orders.at(i).get('service')?.value
-    );
+    // const selectedServices = this.orders.value
+    //   .map((c: any) => parseInt(c.service))
+    //   .filter((val: any) => val !== null && val !== '');
+    // if(selectedServices){
+    //   const sr =  this.dataservice.filter(
+    //     s => !selectedServices.includes(s.value) || s.value === this.orders.at(i).get('service')?.value
+    //   );
+    //   console.log(sr);
+    //   return sr;
+    // }
+    return this.dataservice;
   }
 
   getValStr(i: any,type: any){
@@ -144,21 +159,22 @@ export class Order implements OnInit,AfterViewInit {
     return '';
   }
 
-  submitForm(){
+  async submitForm(){
    const allOrders = this.formdata.get('orders')?.value || [];
    if(allOrders[0]['service'] != ""){
      const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
      const h = Math.max(...filteredOrders.map((item: any) => item.duration));
+     this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + h * 24 * 60 * 60 * 1000));
      this.formdata.value['delivery_time'] = this.formatDateTime(new Date());
      filteredOrders.forEach((i: any)=>{
-        this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + parseInt(i.duration) * 24 * 60 * 60 * 1000));
         ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
      });
      const res = {
       ...this.formdata.value,
-      orders:filteredOrders
+      order_items:filteredOrders
      };
-     console.log(res);
+     const request = await this.srv.onSubmitOrder(res);
+     console.log(request);
    }else{
     alert("Please Insert Item Order");
    }

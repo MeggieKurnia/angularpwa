@@ -14,7 +14,32 @@ export class OrderService {
   }
 
   async onGetChange(id: any){
-    console.log(id);
     return await firstValueFrom(this.http.get("/api/get/get-service-"+id,{withCredentials:true}));
+  }
+
+  async onSearchCustomer(val:any,type:any){
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }),
+      withCredentials:true
+    };
+    return await firstValueFrom(this.http.post("/api/search/"+type,{v:val},httpOptions));
+  }
+
+  async onSubmitOrder(body: any){
+    try{
+      const httpOptions = {
+        headers: new HttpHeaders({
+          'Content-Type': 'application/json'
+        }),
+        withCredentials:true
+      };
+      console.log(body);
+      return await firstValueFrom(this.http.post("/api/form-order-create",body,httpOptions));
+    }catch(er){
+      console.log(er);
+      return false;
+    }
   }
 }

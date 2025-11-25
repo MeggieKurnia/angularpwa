@@ -18,7 +18,7 @@ app.post('/api/:type', async (req, res) => {
     const type = req.params.type;
     let url = null;
 
-    let header:Record<string, string> = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    let header:Record<string, string> = { 'Content-Type': 'application/json'};
     if (type === 'login') url = 'gen-token';
 
     const u = type.substring(0,4);
@@ -95,8 +95,10 @@ app.post('/api/:type', async (req, res) => {
           method = "PUT";
         }
       }else if(ex[1] == 'order'){
+        url = "order/create";
         delete req.body['outlet_id'];
         req.body['created_by'] = decodedPayload['username'];
+        req.body['customer_id'] = req.body['customer_id'] == '' ? null : req.body['customer_id'];
       }
 
 
@@ -124,7 +126,7 @@ app.post('/api/:type', async (req, res) => {
 
     return res.status(200).json(js);
   } catch (err) {
-    console.error('API Proxy Error:', err);
+    console.log(err);
     return res.status(500).json({ status: false, error: true });
   }
 });
@@ -318,6 +320,28 @@ app.post('/act', (req,res)=>{
   const sp = token.split(".");
   const u = JSON.parse(atob(sp[1]));
   res.status(200).json({status:true});
+});
+
+app.post('/api/search/:type',async(req,res)=>{
+  try{
+  const param = req.params.type;
+  let endpoint = '';
+  if(param == 'customer') endpoint = "customer/view?search="+req.body['v'];
+
+  const token = req.cookies?.sess_express;
+  const header = {
+    'Content-Type':'application/json',
+    'Authorization':'Bearer '+token
+  };
+
+  const resp: any = await requestHttpBackend(endpoint,'POST',{},header);
+
+  const data = await resp.json();
+  res.status(data['code'] || 500).json(data);
+  }catch (er){
+    res.status(500).json({status:false,message:"internal server error"});
+  }
+
 });
 
 
