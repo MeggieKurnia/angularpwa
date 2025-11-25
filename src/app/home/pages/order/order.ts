@@ -39,7 +39,10 @@ export class Order implements OnInit,AfterViewInit {
       }
       this.formdata = this.fb.group({
         phone:[''],
-        nama:['',Validators.required],
+        name:['',Validators.required],
+        address:[''],
+        pickup_time:[''],
+        delivery_time:[''],
         orders: this.fb.array(
           [this.initOrder()]
         ),
@@ -56,22 +59,34 @@ export class Order implements OnInit,AfterViewInit {
   initOrder(){
     return this.fb.group({
       service: [''],
+      item_id:[''],
+      item_name:[''],
+      delivery_time:[''],
+      pickup_time:[''],
       unit:[''],
       quantity:[1],
+      status:[''],
       note:[''],
-      price_per_unit:['']
+      price_per_unit:[''],
+      duration:['']
     })
   }
 
 
   async changeService(val: any,i: any){
     const value = val.target.value;
+    const txt = val.target.options[val.target.selectedIndex].text;
     if(value){
       const req: any = await this.srv.onGetChange(value);
       this.orders.at(i).patchValue({
-          service:parseInt(value),
+          item_id:parseInt(value),
+          item_name:txt,
           price_per_unit:req['data'][0]?.price,
           unit:req['data'][0]?.unit,
+          status:'pending',
+          delivery_time:this.formatDateTime(new Date()),
+          pickup_time:this.formatDateTime(new Date(Date.now() + parseInt(req['data'][0]?.duration) * 24 * 60 * 60 * 1000)),
+          duration:parseInt(req['data'][0]?.duration)
       });
       this.cd.detectChanges();
     }else{
@@ -79,15 +94,20 @@ export class Order implements OnInit,AfterViewInit {
     }
   }
 
+  formatDateTime(date: Date): string {
+    const yyyy = date.getFullYear();
+    const mm   = String(date.getMonth() + 1).padStart(2, '0');
+    const dd   = String(date.getDate()).padStart(2, '0');
+    const HH   = String(date.getHours()).padStart(2, '0');
+    const ii   = String(date.getMinutes()).padStart(2, '0');
+    const ss   = String(date.getSeconds()).padStart(2, '0');
+
+    return `${yyyy}-${mm}-${dd} ${HH}:${ii}:${ss}`;
+ }
+
   addItem(){
     this.orders.push(
-      this.fb.group({
-        service: [''],
-        unit:[''],
-        quantity:[''],
-        note:[''],
-        price_per_unit:['']
-      })
+      this.initOrder()
     );
     this.orders.value.map((c:any)=>{
       if(c.service){
@@ -126,9 +146,14 @@ export class Order implements OnInit,AfterViewInit {
 
   submitForm(){
    const allOrders = this.formdata.get('orders')?.value || [];
-   console.log(this.formdata.value['orders'].length,allOrders);
    if(allOrders[0]['service'] != ""){
      const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
+     const h = Math.max(...filteredOrders.map((item: any) => item.duration));
+     this.formdata.value['delivery_time'] = this.formatDateTime(new Date());
+     filteredOrders.forEach((i: any)=>{
+        this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + parseInt(i.duration) * 24 * 60 * 60 * 1000));
+        ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
+     });
      const res = {
       ...this.formdata.value,
       orders:filteredOrders

@@ -94,6 +94,9 @@ app.post('/api/:type', async (req, res) => {
           url = "role/menu/update/"+req.body['role_id'];
           method = "PUT";
         }
+      }else if(ex[1] == 'order'){
+        delete req.body['outlet_id'];
+        req.body['created_by'] = decodedPayload['username'];
       }
 
 
