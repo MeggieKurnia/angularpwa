@@ -32,6 +32,7 @@
 								<th>Price</th>
 								<th>Note</th>
 								<th>Total</th>
+								<th>Action</th>
 							</tr>
 						</thead>
 						<tbody formArrayName="orders">
@@ -51,10 +52,11 @@
 								</td>
 								<td><input type="text" class="form-control" formControlName="notes" placeholder="Note..."></td>
 								<td>{{totalRow(i)}}</td>
+								<td><button class="btn btn-danger" type="button" (click)="deleteRow(i)" [disabled]=getDeleteAble(i)><i class="bx bx-trash tf-icons"></i></button></td>
 							</tr>
 							<tr>
 								<td colspan="5" align="right"><strong><h4>Total Amount</h4></strong></td>
-								<td></td>
+								<td><strong><h4>{{getTotalAmount()}}</h4></strong></td>
 							</tr>
 						</tbody>
 					</table>

@@ -179,4 +179,26 @@ export class Order implements OnInit,AfterViewInit {
     alert("Please Insert Item Order");
    }
   }
+
+  getTotalAmount(){
+    let x: any = [];
+    this.orders.value.forEach((d:any)=>{
+      if(d.service){
+        x.push(d.quantity * d.price_per_unit);
+      }
+    });
+    return x.reduce((a:any,c:any) => a + c, 0);
+  }
+
+  getDeleteAble(i:any){
+    return this.orders.at(i).get("service")?.value == '';
+  }
+
+  deleteRow(i:any){
+    if(this.orders.value.length < 2){
+      
+    }
+    this.orders.removeAt(i);
+  }
+
 }
