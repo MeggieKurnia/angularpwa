@@ -11,6 +11,7 @@ import { Form } from './home/pages/form/form';
 import { Order } from './home/pages/order/order';
 import { Menu } from './home/menu/menu';
 import { Role } from './home/pages/role/role';
+import { Verify } from './verify/verify';
 export const routes: Routes = [
 	{ path: 'login', component: Login, canActivate: [loginGuard] },
 	{ 
@@ -31,6 +32,9 @@ export const routes: Routes = [
 
 	 		
 	 	]
+	},
+	{
+		path:'verify_pickup', component: Verify
 	},
 	{ path: '**', redirectTo: '' }
 ];

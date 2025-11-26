@@ -1,0 +1,49 @@
+<div class="container-xxl gradient-linear-horizontal" *ngIf="state()=='need-verify'">
+      <div class="authentication-wrapper authentication-basic container-p-y">
+        <div class="authentication-inner">
+          <!-- Register -->
+          <div class="card">
+            <div class="card-body">
+              <!-- Logo -->
+              <div class="app-brand justify-content-center mb-0">
+                <a href="index.html" class="app-brand-link">
+                  <span class="app-brand-logo demo">
+                    <img src="icons/icon-128x128.png"/>
+                  </span>
+                </a>
+              </div>
+              <!-- /Logo -->
+              <div class="text-center">
+                <h4 class="mb-2">Verify Pickup</h4>
+                <p class="mb-4">Please enter phone number or PIN</p>
+              </div>
+
+             
+                <div class="mb-3">
+                  <label for="email" class="form-label">No Telephone Atau PIN</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="datauser"
+                    autofocus
+                  />
+                </div>
+                <div class="mb-3">
+                  <button class="btn btn-primary d-grid w-100" (click)="verify()" type="button">Verify</button>
+                </div>
+            </div>
+          </div>
+          <!-- /Register -->
+        </div>
+      </div>
+</div>
+
+<div class="container item-center" *ngIf="state() == 'verify_ok'">
+	<div class="card" style="display: flex;justify-content: center;align-items: center; padding-top:40px; padding-bottom: 40px;">
+            <div class="card-body" style="display: flex;justify-content: center;align-items: center;">
+            	<div class="item-center">
+            		<img *ngIf="base64() != ''" [src]="base64()" width="350" height="350" (click)="downloadImage()"/>
+            	</div>
+            </div>
+    </div>
+</div>

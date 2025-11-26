@@ -1,8 +1,11 @@
 import { AngularNodeAppEngine,createNodeRequestHandler, writeResponseToNodeResponse, isMainModule } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import sharp from 'sharp';
+import { existsSync } from 'fs';
 import cookieParser from 'cookie-parser';
 import { environment } from './environments/environment';
+const bwipjs = require('bwip-js');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
@@ -342,6 +345,48 @@ app.post('/api/search/:type',async(req,res)=>{
     res.status(500).json({status:false,message:"internal server error"});
   }
 
+});
+
+app.get('/api/barcode/:q', async (req, res) => {
+    const id = req.params.q;
+    const schema = req.protocol;
+    const host = req.get('host');
+    const text = schema+"://"+host+"/order/"+id+"/status";
+    try {
+        const barcodePng = await bwipjs.toBuffer({
+            bcid: 'qrcode',
+            text: text,
+            scale: 7,
+            version: 5,
+            includetext: false
+        });
+
+        let logoPath = join(process.cwd(), 'dist/browser/assets/logo.png');
+        // Kalau di development
+        if (!existsSync(logoPath)) {
+            logoPath = join(process.cwd(), 'src/assets/img/icons/brands/google.png');
+        }
+
+        const logoBuffer = await sharp(logoPath)
+            .resize(40, 40)
+            .png()
+            .toBuffer();
+
+        const finalImage = await sharp(barcodePng)
+            .composite([{ input: logoBuffer, gravity: 'center' }])
+            .png()
+            .toBuffer();
+        const base64 = finalImage.toString('base64');
+
+        res.json({
+            base64: `data:image/png;base64,${base64}`,
+            mime: 'image/png'
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Error generating barcode');
+    }
 });
 
 

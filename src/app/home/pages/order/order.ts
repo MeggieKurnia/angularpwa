@@ -1,11 +1,12 @@
 import { Component, inject, signal, OnInit, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { OrderService } from './order-service';
 
+declare var bootstrap: any;
 @Component({
   selector: 'app-order',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './order.html',
   styleUrl: './order.css',
 })
@@ -17,6 +18,7 @@ export class Order implements OnInit,AfterViewInit {
   isloading = signal(true);
   srv = inject(OrderService);
   dataservice:any[] = [];
+  dataSendEmail = '';
   constructor(){
     
   }
@@ -160,6 +162,8 @@ export class Order implements OnInit,AfterViewInit {
   }
 
   async submitForm(){
+    this.openPopup();
+    return;
    const allOrders = this.formdata.get('orders')?.value || [];
    if(allOrders[0]['service'] != ""){
      const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
@@ -174,7 +178,9 @@ export class Order implements OnInit,AfterViewInit {
       order_items:filteredOrders
      };
      const request = await this.srv.onSubmitOrder(res);
-     console.log(request);
+     this.formdata.reset();
+     this.orders.clear();
+
    }else{
     alert("Please Insert Item Order");
    }
@@ -195,10 +201,20 @@ export class Order implements OnInit,AfterViewInit {
   }
 
   deleteRow(i:any){
-    if(this.orders.value.length < 2){
-      
-    }
     this.orders.removeAt(i);
+    if(this.orders.value.length == 0){
+      this.orders.push(this.initOrder());
+    }
   }
 
+  openPopup(){
+    const modalEl = document.getElementById('myModal')!;
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+  }
+
+  async sendBarcode(){
+    const req: any = await this.srv.onGetBarcode(this.dataSendEmail);
+    console.log(req);
+  }
 }

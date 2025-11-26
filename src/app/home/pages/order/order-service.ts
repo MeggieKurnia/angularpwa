@@ -42,4 +42,9 @@ export class OrderService {
       return false;
     }
   }
+
+  async onGetBarcode(str: string){
+    console.log(str);
+    return await firstValueFrom(this.http.get("/api/barcode/"+str,{withCredentials:true}));
+  }
 }
