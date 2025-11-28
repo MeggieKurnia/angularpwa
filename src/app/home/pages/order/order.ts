@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit, AfterViewInit, ChangeDetectorRef } f
 import { CommonModule, Location } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { OrderService } from './order-service';
+import { Helper } from '@app/helper';
 
 declare var bootstrap: any;
 @Component({
@@ -16,6 +17,7 @@ export class Order implements OnInit,AfterViewInit {
   formdata!: FormGroup; 
   cd = inject(ChangeDetectorRef);
   isloading = signal(true);
+  helper = inject(Helper);
   srv = inject(OrderService);
   dataservice:any[] = [];
   dataSendEmail = '';
@@ -38,9 +40,10 @@ export class Order implements OnInit,AfterViewInit {
           }
         });
         this.dataservice = s;
+       
       }
       this.formdata = this.fb.group({
-        phone:[''],
+        phone:['',Validators.required],
         name:['',Validators.required],
         address:[''],
         pickup_time:[''],
@@ -51,8 +54,17 @@ export class Order implements OnInit,AfterViewInit {
         ),
         notes:['']
       });
+       //this.updateAvailableServices();
       this.isloading.set(false);
     });
+  }
+
+  get phone(){
+    return this.formdata.get('phone');
+  }
+
+  get name(){
+    return this.formdata.get('name');
   }
 
   get orders() {
@@ -82,7 +94,6 @@ export class Order implements OnInit,AfterViewInit {
       if(search.data?.length > 0){
         const data = search.data[0];
         this.formdata.patchValue({name:data.name,address:data.address,customer_id:data.customer_id});
-        console.log(this.formdata.value);
       }
     }
   }
@@ -90,6 +101,28 @@ export class Order implements OnInit,AfterViewInit {
 
   async changeService(val: any,i: any){
     const value = val.target.value;
+    const fnd = this.orders.controls.find((d:any)=>{
+      return d.get("item_id")?.value == value;
+    });
+    if(typeof fnd !== 'undefined'){
+      this.orders.at(i).patchValue({
+          item_id:'',
+          item_name:'',
+          price_per_unit:'',
+          unit:'',
+          status:'pending',
+          delivery_time:this.formatDateTime(new Date()),
+          pickup_time:'',
+          quantity:1,
+          notes:'',
+          duration:'',
+          service:''
+      });
+      this.cd.detectChanges();
+      
+      alert(`${fnd.get("item_name")?.value} Sudah dipilih, harap pilih service lain`);
+      return;
+    }
     const txt = val.target.options[val.target.selectedIndex].text;
     if(value){
       const req: any = await this.srv.onGetChange(value);
@@ -105,7 +138,19 @@ export class Order implements OnInit,AfterViewInit {
       });
       this.cd.detectChanges();
     }else{
-      console.log('empty');
+      this.orders.at(i).patchValue({
+          item_id:'',
+          item_name:'',
+          price_per_unit:'',
+          unit:'',
+          status:'pending',
+          delivery_time:this.formatDateTime(new Date()),
+          pickup_time:'',
+          quantity:1,
+          notes:'',
+          duration:''
+      });
+      this.cd.detectChanges();
     }
   }
 
@@ -124,25 +169,25 @@ export class Order implements OnInit,AfterViewInit {
     this.orders.push(
       this.initOrder()
     );
-    this.orders.value.map((c:any)=>{
-      if(c.service){
-        this.dataservice.filter((k:any)=> k.value != c.service);
-      }
-    });
-    this.cd.detectChanges();
   }
 
   getAvailableServices(i: number) {
-    // const selectedServices = this.orders.value
-    //   .map((c: any) => parseInt(c.service))
-    //   .filter((val: any) => val !== null && val !== '');
-    // if(selectedServices){
-    //   const sr =  this.dataservice.filter(
-    //     s => !selectedServices.includes(s.value) || s.value === this.orders.at(i).get('service')?.value
-    //   );
-    //   console.log(sr);
-    //   return sr;
-    // }
+    const selectedServices = this.orders.value
+      .map((c: any) => {
+        console.log(typeof c.service);
+        return parseInt(c.service)
+      })
+      .filter((val: any) => val !== '');
+    if(selectedServices){
+      const sr =  this.dataservice.map((s:any)=>{
+        if(!selectedServices.includes(s.value) || s.value === this.orders.at(i).get('service')?.value){
+          return {...s,disabled:true};
+        }
+        return s;
+      });
+      console.log(sr);
+      return sr;
+    }
     return this.dataservice;
   }
 
@@ -156,40 +201,43 @@ export class Order implements OnInit,AfterViewInit {
     const q = this.orders.at(i).get('quantity')?.value;
     const p = this.orders.at(i).get('price_per_unit')?.value;
     if(q && p){
-      return parseInt(q) * parseInt(p);
+      return parseFloat(q) * parseInt(p);
     }
-    return '';
+    return 0;
   }
 
   async submitForm(){
-    this.openPopup();
-    return;
-   const allOrders = this.formdata.get('orders')?.value || [];
-   if(allOrders[0]['service'] != ""){
-     const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
-     const h = Math.max(...filteredOrders.map((item: any) => item.duration));
-     this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + h * 24 * 60 * 60 * 1000));
-     this.formdata.value['delivery_time'] = this.formatDateTime(new Date());
-     filteredOrders.forEach((i: any)=>{
-        ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
-     });
-     const res = {
-      ...this.formdata.value,
-      order_items:filteredOrders
-     };
-     const request = await this.srv.onSubmitOrder(res);
-     this.formdata.reset();
-     this.orders.clear();
+   if(this.formdata.valid){
+     const allOrders = this.formdata.get('orders')?.value || [];
+     if(allOrders[0]['service'] != ""){
+       const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
+       const h = Math.max(...filteredOrders.map((item: any) => item.duration));
+       this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + h * 24 * 60 * 60 * 1000));
+       this.formdata.value['delivery_time'] = this.formatDateTime(new Date());
+       filteredOrders.forEach((i: any)=>{
+          ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
+       });
+       const res = {
+        ...this.formdata.value,
+        order_items:filteredOrders
+       };
+       const request = await this.srv.onSubmitOrder(res);
+       this.formdata.reset();
+       this.orders.clear();
 
+     }else{
+      alert("Please Insert Item Order");
+     }
    }else{
-    alert("Please Insert Item Order");
+    console.log("dsad");
+    this.formdata.markAllAsTouched();
    }
   }
 
   getTotalAmount(){
     let x: any = [];
     this.orders.value.forEach((d:any)=>{
-      if(d.service){
+      if(d.service != '' && (d.quantity != '' && d.price_per_unit != '')){
         x.push(d.quantity * d.price_per_unit);
       }
     });
@@ -197,7 +245,8 @@ export class Order implements OnInit,AfterViewInit {
   }
 
   getDeleteAble(i:any){
-    return this.orders.at(i).get("service")?.value == '';
+    return false;
+    //return this.orders.at(i).get("service")?.value == '';
   }
 
   deleteRow(i:any){
