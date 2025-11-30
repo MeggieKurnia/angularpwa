@@ -16,7 +16,9 @@ export class Verify {
   service = inject(VerifyService);
 
   async verify(){
+    //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
     if(this.datauser == '111100'){
+
       const req: any = await this.service.onGetDataBarcode('123');
       this.base64.set(req.base64);
       this.state.set('verify_ok');
@@ -27,7 +29,7 @@ export class Verify {
 
   downloadImage() {
     if (!this.base64()) return;
-    
+
     const link = document.createElement('a');
     link.href = this.base64()!;
     link.download = 'qrcode.png';

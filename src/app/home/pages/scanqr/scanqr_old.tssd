@@ -1,0 +1,37 @@
+import { Component, OnInit, PLATFORM_ID, inject, ViewChild } from '@angular/core';
+import { CommonModule, isPlatformBrowser} from '@angular/common';
+import { AngularHtmlQrcodeComponent } from 'angular-html5-qrcode';
+
+@Component({
+  selector: 'app-scanqr',
+  imports: [CommonModule, AngularHtmlQrcodeComponent],
+  templateUrl: './scanqr.html',
+  styleUrl: './scanqr.css',
+})
+export class Scanqr implements OnInit {
+  //@ViewChild('scanner') scanner!: AngularHtmlQrcodeComponent;
+
+  show = false; // toggle scanner
+  qrResult: string | null = null;
+  scannerConfig = {
+    fps: 10,
+    qrbox: 250,
+    videoConstraints: {
+      facingMode: { exact: "environment" }
+    }
+  };
+  //html5QrCode!: Html5Qrcode;
+
+  ngOnInit(){}
+
+  onScanSuccess(result: any) {
+    console.log("Hasil QR:", result);
+    const qrText = typeof result === 'string' ? result : (result?.text ?? JSON.stringify(result));
+    this.qrResult = result?.decodedText;
+  }
+
+  onScanError(err: any) {
+    console.warn("Scan error:", err);
+  }
+  
+}

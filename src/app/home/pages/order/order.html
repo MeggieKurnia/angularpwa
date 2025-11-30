@@ -4,7 +4,8 @@
 			<div class="skeleton" *ngFor="let d of [0,1,2,3,4,5]" style="width: 100%; height: 20px; margin-top: 20px;">
 			</div>
 		</div>
-		<form *ngIf="!isloading()" method="POST" [formGroup]="formdata" (ngSubmit)="submitForm()">
+		<button class="btn btn-primary" (click)="scanqr()">Scan QR</button>
+		<form *ngIf="!isloading()" method="POST" [formGroup]="formdata" (ngSubmit)="submitForm(true)">
 			<div class="row text-center mb-2">
 				<div class="col-sm-12 d-flex justify-content-center">
 					<div class="w-50">
@@ -69,14 +70,34 @@
 					</table>
 				</div>
 			</div>
-			<div class="d-flex justify-content-start" *ngIf="orders.controls.length != dataservice.length">
+			<div class="d-flex justify-content-start" *ngIf="getAvailAdd()">
 				<button class="btn btn-danger btn-sm" type="button" (click)="addItem()">
 					<i class="bx bx-plus tf-icons"></i>
 				</button>
 			</div>
 			<br/>
 			<br/>
+			<div class="row mb-10 mt-10">
+				<div class="col-sm-12">
+					<div class="w-100">
+						<label><strong>Status Pembayaran</strong></label>
+						<select class="form-control" formControlName="type_pembayaran">
+							<option value="lunas">LUNAS</option>
+							<option value="sebagian">Pembayaran Sebagian</option>
+							<option value="belum">Belum Bayar</option>
+						</select>
+					</div>
+				</div>
+			</div>
 			<br/>
+			<div class="row mb-10 mt-10">
+				<div class="col-sm-12">
+					<div class="w-100">
+						<label><strong>Pembayaran</strong></label>
+						<input class="form-control" [readonly]="['lunas','belum'].includes(formdata.get('type_pembayaran')?.value)" formControlName="pembayaran_sebagian" (blur)="blurPembayaran()">
+					</div>
+				</div>
+			</div>
 			<br/>
 			<div class="row mb-10 mt-10">
 				<div class="col-sm-12">

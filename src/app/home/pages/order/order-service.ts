@@ -44,7 +44,10 @@ export class OrderService {
   }
 
   async onGetBarcode(str: string){
-    console.log(str);
     return await firstValueFrom(this.http.get("/api/barcode/"+str,{withCredentials:true}));
+  }
+
+  async onGetByOrderNum(num: string){
+    return await firstValueFrom(this.http.get("/api/get/get-order-"+num,{withCredentials:true}));
   }
 }

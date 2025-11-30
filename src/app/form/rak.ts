@@ -22,6 +22,14 @@ export const FormRak = {
 					"label":"Description"
 				}
 			},
+
+			{
+				'max_load':{
+					"type":"number",
+					"label":"Maximal Load",
+					"required":true
+				}
+			},
 			
 			{
 				"is_active":{

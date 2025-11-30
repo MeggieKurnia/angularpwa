@@ -33,6 +33,18 @@
 						<div class="row">
 							<div class="col-sm-4">
 								<label class="ms-4">{{c.menu_name}}</label>
+								<!--ACTION-->
+								<div *ngFor="let act of c.actions">
+									<div class="row" style="margin-left:10px;">
+										<div class="col-sm-3">
+											<label class="ms-4" style="margin-left: 20px;">{{act['action_name']}}</label>
+										</div>
+										<div class="col-sm-9 pull-right">
+											<input type="checkbox"  [value]="act.action_name" (change)="setAction($event,c.menu_id)" class="form-check-input">
+										</div>
+									</div>
+								</div>
+								<!--END ACTION-->
 							</div>
 							<div class="col-sm-8"><input [checked]="xval().includes(c.menu_id)" [value]="c.menu_id" (change)="setValue($event,null,p.id)" [ngClass]="['form-check-input','menus_'+p.id]" type="checkbox"></div>
 						</div>

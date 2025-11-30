@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
+import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { OrderService } from './order-service';
 import { Helper } from '@app/helper';
@@ -16,9 +17,11 @@ export class Order implements OnInit,AfterViewInit {
   fb = inject(FormBuilder);
   formdata!: FormGroup; 
   cd = inject(ChangeDetectorRef);
+  route = inject(Router);
   isloading = signal(true);
   helper = inject(Helper);
   srv = inject(OrderService);
+  loc = inject(Location);
   dataservice:any[] = [];
   dataSendEmail = '';
   constructor(){
@@ -49,14 +52,46 @@ export class Order implements OnInit,AfterViewInit {
         pickup_time:[''],
         delivery_time:[''],
         customer_id:[''],
+        type_pembayaran:[''],
+        pembayaran_sebagian:[''],
         orders: this.fb.array(
           [this.initOrder()]
         ),
         notes:['']
       });
        //this.updateAvailableServices();
+      this.formdata.get('type_pembayaran')?.valueChanges.subscribe(tipe => {
+        if(tipe == "sebagian"){
+          this.formdata.patchValue({pembayaran_sebagian:''})
+        }else if(tipe == 'lunas'){
+          this.formdata.patchValue({
+            pembayaran_sebagian:this.helper.formatRupiah(this.getTotalAmount())
+          })
+        }else{
+          this.formdata.patchValue({
+            pembayaran_sebagian:this.helper.formatRupiah(0)
+          })
+        }
+      });
       this.isloading.set(false);
     });
+  }
+
+  blurPembayaran(){
+    const v = this.formdata.get("pembayaran_sebagian")?.value;
+    const r = v.replaceAll("Rp","").replaceAll(".","").toString();
+    if(r){
+      if(parseInt(r) >= this.getTotalAmount()){
+        alert("Input Not Valid");
+        this.formdata.patchValue({
+          pembayaran_sebagian:this.helper.formatRupiah(0)
+        })
+        return;
+      }
+      this.formdata.patchValue({
+        pembayaran_sebagian:this.helper.formatRupiah(parseInt(r.trim()))
+      })
+    }
   }
 
   get phone(){
@@ -185,7 +220,6 @@ export class Order implements OnInit,AfterViewInit {
         }
         return s;
       });
-      console.log(sr);
       return sr;
     }
     return this.dataservice;
@@ -206,8 +240,12 @@ export class Order implements OnInit,AfterViewInit {
     return 0;
   }
 
-  async submitForm(){
+  async submitForm(open?: any){
    if(this.formdata.valid){
+     if(open){
+        this.openPopup();
+        return;
+      }
      const allOrders = this.formdata.get('orders')?.value || [];
      if(allOrders[0]['service'] != ""){
        const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
@@ -217,19 +255,35 @@ export class Order implements OnInit,AfterViewInit {
        filteredOrders.forEach((i: any)=>{
           ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
        });
+       const amount = this.formdata.get("pembayaran_sebagian")?.value;
+       const res_amount = amount.replaceAll("Rp","").replaceAll(".","").trim();
+       const pay_method = this.formdata.get("pembayaran_sebagian")?.value;
+       let res_payment = 'lunas';
+       if(pay_method == 'sebagian'){
+        res_payment = 'sebagian';
+       }else{
+        res_payment = 'belum';
+       }
        const res = {
         ...this.formdata.value,
-        order_items:filteredOrders
+        order_items:filteredOrders,
+        amount:parseInt(res_amount),
+        method:res_payment,
+        email:this.dataSendEmail
        };
-       const request = await this.srv.onSubmitOrder(res);
+       delete res.type_pembayaran;
+       delete res.pembayaran_sebagian;
+       delete res.orders;
+       // return;
+       const request:any = await this.srv.onSubmitOrder(res);
        this.formdata.reset();
        this.orders.clear();
-
+       this.addItem();
+       return request;
      }else{
       alert("Please Insert Item Order");
      }
    }else{
-    console.log("dsad");
     this.formdata.markAllAsTouched();
    }
   }
@@ -256,14 +310,41 @@ export class Order implements OnInit,AfterViewInit {
     }
   }
 
+  getAvailAdd(){
+    if(this.orders.length){
+    const x = this.orders.at(-1).get("service")?.value;
+    if(!x) return false;
+    return true;
+    }
+    return false;
+  }
+
   openPopup(){
     const modalEl = document.getElementById('myModal')!;
     const modal = new bootstrap.Modal(modalEl);
     modal.show();
   }
 
-  async sendBarcode(){
-    const req: any = await this.srv.onGetBarcode(this.dataSendEmail);
-    console.log(req);
+  sendBarcode(){
+    this.submitForm().then(async(v:any)=>{
+      if(v.status){
+        const number = '62811515111';
+        const msg = window.location.origin+"/verify_pickup";
+        const text = 'Halo, ini pesan dari Angular! \n buka '+msg+' Link Open Barcode</a>';
+        const url = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+        
+        alert("Insert Successfully");
+        this.route.navigate(['order-detail/'+v.data['order_number']]);
+        //}
+        // buka di tab baru
+        window.open(url, '_blank');
+      }else{
+        alert("Error With Status Code "+v.code);
+      }
+    });
+  }
+
+  async scanqr(){
+    this.route.navigate(['scanqr']);
   }
 }

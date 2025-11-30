@@ -23,6 +23,7 @@ export class Role implements OnInit, AfterViewInit{
   xval: WritableSignal<any[]> = signal([]);
   xparent: WritableSignal<any[]> = signal([]);
   id:any = '';
+  action_menu:{ menu: any, action: any }[] = [];
 
   ngOnInit(){
     this.route.paramMap.subscribe(async (param) => {
@@ -74,6 +75,7 @@ export class Role implements OnInit, AfterViewInit{
             this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
           }
         });
+        console.log(this.menus);
       }
       setTimeout(()=>{
         this.isloading.set(false);
@@ -85,6 +87,19 @@ export class Role implements OnInit, AfterViewInit{
     return this.formData.get('menu') as FormArray;
   }
 
+  setAction(e:any,menu:any){
+    const ck = e.target;
+    if(ck.checked){
+      const cek = this.action_menu.find((d:any)=>d.menu == menu);
+      if(cek){
+        cek.action.push({action_name:ck.value,is_allowed:"Y"});
+      }else{
+        this.action_menu.push({menu:menu,action:[{action_name:ck.value,is_allowed:"Y"}]});
+      }
+    }
+
+    console.log(this.action_menu);
+  }
 
   setValue(e: any, id?: any, pid?:any) {
     const checkbox = e.target;
@@ -167,12 +182,26 @@ export class Role implements OnInit, AfterViewInit{
       alert("Please Check your Form");
       return;
     }else{
-      const m = this.selectedMenus.value.map((v:any) => ({menu_id:v,role_id:'',user_id:''}));
+      //const m = this.selectedMenus.value.map((v:any) => ({menu_id:v,role_id:'',user_id:''}));
+      
+      const m = this.selectedMenus.value.map((v:any)=>{
+        const act = this.action_menu.find((d:any)=>d.menu == v);
+        if(act){
+          return{
+            menu_id:v,
+            action:act.action
+          };
+        }
+        return {menu_id:v,action:[]};
+      });
+      console.log(m);
       this.selectedMenus.clear();
       m.forEach((val:any)=>{
+        console.log(val);
         this.selectedMenus.push(
           this.formbuid.group({
             menu_id: parseInt(val.menu_id),
+            actions:[val.action]
           })
         );
       });
@@ -183,6 +212,8 @@ export class Role implements OnInit, AfterViewInit{
       }
       let url = 'form-role-create';
       if(this.id) url = 'form-role-update';
+      console.log(this.formData.value);
+      // return;
       const req:any = await this.frmsrv.onSubmitForm(url,this.formData.value);
       
       if(req['status']){

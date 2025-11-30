@@ -67,7 +67,7 @@
 							</tr>
 						</ng-container>
 						<ng-template #noData>
-							<tr><td align="center">Data Tidak Ditemukan</td></tr>
+							<tr><td align="center" colspan="3">Data Tidak Ditemukan</td></tr>
 						</ng-template>
 					</tbody>
 				</table>
@@ -89,9 +89,15 @@
 				</div>
 				<div class="mb-4">
 					<label>Parent</label>
-					<select  class="form-control dsf" formControlName="parent_id">
+					<select  class="form-control" (change)="changeParent($event)" formControlName="parent_id">
 						<option [ngValue]="0">as parent</option>
 						<option *ngFor="let s of select()" [value]="s['value']">{{s['title']}}</option>
+					</select>
+				</div>
+				<div class="mb-4" *ngIf="formData.get('parent_id')?.value != '0'">
+					<label>Action</label>
+					<select class="form-control" multiple formControlName="actions">
+						<option *ngFor="let dx of optdata" [ngValue]="dx.id">{{dx.title}}</option>
 					</select>
 				</div>
 				<div class="mb-4">

@@ -85,7 +85,7 @@ export class List implements OnInit {
               this.header.set(this.key);
               this.data.set(v['data']);
               this.useCreate.set(true);
-              if(slug == 'outlet' || slug == 'role'){
+              if(slug == 'outlet'){
                 if(typeof v.hasoutlet === 'undefined'){
                   this.useCreate.set(false);
                 }
@@ -117,6 +117,7 @@ export class List implements OnInit {
             this.header.set(["Data Tidak Ditemukan"]);
             this.data.set(null);
             this.useCreate.set(false);
+            this.loading.set(false);
           }
         });
       },100);

@@ -22,7 +22,7 @@ app.post('/api/:type', async (req, res) => {
     let url = null;
 
     let header:Record<string, string> = { 'Content-Type': 'application/json'};
-    if (type === 'login') url = 'gen-token';
+    if (type === 'login') url = 'auth/generate-token';
 
     const u = type.substring(0,4);
     let method = "POST";
@@ -59,6 +59,7 @@ app.post('/api/:type', async (req, res) => {
             url = "rack/update/"+req.body['id'];
             method = "PUT";
           }
+          req.body['max_load'] = parseInt(req.body['max_load']);
       }else if(ex[1] == 'user'){
         if(ex[2] == 'create'){
           url = "user/create";
@@ -113,7 +114,7 @@ app.post('/api/:type', async (req, res) => {
     // const txt = await backendResponse.text();
     // console.log(txt);
     const js = await backendResponse.json();
-    
+    console.log(js);
     if (type === 'login' && js?.status) {
       res.cookie('sess_express', js.data['access_token'], {
         httpOnly: true,
@@ -124,7 +125,7 @@ app.post('/api/:type', async (req, res) => {
       const token = js.data['access_token'];
       const parts = token.split('.');
       const decodedPayload = JSON.parse(atob(parts[1]));
-      js.data.user = decodedPayload;
+      //js.data.user = decodedPayload;
     }
 
     return res.status(200).json(js);
@@ -139,19 +140,19 @@ app.get('/api/listof/:param', async(req,res)=>{
   const avail = ['outlet','customer','rak','user','service','menu','role'];
   if(avail.includes(req.params.param)){
     if(req.params.param == 'outlet'){
-      endpoint = 'outlet/view';
+      endpoint = 'outlet';
     }else if(req.params.param == 'customer'){
-      endpoint = 'customer/view';
+      endpoint = 'customer';
     }else if(req.params.param == 'rak'){
-      endpoint = 'rack/view';
+      endpoint = 'rack';
     }else if(req.params.param == 'user'){
-      endpoint = 'user/view';
+      endpoint = 'user';
     }else if(req.params.param == 'service'){
-      endpoint = 'service/view';
+      endpoint = 'service';
     }else if(req.params.param == 'menu'){
-      endpoint = 'menu/view';
+      endpoint = 'menu';
     }else if(req.params.param == 'role'){
-      endpoint = 'role/view';
+      endpoint = 'role';
     }
   }
   if(!endpoint){
@@ -165,8 +166,9 @@ app.get('/api/listof/:param', async(req,res)=>{
     const t = token.split(".");
     const u = JSON.parse(atob(t[1]));
     let data = await requestHttpBackend(endpoint,'POST',{}, header);
-   
+
     const resp = await data.json();
+    console.log(resp);
     if(u['outlet_id'] == 0){
       resp.hasoutlet=0;
     }
@@ -194,9 +196,9 @@ app.get('/api/master/:param', async(req,res)=>{
     if(ex.length > 1){
       endpoint = ex.join('/');
     }
-    if(ex[0] == 'role') endpoint = "menu/view";
-    if(ex[0] == 'idrole') endpoint = "role/view";
-    if(ex[0] == 'service') endpoint = "service/view";
+    if(ex[0] == 'role') endpoint = "menu";
+    if(ex[0] == 'idrole') endpoint = "role";
+    if(ex[0] == 'service') endpoint = "service";
 
     const body: any = {};
     if(ex[0] == 'outlet'){
@@ -215,9 +217,10 @@ app.get('/api/master/:param', async(req,res)=>{
 });
 
 app.get('/api/get/:slug',async(req,res)=>{
+  console.log("ADSSDSA");
   const slug = req.params.slug;
   const ex = slug.split("-");
-  if(["outlet","customer","rak","user","service","menu","role"].includes(ex[1])){
+  if(["outlet","customer","rak","user","service","menu","role","order"].includes(ex[1])){
     const id = ex[2];
     let endpoint = "";
     if(ex[1] == "outlet") endpoint = "outlet/view/"+id;
@@ -227,6 +230,7 @@ app.get('/api/get/:slug',async(req,res)=>{
     if(ex[1] == "service") endpoint = "service/view/"+id;
     if(ex[1] == "menu") endpoint = "menu/view/"+id;
     if(ex[1] == "role") endpoint = "role/menu/view/"+id;
+    if(ex[1] == "order") endpoint = "order/"+id+"/status";
 
     const token = req.cookies?.sess_express;
 
@@ -246,7 +250,7 @@ app.get('/api/get/:slug',async(req,res)=>{
     //}
 
     const resp = await data.json();
-    // console.log(resp);
+    console.log(resp);
     if(typeof resp['status'] !== 'undefined'){
       res.status(resp['code']).json(resp);
     }else{

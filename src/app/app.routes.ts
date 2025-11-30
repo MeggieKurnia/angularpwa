@@ -9,8 +9,10 @@ import { loginGuard } from './login-guard';
 import { List } from './home/pages/list/list';
 import { Form } from './home/pages/form/form';
 import { Order } from './home/pages/order/order';
+import { OrderDetail } from './home/pages/order-detail/order-detail';
 import { Menu } from './home/menu/menu';
 import { Role } from './home/pages/role/role';
+import { Scanqr } from './home/pages/scanqr/scanqr';
 import { Verify } from './verify/verify';
 export const routes: Routes = [
 	{ path: 'login', component: Login, canActivate: [loginGuard] },
@@ -24,11 +26,13 @@ export const routes: Routes = [
 	 		{path:'welcome', component: Profile},
 	 		{path:'menu',component:Menu, canActivate: [onlyAdminGuard]},
 	 		{path:'order',component:Order},
+	 		{path:'order-detail/:id',component:OrderDetail},
 	 		{path:'dynamic/:slug/list', component: List},
 	 		{path:'dynamic/:slug/form/:type',component: Form},
 	 		{path:'dynamic/:slug/form/:type/:id',component: Form},
-	 		{path:'role/create', component:Role,canActivate:[onlyAdminGuard]},
-	 		{path:'role/create/:id', component:Role, canActivate:[onlyAdminGuard]}
+	 		{path:'role/create', component:Role},
+	 		{path:'role/create/:id', component:Role},
+	 		{path:'scanqr', component: Scanqr}
 
 	 		
 	 	]

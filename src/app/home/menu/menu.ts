@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ServiceMenu } from './service-menu';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-menu',
@@ -21,15 +21,55 @@ export class Menu implements OnInit {
   select = signal<{ value: any; title: string }[]>([]);
   edit: boolean = false;
   menu_id : string = '';
+  optdata: any[] = [];
+
   constructor(){
     const data = {
       menu_name:['',Validators.required],
       path:[''],
       parent_id:['',Validators.required],
-      is_active:['']
+      is_active:[''],
+      actions: this.fb.control([]) 
     };
     this.formData = this.fb.group(data)!;
+    this.optdata = [
+        {
+          id:"index",
+          title:"Listing"
+        },
+        {
+          id:"create",
+          title:"Create"
+        },
+        {
+          id:"read",
+          title:"Read"
+        },
+        {
+          id:"update",
+          title:"Update"
+        },
+        {
+          id:"delete",
+          title:"Delete"
+        },
+      ];
   }
+
+
+  get actions():FormArray {
+    return this.formData.get('actions') as FormArray;
+  }
+
+  // onSelectChange(e: Event){
+  //   const select = e.target as HTMLSelectElement;
+  //   const selected = Array.from(select.selectedOptions!).map((o: any) => +o.value);
+  //   console.log(selected);
+  //   //this.actions.clear();
+
+  //   // masukkan value baru
+  //   selected.forEach(v => this.actions.push(this.fb.control(v)));
+  // }
 
   ngOnInit(){
     this.list();
@@ -139,11 +179,16 @@ export class Menu implements OnInit {
     const req: any = await this.servicemenu.onGetById(id);
     if(typeof req.status !== 'undefined' && req.status){
       const data = req.data[0];
+      let act = [];
+      if(data.actions != null){
+        act = data.actions.map((c:any)=>c.action_name);
+      }
       this.formData.patchValue({
           menu_name: data['menu_name'],
           path:data['path'],
           parent_id:data['parent_id'],
-          is_active:data['is_active'] == 'true' ? 'Y' : data['is_active']
+          is_active:data['is_active'] == 'true' ? 'Y' : data['is_active'],
+          actions:act
       });
       this.menu_id = data['menu_id'];
       this.edit = true;
@@ -163,6 +208,17 @@ export class Menu implements OnInit {
         alert("Delete Failed");
       }
       this.back();
+    }
+  }
+
+  changeParent(e:Event){
+    const val = (e.target as HTMLSelectElement).value;
+    if(val == '0: 0'){
+      this.formData.patchValue({
+        actions: []
+      });
+    }else{
+      console.log("child");
     }
   }
 }

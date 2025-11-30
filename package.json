@@ -32,10 +32,12 @@
     "@angular/router": "^20.3.0",
     "@angular/service-worker": "^20.3.0",
     "@angular/ssr": "^20.3.7",
+    "angular-html5-qrcode": "^0.1.1",
     "bootstrap": "^5.3.8",
     "bwip-js": "^4.8.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
+    "ngx-scanner-qrcode": "^1.7.6",
     "rxjs": "~7.8.0",
     "sharp": "^0.34.5",
     "tslib": "^2.3.0"
