@@ -38,10 +38,10 @@ export class Scanqr implements OnInit {
         fps: 10,
         qrbox: 450
       },
-      (decodedText) => {
+      (decodedText: any) => {
         console.log("SCAN:", decodedText);
       },
-      (err) => {
+      (err: any) => {
         console.warn("ERR:", err);
       }
     );

@@ -79,23 +79,25 @@ export class Menu implements OnInit {
     this.isloading.set(true);
     this.servicemenu.onGetMenu().then((v:any)=>{
       let res:{[key:string]: any}[] = [];
-      const parent = v.data.map((val: any)=>{
-        if(val.menu_type.toLowerCase() == 'parent'){
-          const child = v.data.filter((ch:any)=>{
-            return ch.parent_id == val.menu_id && ch.menu_type.toLowerCase() == 'child';
-          });
-          const reschild = [...child].sort((a,b)=> a.sort_order - b.sort_order);
-          if(reschild.length > 0){
-            this.toggleOpen.update((o) => {
-             return {
-                ...o,
-                ['menu_' + val.menu_id]: false
-              };
+      if(v.data != null){
+        const parent = v.data.map((val: any)=>{
+          if(val.menu_type.toLowerCase() == 'parent'){
+            const child = v.data.filter((ch:any)=>{
+              return ch.parent_id == val.menu_id && ch.menu_type.toLowerCase() == 'child';
             });
+            const reschild = [...child].sort((a,b)=> a.sort_order - b.sort_order);
+            if(reschild.length > 0){
+              this.toggleOpen.update((o) => {
+               return {
+                  ...o,
+                  ['menu_' + val.menu_id]: false
+                };
+              });
+            }
+            res.push({menu_id:val.menu_id,menu_name:val.menu_name,is_active:val.is_active,open:false, child:reschild});
           }
-          res.push({menu_id:val.menu_id,menu_name:val.menu_name,is_active:val.is_active,open:false, child:reschild});
-        }
-      });
+        });
+      }
       this.headerTable.push(...["Menu Name","Is Active","Action"]);
       this.dataTable = res;
       this.isloading.set(false);
@@ -115,17 +117,20 @@ export class Menu implements OnInit {
     this.state.set('form');
     this.isloading.set(true);
     this.servicemenu.onGetMenu().then((val:any)=>{
-      const opt = val.data
-      .filter((k: any) => k.menu_type.toLowerCase() == 'parent')
-      .map((k:any)=>({
-        value: k.menu_id,
-        title: k.menu_name
-      }));
-      this.select.update(l=>[
-        ...l,
-        {value:0,title:"as parent"}
-      ]);
-      this.select.set(opt);
+      if(val.data != null){
+        const opt = val.data
+        .filter((k: any) => k.menu_type.toLowerCase() == 'parent')
+        .map((k:any)=>({
+          value: k.menu_id,
+          title: k.menu_name
+        }));
+        this.select.update(l=>[
+          ...l,
+          {value:0,title:"as parent"}
+        ]);
+        this.select.set(opt);
+      }
+      
       if(typeof edit === 'undefined'){
         this.formData.patchValue({
             parent_id: 0

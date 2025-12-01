@@ -24,6 +24,7 @@ export class Sidebar implements OnInit, AfterViewInit {
   }
 
   ngOnInit(){
+    console.log(this.data);
      this.active.set(this.route.url);
      this.route.events
     .pipe(
@@ -155,12 +156,14 @@ export class Sidebar implements OnInit, AfterViewInit {
  childActive(data:any){
   const a = this.active()!;
   let ret = false;
-  if(data['child'].length > 0){
-    data['child'].forEach((v: any,k: any)=>{
-      if(a == `/dynamic${v['path']}/list`){
-        ret = true;
-      }
-    })
+  if(data['child'] != null){
+    if(data['child'].length > 0){
+      data['child'].forEach((v: any,k: any)=>{
+        if(a == `/dynamic${v['path']}/list`){
+          ret = true;
+        }
+      })
+    }
   }
   return ret;
  }
