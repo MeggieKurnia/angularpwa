@@ -95,10 +95,16 @@
 					</select>
 				</div>
 				<div class="mb-4" *ngIf="formData.get('parent_id')?.value != '0'">
-					<label>Action</label>
-					<select class="form-control" multiple formControlName="actions">
-						<option *ngFor="let dx of optdata" [ngValue]="dx.id">{{dx.title}}</option>
-					</select>
+					<label><strong><h3>Action</h3></strong></label>
+					<div class="row" *ngFor="let dx of optdata">
+						<div class="col-sm-6">
+							<label>{{dx.title}}</label>
+						</div>
+						<div class="col-sm-6">
+							<input type="checkbox" [checked]="actions.value.includes(dx.id.toString())" class="form-check-input" (change)="checkValue($event)" [value]="dx.id">
+						</div>
+					</div>
+					
 				</div>
 				<div class="mb-4">
 					<label>Is Active</label>

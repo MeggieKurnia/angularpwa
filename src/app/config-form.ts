@@ -6,7 +6,7 @@ import { FormService } from './form/service';
 export const ConfigForm:Record<string, any> = {
 	outlet: FormOutlet,
 	customer: FormCustomer,
-	rak: FormRak,
+	rack: FormRak,
 	user: FormUser,
 	service: FormService
 }

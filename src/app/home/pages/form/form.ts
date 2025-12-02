@@ -51,7 +51,7 @@ export class Form implements OnInit, AfterViewInit {
                 this.idform = formEdit['outlet_id'];
               }else if(this.slug == 'customer'){
                 this.idform = formEdit['customer_id'];
-              }else if(this.slug == 'rak'){
+              }else if(this.slug == 'rack'){
                 this.idform = formEdit['rack_id'];
               }else if(this.slug == 'service'){
                 this.idform = formEdit['service_id'];

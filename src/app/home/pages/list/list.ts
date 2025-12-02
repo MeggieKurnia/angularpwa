@@ -60,7 +60,7 @@ export class List implements OnInit {
                   this.key = this.key.filter(k => !['outlet_id','outlet_code','outlet_name','customer_id','active_flag','created_at','updated_at','address'].includes(k));
                 }
               }
-              if(slug == "rak"){
+              if(slug == "rack"){
                 if(typeof v.hasoutlet !== 'undefined'){
                   this.key = this.key.filter(k => !['rack_id'].includes(k));
                 }else{
@@ -112,9 +112,7 @@ export class List implements OnInit {
               this.router.navigate(['login']);
             });
           }else{
-            console.log(err);
-            alert("Terjadi Kesalahan");
-            this.header.set(["Data Tidak Ditemukan"]);
+            this.header.set(["Forbidden Access"]);
             this.data.set(null);
             this.useCreate.set(false);
             this.loading.set(false);
@@ -181,7 +179,7 @@ export class List implements OnInit {
       }
     }
   }
-  if(["rak"].includes(this.title()!)) {
+  if(["rcak"].includes(this.title()!)) {
     const vl = arr[kys];
     if(kys == 'is_active'){
       if(vl == 'Y'){
@@ -235,7 +233,7 @@ export class List implements OnInit {
     id = event.data['customer_id'];
   }else if(slug == 'outlet'){
     id = event.data['outlet_id'];
-  }else if(slug == 'rak'){
+  }else if(slug == 'rack'){
     id = event.data['rack_id'];
   }else if(slug == 'user'){
     id = event.data['user_id'];

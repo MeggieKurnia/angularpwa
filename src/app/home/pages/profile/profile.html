@@ -1,9 +1,24 @@
 <div class="card" style="min-height: 80vh;">
   <div class="card-body">
-    <h5 class="card-title">Judul Card</h5>
-    <p class="card-text">
-      Konten card di sini. Kalau konten sedikit, card tetap setidaknya 200px tinggi.
-    </p>
-    <a href="#" class="btn btn-primary">Tombol</a>
+    <ng-container *ngIf="isloading();">
+      <div class="skeleton" *ngFor="let _ of [0,1,2,3,4]" style="height:10vh; margin-bottom:10px;"></div>
+    </ng-container>
+    <h5 class="card-title" *ngIf="!isloading()">Profile</h5>
+    <div class="row" *ngIf="!isloading()">
+      <div class="col-sm-6">
+        <table class="table table-bordered">
+          <tr>
+            <th width="20%">Username</th>
+            <th width="20%">:</th>
+            <th width="20%">{{data.username}}</th>
+          </tr>
+          <tr>
+            <th width="20%">Role</th>
+            <th width="20%">:</th>
+            <th width="20%">{{data.role}}</th>
+          </tr>
+        </table>
+      </div>
+    </div>
   </div>
 </div>

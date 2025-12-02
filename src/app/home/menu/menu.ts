@@ -29,7 +29,7 @@ export class Menu implements OnInit {
       path:[''],
       parent_id:['',Validators.required],
       is_active:[''],
-      actions: this.fb.control([]) 
+      actions: this.fb.array([]) 
     };
     this.formData = this.fb.group(data)!;
     this.optdata = [
@@ -61,15 +61,17 @@ export class Menu implements OnInit {
     return this.formData.get('actions') as FormArray;
   }
 
-  // onSelectChange(e: Event){
-  //   const select = e.target as HTMLSelectElement;
-  //   const selected = Array.from(select.selectedOptions!).map((o: any) => +o.value);
-  //   console.log(selected);
-  //   //this.actions.clear();
-
-  //   // masukkan value baru
-  //   selected.forEach(v => this.actions.push(this.fb.control(v)));
-  // }
+  checkValue(e:any){
+    const checkbox = e.target;
+    if (checkbox.checked) {
+      this.actions.push(this.fb.control(checkbox.value));
+    }else{
+      const idx = this.actions.controls.findIndex(c => c.value == checkbox.value);
+      if(idx){
+        this.actions.removeAt(idx);
+      }
+    }
+  }
 
   ngOnInit(){
     this.list();
@@ -135,6 +137,7 @@ export class Menu implements OnInit {
         this.formData.patchValue({
             parent_id: 0
         });
+
       }
       this.isloading.set(false);
     });
@@ -219,11 +222,7 @@ export class Menu implements OnInit {
   changeParent(e:Event){
     const val = (e.target as HTMLSelectElement).value;
     if(val == '0: 0'){
-      this.formData.patchValue({
-        actions: []
-      });
-    }else{
-      console.log("child");
+      this.actions.clear();
     }
   }
 }

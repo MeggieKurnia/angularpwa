@@ -24,7 +24,6 @@ export class Sidebar implements OnInit, AfterViewInit {
   }
 
   ngOnInit(){
-    console.log(this.data);
      this.active.set(this.route.url);
      this.route.events
     .pipe(
