@@ -10,7 +10,7 @@
 			<ng-container *ngIf="isloading()">
 				<div class="skeleton" *ngFor="let _ of [0,1,2,3,4,5]" style="height:10vh; margin-bottom:10px;"></div>
 			</ng-container>
-			<div *ngIf="!isloading()">
+			<div *ngIf="!isloading() && err == ''">
 	  			<button class="btn btn-info" (click)="createForm()">
 	  				<span class="icon-base bx bx-plus-circle me-1"></span>Create
 	  			</button>
@@ -67,7 +67,7 @@
 							</tr>
 						</ng-container>
 						<ng-template #noData>
-							<tr><td align="center" colspan="3">Data Tidak Ditemukan</td></tr>
+							<tr><td align="center" colspan="3">{{err}}</td></tr>
 						</ng-template>
 					</tbody>
 				</table>

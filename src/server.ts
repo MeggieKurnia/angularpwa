@@ -175,7 +175,7 @@ app.get('/api/listof/:param', async(req,res)=>{
     const typeResponse = data.headers.get("content-type");
     let js;
     if(typeResponse && typeResponse.includes("application/json")){
-      js = await data.json();  
+      js = await data.json();
     }else{
       const d = await data.text();
       js = JSON.parse(d);

@@ -22,20 +22,30 @@
             </li>
 
             <!-- Layouts -->
-            <li class="menu-item" *ngIf="hasoutlet()">
-              <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <li class="menu-item" *ngFor="let ms of menusMaster">
+
+              <a *ngIf="ms?.['child'].length > 0" href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-cog"></i>
-                <div data-i18n="Layouts">Setting</div>
+                <div data-i18n="Layouts">{{ms['menu_name']}}</div>
               </a>
 
-              <ul class="menu-sub">
-                <li class="menu-item">
-                  <a routerLink="menu" class="menu-link tolnk">
-                    <div data-i18n="Without menu">Menu</div>
+              <a *ngIf="ms?.['child'].length == 0"  [routerLink]="ms['path']" class="menu-link tolnk">
+                <i class="menu-icon tf-icons bx {{getIcon(ms['menu_name'])}}"></i>
+                <div>{{ms['menu_name']}}</div>
+              </a>
+
+
+              <ul class="menu-sub" *ngIf="ms?.['child'].length > 0">
+                <li class="menu-item" [class.active]="active() == msc?.['path']" *ngFor="let msc of ms?.['child']">
+                  <a [routerLink]="msc?.['path']" class="menu-link tolnk">
+                    <div data-i18n="menu">{{msc?.['menu_name']}}</div>
                   </a>
                 </li>
               </ul>
             </li>
+
+
+
 
             <li class="menu-header small text-uppercase" *ngIf="menus.length > 0">
               <span class="menu-header-text">Pages</span>

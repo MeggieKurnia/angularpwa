@@ -22,6 +22,7 @@ export class Menu implements OnInit {
   edit: boolean = false;
   menu_id : string = '';
   optdata: any[] = [];
+  err: string = '';
 
   constructor(){
     const data = {
@@ -29,7 +30,7 @@ export class Menu implements OnInit {
       path:[''],
       parent_id:['',Validators.required],
       is_active:[''],
-      actions: this.fb.array([]) 
+      actions: this.fb.array([])
     };
     this.formData = this.fb.group(data)!;
     this.optdata = [
@@ -81,28 +82,40 @@ export class Menu implements OnInit {
     this.isloading.set(true);
     this.servicemenu.onGetMenu().then((v:any)=>{
       let res:{[key:string]: any}[] = [];
-      if(v.data != null){
-        const parent = v.data.map((val: any)=>{
-          if(val.menu_type.toLowerCase() == 'parent'){
-            const child = v.data.filter((ch:any)=>{
-              return ch.parent_id == val.menu_id && ch.menu_type.toLowerCase() == 'child';
+      if(v.code == 200){
+        if(typeof v.data !== 'undefined'){  
+          if(v.data != null ){
+            const parent = v.data.map((val: any)=>{
+              if(val.menu_type.toLowerCase() == 'parent'){
+                const child = v.data.filter((ch:any)=>{
+                  return ch.parent_id == val.menu_id && ch.menu_type.toLowerCase() == 'child';
+                });
+                const reschild = [...child].sort((a,b)=> a.sort_order - b.sort_order);
+                if(reschild.length > 0){
+                  this.toggleOpen.update((o) => {
+                   return {
+                      ...o,
+                      ['menu_' + val.menu_id]: false
+                    };
+                  });
+                }
+                res.push({menu_id:val.menu_id,menu_name:val.menu_name,is_active:val.is_active,open:false, child:reschild});
+              }
             });
-            const reschild = [...child].sort((a,b)=> a.sort_order - b.sort_order);
-            if(reschild.length > 0){
-              this.toggleOpen.update((o) => {
-               return {
-                  ...o,
-                  ['menu_' + val.menu_id]: false
-                };
-              });
-            }
-            res.push({menu_id:val.menu_id,menu_name:val.menu_name,is_active:val.is_active,open:false, child:reschild});
           }
-        });
+          this.headerTable.push(...["Menu Name","Is Active","Action"]);
+          this.dataTable = res;
+          this.isloading.set(false);
+        }else{
+          this.err = "Error With Access Code "+v.code;
+          this.dataTable = [];
+          this.isloading.set(false);
+        }
+      }else{
+        this.err = "Error With Access Code "+v.code;
+        this.dataTable = [];
+        this.isloading.set(false);
       }
-      this.headerTable.push(...["Menu Name","Is Active","Action"]);
-      this.dataTable = res;
-      this.isloading.set(false);
     });
   }
 

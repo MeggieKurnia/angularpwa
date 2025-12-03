@@ -17,7 +17,6 @@ export class Profile implements OnInit {
     this.srv.onGetDataUser().then((v:any)=>{
       this.data.username = v.username;
       this.data.role = v.role_name;
-      console.log(v);
       this.isloading.set(false);
     });
   }
