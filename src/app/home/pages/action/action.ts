@@ -23,6 +23,10 @@ export class Action implements OnInit{
     add:{
       "color":"success",
       "txt":"Add"
+    },
+    detail:{
+      "color":"success",
+      "txt":"Detail"
     }
   };
 

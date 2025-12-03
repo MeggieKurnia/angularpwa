@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-
+import { formatDate, registerLocaleData} from '@angular/common';
+import localeId from '@angular/common/locales/id';
 @Injectable({
   providedIn: 'root'
 })
@@ -19,5 +20,11 @@ export class Helper {
       minimumFractionDigits: 0, // desimal minimal
       maximumFractionDigits: 0  // desimal maksimal
     }).format(value);
+  }
+
+  dateFormat(date:string){
+    registerLocaleData(localeId, 'id-ID');
+    const dt = new Date(date);
+    return formatDate(dt, "dd MMM yyyy HH:mm:ss","id-ID");
   }
 }

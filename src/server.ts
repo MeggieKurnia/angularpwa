@@ -213,6 +213,7 @@ app.get('/api/master/:param', async(req,res)=>{
     if(ex[0] == 'role') endpoint = "menu";
     if(ex[0] == 'idrole') endpoint = "role";
     if(ex[0] == 'service') endpoint = "service";
+    if(ex[0] == 'rak') endpoint = "rack";
 
     const body: any = {};
     if(ex[0] == 'outlet'){
@@ -254,7 +255,10 @@ app.get('/api/get/:slug',async(req,res)=>{
     if(ex[1] == "service") endpoint = "service/view/"+id;
     if(ex[1] == "menu") endpoint = "menu/view/"+id;
     if(ex[1] == "role") endpoint = "role/menu/view/"+id;
-    if(ex[1] == "order") endpoint = "order/"+id+"/status";
+    if(ex[1] == "order"){
+        const ordnum = ex[2]+"-"+ex[3]+"-"+ex[4];
+       endpoint = "order/"+ordnum+"/status"; 
+    }
 
     const token = req.cookies?.sess_express;
 

@@ -33,6 +33,7 @@ export class Role implements OnInit, AfterViewInit{
 
   ngAfterViewInit(){
     this.frmsrv.onGetData('role-menu-view').then(async(val: any)=>{
+      console.log(val);
       if(this.id){
           const formEdit = await this.frmsrv.onGetById(this.id,'role');
           this.formData = this.formbuid.group({
@@ -64,6 +65,7 @@ export class Role implements OnInit, AfterViewInit{
         });
       }
       if(val.data){
+
         val.data.map((k:any)=>{
           if(k.menu_type.toString().toLowerCase() == 'parent'){
             const x = val.data.filter((v: any)=>{

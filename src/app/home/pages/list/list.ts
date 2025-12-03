@@ -5,6 +5,7 @@ import { ListService } from './list-service';
 import { Action } from '../action/action';
 import { AuthService } from '../../../auth-service';
 import localeId from '@angular/common/locales/id';
+import { Helper } from '@app/helper';
 
 registerLocaleData(localeId, 'id-ID');
 
@@ -26,6 +27,7 @@ export class List implements OnInit {
  key?:string[];
  useCreate = signal(false);
  idActive = signal(null);
+ helper = inject(Helper);
 
  ngOnInit(){
   this.getData();
@@ -81,10 +83,19 @@ export class List implements OnInit {
                 this.key = this.key.filter(k => !['role_id'].includes(k));
               }
 
-              this.key.push("action");
+              if(slug == 'list-order'){
+                this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
+              }
+
+              
               this.header.set(this.key);
               this.data.set(v['data']);
-              this.useCreate.set(true);
+              this.key.push("action");
+              if(slug != 'list-order'){
+                this.useCreate.set(true);
+              }else{
+                this.useCreate.set(false);
+              }
               if(slug == 'outlet'){
                 if(typeof v.hasoutlet === 'undefined'){
                   this.useCreate.set(false);
@@ -149,6 +160,9 @@ export class List implements OnInit {
         return {action:['edit'], data:arr};  
       }
       return {action:['delete','edit'], data:arr};
+    }else if(this.title() == 'list-order'){
+
+      return {action:['detail'],data:arr};
     }else{
       return {action:['delete','edit'], data:arr};
     }
@@ -167,6 +181,12 @@ export class List implements OnInit {
       }else{
         return '<span class="badge bg-label-danger me-1">Inactive</span>';
       }
+    }
+  }
+  if(this.title() == 'list-order'){
+    const v = arr[kys];
+    if(kys == 'status'){
+      return '<span class="badge bg-label-primary me-1">'+this.helper.ucfirst(v)+'</span>';
     }
   }
   if(this.title() == 'menu'){
@@ -241,6 +261,8 @@ export class List implements OnInit {
     id = event.data['service_id'];
   }else if(slug == 'role'){
     id = event.data['role_id'];
+  }else if(slug == 'list-order'){
+    id = event.data['order_number'];
   }
   if(id){
     if(event.type === 'delete'){
@@ -260,6 +282,8 @@ export class List implements OnInit {
       }else{
         this.router.navigate([`dynamic/${slug}/form/edit/${id}`]);
       }
+    }else if(event.type == 'detail'){
+      this.router.navigate([`order-detail/${id}`]);
     }
   }else{
     alert("ID Not found");

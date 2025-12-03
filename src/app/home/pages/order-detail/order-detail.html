@@ -1,1 +1,124 @@
-<p>order-detail works!</p>
+<div class="card">
+	<div class="card-body">
+		<ng-container *ngIf="isloading();">
+			<div class="skeleton" *ngFor="let _ of [0,1,2,3,4]" style="height:10vh; margin-bottom:10px;"></div>
+		</ng-container>
+		<div *ngIf="!isloading()" style="margin-bottom:10px ;">
+			<button type="button" (click)="back()" class="btn btn-secondary"><i class='bx bx-undo'></i></button>
+		</div>
+		<div class = "card-title" *ngIf="!isloading()">
+			<table class="table">
+				<tr>
+					<th>Order Number</th>
+					<th>:</th>
+					<th>{{dataOrder.order_number}}</th>
+				</tr>
+				<tr>
+					<th>Phone</th>
+					<th>:</th>
+					<th>{{dataOrder.phone}}</th>
+				</tr>
+				<tr>
+					<th>Name</th>
+					<th>:</th>
+					<th>{{dataOrder.name}}</th>
+				</tr>
+				<tr>
+					<th>Payment Status</th>
+					<th>:</th>
+					<th>{{dataOrder.payment_status}}</th>
+				</tr>
+				<tr>
+					<th>Pickup Time</th>
+					<th>:</th>
+					<th>{{helper.dateFormat(dataOrder.pickup_time)}}</th>
+				</tr>
+				<tr>
+					<th>Status</th>
+					<th>:</th>
+					<th>{{dataOrder.status}}</th>
+				</tr>
+			</table>
+			<table class="table table-bordered" style="margin-top:20px;">
+				<thead>
+					<tr>
+						<th>Service</th>
+						<th>QTY</th>
+						<th>Price</th>
+						<th>Total</th>
+						<th>Status</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let ord of dataOrder.order_items; let i=index">
+						<td>{{ord.item_name}}</td>
+						<td>{{ord.quantity}}</td>
+						<td>{{helper.formatRupiah(ord.price_per_unit)}}</td>
+						<td>{{helper.formatRupiah(ord.quantity * ord.price_per_unit)}}
+						<td><span class="badge bg-label-primary me-1">{{helper.ucfirst(ord.status)}}</span></td>
+						<td>
+							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" type="button" [id]="i">
+							    Update
+							  </button>
+						</td>
+					</tr>
+					<tr>
+						<td colspan="4" align="right">Total Amount {{helper.formatRupiah(dataOrder.total_amount)}}</td>
+						<td colspan="2"></td>
+					</tr>
+				</tbody>
+			</table>
+			<div class="dropdown" style="margin-top:30px;">
+			  <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+			    Update
+			  </button>
+			  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+			    <li><a class="dropdown-item" href="#">Action</a></li>
+			    <li><a class="dropdown-item" href="#">Another action</a></li>
+			    <li><a class="dropdown-item" href="#">Something else here</a></li>
+			  </ul>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <ng-container *ngIf="loadingPopup();">
+      	<div class="row" style="margin-top:30px; margin-bottom:20px;">
+      		<div class="col-sm-12 d-flex justify-content-center flex-column align-items-center">
+				<div class="skeleton" *ngFor="let _ of [0,1,2,3,4]" style="height:7vh; margin-bottom:10px; width:70vh;"></div>
+			</div>
+		</div>
+	  </ng-container>
+      <ng-container *ngIf="!loadingPopup()">
+	      <div class="modal-header">
+	        <h5 class="modal-title">Update Order</h5>
+	      </div>
+		  <div class="modal-body">
+			    <div class="mb-4">
+		       		<label>Pilih Status</label>
+		       		<select class="form-control" (change)="setStatus($event)">
+		       			<option value="">--Pilih Status--</option>
+		       			<option [value]="s.id" *ngFor="let s of viewDropdownStatus">{{s.title}}</option>
+		       		</select>
+		       	</div>
+		   		<div class="mb-4" *ngIf="status == 'done'">
+		       		<label>Pilih Rak</label>
+		       		<select class="form-control" (change)="setRak($event)">
+		       			<option value="">--Pilih Rak--</option>
+		       			<option [value]="r.rack_id" *ngFor="let r of viewDropdownRak">{{r.rack_code+' '+r.rack_name}}</option>
+		       		</select>
+		       	</div>
+		  </div>
+
+	      <div class="modal-footer">
+	        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+	        <button class="btn btn-primary" type="button" (click)="updateData()">Update </button>
+	      </div>
+  	 </ng-container>
+    </div>
+  </div>
+</div>
