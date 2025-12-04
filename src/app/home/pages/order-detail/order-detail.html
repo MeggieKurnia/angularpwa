@@ -7,37 +7,66 @@
 			<button type="button" (click)="back()" class="btn btn-secondary"><i class='bx bx-undo'></i></button>
 		</div>
 		<div class = "card-title" *ngIf="!isloading()">
-			<table class="table">
+			<table class="table table-borderless">
+				<tbody>
 				<tr>
-					<th>Order Number</th>
-					<th>:</th>
-					<th>{{dataOrder.order_number}}</th>
+					<th width="17%" class="p-0">Order Number</th>
+					<th width="0.1%" class="p-0">:</th>
+					<th class="fw-bold">{{dataOrder.order_number}}</th>
 				</tr>
 				<tr>
-					<th>Phone</th>
-					<th>:</th>
-					<th>{{dataOrder.phone}}</th>
+					<th class="p-0">Phone</th>
+					<th class="p-0">:</th>
+					<th class="fw-bold">{{dataOrder.phone}}</th>
 				</tr>
 				<tr>
-					<th>Name</th>
-					<th>:</th>
-					<th>{{dataOrder.name}}</th>
+					<th class="p-0">Name</th>
+					<th class="p-0">:</th>
+					<th class="fw-bold">{{dataOrder.name}}</th>
 				</tr>
 				<tr>
-					<th>Payment Status</th>
-					<th>:</th>
-					<th>{{dataOrder.payment_status}}</th>
+					<th class="p-0">Address</th>
+					<th class="p-0">:</th>
+					<th class="fw-bold">{{dataOrder.adress}}</th>
 				</tr>
 				<tr>
-					<th>Pickup Time</th>
-					<th>:</th>
-					<th>{{helper.dateFormat(dataOrder.pickup_time)}}</th>
+					<th class="p-0">Payment Status</th>
+					<th class="p-0">:</th>
+					<th class="fw-bold">{{dataOrder.payment_status}}</th>
 				</tr>
 				<tr>
-					<th>Status</th>
-					<th>:</th>
-					<th>{{dataOrder.status}}</th>
+					<tr>
+						<th class="p-0">Payment Method</th>
+						<th class="p-0">:</th>
+						<th class="fw-bold">{{dataOrder.method}}</th>
+					</tr>
+				<tr>
+					<tr>
+						<th class="p-0">Paid At</th>
+						<th class="p-0">:</th>
+						<th class="fw-bold">{{helper.dateFormat(dataOrder.paid_at)}}</th>
+					</tr>
+				<tr>
+					<th class="p-0">Pickup Time</th>
+					<th class="p-0">:</th>
+					<th class="fw-bold">{{helper.dateFormat(dataOrder.pickup_time)}}</th>
 				</tr>
+				<tr>
+					<th class="p-0">Delivery Time</th>
+					<th class="p-0">:</th>
+					<th class="fw-bold">{{helper.dateFormat(dataOrder.delivery_time)}}</th>
+				</tr>
+				<tr class="table-warning">
+					<th class="p-0">Status</th>
+					<th class="p-0">:</th>
+					<th class="table-warning fw-bold">{{dataOrder.status}}</th>
+				</tr>
+				<tr class="table-danger" *ngIf="dataOrder.notes != ''">
+					<th class="p-0">Notes / Remark</th>
+					<th class="p-0">:</th>
+					<th class="table-danger fw-bold">{{dataOrder.notes}}</th>
+				</tr>
+				</tbody>
 			</table>
 			<table class="table table-bordered" style="margin-top:20px;">
 				<thead>
@@ -56,28 +85,24 @@
 						<td>{{ord.quantity}}</td>
 						<td>{{helper.formatRupiah(ord.price_per_unit)}}</td>
 						<td>{{helper.formatRupiah(ord.quantity * ord.price_per_unit)}}
-						<td><span class="badge bg-label-primary me-1">{{helper.ucfirst(ord.status)}}</span></td>
-						<td>
-							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" type="button" [id]="i">
+						<td><span [ngClass]="['badge',getStatusRow(ord.order_item_id) == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{helper.ucfirst(getStatusRow(ord.order_item_id))}}</span></td>
+						<td align="center">
+							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="getStatusRow(ord.order_item_id) != 'done'" type="button" [id]="i">
 							    Update
 							  </button>
+							  <i class='bx  bx-check-circle text-success fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'done'"></i> 
 						</td>
 					</tr>
 					<tr>
-						<td colspan="4" align="right">Total Amount {{helper.formatRupiah(dataOrder.total_amount)}}</td>
-						<td colspan="2"></td>
+						<td colspan="6" align="center"><h5><strong>Total Amount {{helper.formatRupiah(dataOrder.total_amount)}}</strong></h5></td>
 					</tr>
 				</tbody>
 			</table>
 			<div class="dropdown" style="margin-top:30px;">
-			  <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-			    Update
+			  <button class="btn btn-danger" type="button">
+			    Submit
 			  </button>
-			  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-			    <li><a class="dropdown-item" href="#">Action</a></li>
-			    <li><a class="dropdown-item" href="#">Another action</a></li>
-			    <li><a class="dropdown-item" href="#">Something else here</a></li>
-			  </ul>
+			  
 			</div>
 		</div>
 	</div>
@@ -102,7 +127,7 @@
 		       		<label>Pilih Status</label>
 		       		<select class="form-control" (change)="setStatus($event)">
 		       			<option value="">--Pilih Status--</option>
-		       			<option [value]="s.id" *ngFor="let s of viewDropdownStatus">{{s.title}}</option>
+		       			<option [value]="s.id" *ngFor="let s of viewDropdownStatus" [disabled]="dataDisabled(popupId, s.id)" [selected]="selectedData(popupId,s.id)">{{s.title}}</option>
 		       		</select>
 		       	</div>
 		   		<div class="mb-4" *ngIf="status == 'done'">

@@ -1,7 +1,7 @@
 <div class="card">
   <div class="card-body">
   	<div *ngIf="loading()" class="skeleton" style="width:30vh; height:7vh; margin-bottom:10px;"></div>
-    <h5 class="card-title" *ngIf="!loading()">List of {{ucTitle()}}</h5>
+    <h5 class="card-title" *ngIf="!loading()">{{titleList()}}</h5>
 	<ng-container *ngIf="loading();">
 		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
 	</ng-container>

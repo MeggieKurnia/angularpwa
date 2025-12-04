@@ -29,6 +29,18 @@ export class OrderDetail implements OnInit {
   dataSelected:{ordId:any,value:any}[] = [];
   statusSelected:any = '';
   popupId:any = '';
+  currStatus:{ordId:any, value:any}[] = [];
+  datastatus:any[] = [
+    {
+      id:"pending",title:"Pending"
+    },
+    {
+      id:"washing",title:"Washing"
+    },
+    {
+      id:"done",title:"Done"
+    },
+  ];
 
   ngOnInit(){
     this.route.paramMap.subscribe(async (param) => {
@@ -43,6 +55,7 @@ export class OrderDetail implements OnInit {
           this.dropdownRak.push(v.order_item_id);
           this.dropdownStatus.push(v.order_item_id);
           this.dataSelected.push({ordId:v.order_item_id,value:{}});
+          this.currStatus.push({ordId:v.order_item_id, value:{status:v.status}});
         });
         this.isloading.set(false);
         console.log(this.dataOrder);
@@ -64,19 +77,19 @@ export class OrderDetail implements OnInit {
       this.dropdownRak[index] = res.data;
       //console.log(res.data);
       this.viewDropdownRak.push(...res.data);
-      console.log(this.viewDropdownRak);
-      if(status.toLowerCase() == 'pending'){
-        this.dropdownStatus[index] = [
-          {"id":"onprogress","title":"On Progress"},
-          {"id":"done","title":"Done"},
-        ];
-        this.viewDropdownStatus = this.dropdownStatus[index];
-      }else if(status.toLowerCase() == 'onprogress'){
-        this.dropdownStatus[index] = [
-          {"id":"done","title":"Done"}
-        ];
-        this.viewDropdownStatus = this.dropdownStatus[index];
-      }
+      // if(status.toLowerCase() != 'pending'){
+      //   this.dropdownStatus[index] = [
+      //     {"id":"onprogress","title":"On Progress"},
+      //     {"id":"done","title":"Done"},
+      //   ];
+      //   this.viewDropdownStatus = this.dropdownStatus[index];
+      // }else if(status.toLowerCase() == 'onprogress'){
+      //   this.dropdownStatus[index] = [
+      //     {"id":"done","title":"Done"}
+      //   ];
+      //   this.viewDropdownStatus = this.dropdownStatus[index];
+      // }
+      this.viewDropdownStatus = this.datastatus;
       this.loadingPopup.set(false);
     });
   }
@@ -87,7 +100,6 @@ export class OrderDetail implements OnInit {
     if(obj){
       obj.value.status=val;
     }
-    console.log(this.dataSelected);
     if(val != 'done'){
       //this.dataSelected[this.popupId].rak = '';
     }
@@ -100,7 +112,6 @@ export class OrderDetail implements OnInit {
     if(obj){
       obj.value.rak=val;
     }
-    console.log(this.dataSelected);
     //this.dataSelected[this.popupId].rak = val;
   }
 
@@ -109,7 +120,42 @@ export class OrderDetail implements OnInit {
   }
 
   updateData(){
-    console.log(this.popupId,this.dataSelected);
+    const curr = this.currStatus.find((c:any)=>c.ordId == this.popupId);
+    if(curr){
+      const obj = this.dataSelected.find(x=>x.ordId == this.popupId);
+      if(obj){
+        if(typeof obj.value?.rak !== 'undefined'){
+          curr.value={...{rak:obj.value.rak}};
+        }
+      }
+      curr.value.status = this.statusSelected;
+    }
+    const modalEl = document.getElementById('myModal')!;
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal?.hide();
   }
 
+  dataDisabled(id:any, status:any){
+    const curr = this.currStatus.find((c:any)=>c.ordId == id);
+    if(curr){
+      return curr.value.status == status;
+    }
+    return false;
+  }
+
+  selectedData(id:any, x:any){
+    const curr = this.currStatus.find((c:any)=>c.ordId == id);
+    if(curr){
+      return curr.value.status == x;
+    }
+    return false;
+  }
+
+  getStatusRow(ord:any){
+    const c = this.currStatus.filter((d:any)=>d.ordId == ord);
+    if(c){
+      return c[0].value?.status;
+    }
+    return '-'
+  }
 }

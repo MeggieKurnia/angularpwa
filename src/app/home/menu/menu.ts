@@ -150,7 +150,6 @@ export class Menu implements OnInit {
         this.formData.patchValue({
             parent_id: 0
         });
-
       }
       this.isloading.set(false);
     });
@@ -176,7 +175,6 @@ export class Menu implements OnInit {
   }
 
   async submitForm(){
-    //delete this.formData.value.menu_id;
     let typex = false;
     if(this.edit && this.menu_id){
       this.formData.value['menu_id'] = this.menu_id;
@@ -200,19 +198,19 @@ export class Menu implements OnInit {
     const req: any = await this.servicemenu.onGetById(id);
     if(typeof req.status !== 'undefined' && req.status){
       const data = req.data[0];
-      let act = [];
       if(data.actions != null){
-        act = data.actions.map((c:any)=>c.action_name);
+        this.actions.clear();
+        data.actions.forEach((c:any)=>this.actions.push(this.fb.control(c.action_name)));
       }
       this.formData.patchValue({
           menu_name: data['menu_name'],
           path:data['path'],
           parent_id:data['parent_id'],
-          is_active:data['is_active'] == 'true' ? 'Y' : data['is_active'],
-          actions:act
+          is_active:data['is_active'] == 'true' ? 'Y' : data['is_active']
       });
       this.menu_id = data['menu_id'];
       this.edit = true;
+     // console.log(this.actions.value);
       this.createForm(true);
     }else{
       alert('Failed Get form');

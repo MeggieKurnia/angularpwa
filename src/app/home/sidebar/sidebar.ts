@@ -33,7 +33,6 @@ export class Sidebar implements OnInit, AfterViewInit {
     .subscribe((event: NavigationEnd) => {
         this.active.set(event.urlAfterRedirects);
     });
-    
     this.menus = this.data?.['menu'] ? [...this.data?.['menu']].sort((a,b)=>a.sort_order - b.sort_order) : [];
     this.menus = this.menus.filter((k:any) => k. menu_name.toString().toLowerCase() != 'setting');
 
@@ -151,9 +150,7 @@ export class Sidebar implements OnInit, AfterViewInit {
  }
 
  isActive(x: any){
-  return this.active() == '/dynamic' + x.path + '/list' 
-  || this.childActive(x) 
-  || this.active() == x.path;
+  return this.setActiveMenu(x.path) || this.childActive(x);
  }
 
  childActive(data:any){
@@ -163,6 +160,8 @@ export class Sidebar implements OnInit, AfterViewInit {
     if(data['child'].length > 0){
       data['child'].forEach((v: any,k: any)=>{
         if(a == `/dynamic${v['path']}/list`){
+          ret = true;
+        }else if(v['path'] == a){
           ret = true;
         }
       })
@@ -174,6 +173,15 @@ export class Sidebar implements OnInit, AfterViewInit {
  linkTo(path: any){
   if(path == '/order') return path;
   return `/dynamic${path}/list`;
+ }
+
+ setActiveMenu(path:string){
+  if(this.active()! == path){
+    return true;
+  }else if(this.active()! == '/dynamic'+path+'/list'){
+    return true;
+  }
+  return false;
  }
 
   getIcon(p :string):string{

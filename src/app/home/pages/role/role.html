@@ -3,12 +3,16 @@
 </h4>
 <div class="card">
 	<div class="card-body">
+		<div *ngIf="!isloading()" style="margin-bottom:30px;">
+				<button type="button" (click)="back()" class="btn btn-secondary"><i class="bx bx-undo"></i> Back to List</button>
+			</div>
 		<div class="card-title">
 			<h5>Form Create Role</h5>
 		</div>
 		<ng-container *ngIf="isloading(); else frm">
 			<div class="skeleton" *ngFor="let _ of [0,1,2,3,4,5]" style="width: 100%; height: 20px; margin-top: 20px;"></div>
 		</ng-container>
+
 		<ng-template #frm>
 			<form [formGroup]="formData" (submit)="formSubmit()" method="POST">
 				<div class="mb-4">
@@ -19,37 +23,40 @@
 					<label>Description Role</label>
 					<textarea formControlName="description" class="form-control"></textarea>
 				</div>
-				<div class="text-center">
-					<h3>Menu Assign</h3>
+				<div class="d-flex align-items-center justify-content-center">
+					<h3 class="mb-0">Menu Assign</h3>
+					<input type="checkbox" (change)="showAssign($event)" [checked]="show_menu_assign()" class="form-check-input form-check-input-sm ms-2">
 				</div>
-				<div class="mb-4" *ngFor="let p of menus">
-					<div class="row">
-						<div class="col-sm-4">
-							<label><strong>{{p.label}}</strong></label>
-						</div>
-						<div class="col-sm-8"><input [checked]="xparent().includes(p.id)" [value]="p.id" class="form-check-input" (change)="setValue($event,p.id)" type="checkbox"></div>
-					</div>
-					<div *ngFor="let c of p.child">
-						<div class="row">
+				<ng-container *ngIf="show_menu_assign()">
+					<div class="mb-4" *ngFor="let p of menus">
+						<div class="row py-2">
 							<div class="col-sm-4">
-								<label class="ms-4">{{c.menu_name}}</label>
-								<!--ACTION-->
-								<div *ngFor="let act of c.actions">
-									<div class="row" style="margin-left:10px;">
-										<div class="col-sm-3">
-											<label class="ms-4" style="margin-left: 20px;">{{act['action_name']}}</label>
-										</div>
-										<div class="col-sm-9 pull-right">
-											<input type="checkbox"  [value]="act.action_name" (change)="setAction($event,c.menu_id)" class="form-check-input">
+								<label><strong>{{p.label}}</strong></label>
+							</div>
+							<div class="col-sm-8"><input [checked]="xparent().includes(p.id)" [value]="p.id" class="form-check-input cmaster" (change)="setValue($event,p.id)" type="checkbox"></div>
+						</div>
+						<div *ngFor="let c of p.child">
+							<div class="row border-bottom py-2">
+								<div class="col-sm-4">
+									<label class="ms-4 mb-1">{{c.menu_name}}</label>
+									<!--ACTION-->
+									<div *ngFor="let act of c.actions" class="bg-dark text-white p-2 ms-4">
+										<div class="row" style="margin-left:10px;">
+											<div class="col-sm-3">
+												<label class="ms-4" style="margin-left: 20px;">{{helper.ucfirst(act['action_name'])}}</label>
+											</div>
+											<div class="col-sm-9 pull-right">
+												<input type="checkbox"  [value]="act.action_name" [checked]="actionSelected(c.menu_id, act.action_name)" (change)="setAction($event,c.menu_id)" class="form-check-input ms-2">
+											</div>
 										</div>
 									</div>
+									<!--END ACTION-->
 								</div>
-								<!--END ACTION-->
+								<div class="col-sm-8"><input [checked]="xval().includes(c.menu_id)" [value]="c.menu_id" (change)="setValue($event,null,p.id)" [ngClass]="['form-check-input chmenu','menus_'+p.id]" type="checkbox"></div>
 							</div>
-							<div class="col-sm-8"><input [checked]="xval().includes(c.menu_id)" [value]="c.menu_id" (change)="setValue($event,null,p.id)" [ngClass]="['form-check-input','menus_'+p.id]" type="checkbox"></div>
 						</div>
 					</div>
-				</div>
+				</ng-container>
 				<div class="mb-4">
 					<label>Is Active ?</label>
 					<select class="form-control" formControlName="is_active">

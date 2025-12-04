@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 import { FormService } from '../form/form-service';
+import { Helper } from '@app/helper';
 
 declare var $: any;
 @Component({
@@ -24,6 +25,8 @@ export class Role implements OnInit, AfterViewInit{
   xparent: WritableSignal<any[]> = signal([]);
   id:any = '';
   action_menu:{ menu: any, action: any }[] = [];
+  show_menu_assign = signal(true);
+  helper = inject(Helper);
 
   ngOnInit(){
     this.route.paramMap.subscribe(async (param) => {
@@ -33,7 +36,6 @@ export class Role implements OnInit, AfterViewInit{
 
   ngAfterViewInit(){
     this.frmsrv.onGetData('role-menu-view').then(async(val: any)=>{
-      console.log(val);
       if(this.id){
           const formEdit = await this.frmsrv.onGetById(this.id,'role');
           this.formData = this.formbuid.group({
@@ -52,6 +54,9 @@ export class Role implements OnInit, AfterViewInit{
                 this.xparent.update(arr => [...arr,valmn.menu_id]);
               }else{
                 this.xval.update(arr => [...arr,valmn.menu_id]);
+              }
+              if(d.actions != null){
+                this.action_menu.push({menu:id,action:d.actions});
               }
             })
           }
@@ -77,7 +82,6 @@ export class Role implements OnInit, AfterViewInit{
             this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
           }
         });
-        console.log(this.menus);
       }
       setTimeout(()=>{
         this.isloading.set(false);
@@ -89,6 +93,30 @@ export class Role implements OnInit, AfterViewInit{
     return this.formData.get('menu') as FormArray;
   }
 
+  get act_menus(){
+    return this.action_menu;
+  }
+
+  showAssign(e:any){
+    const s = e.target.checked;
+    if(s){
+      this.show_menu_assign.set(true);
+    }else{
+      this.show_menu_assign.set(false);
+    }
+  }
+
+  actionSelected(menuId:any,action:any){
+    const mid = this.act_menus.find(x=>x.menu == menuId);
+    if(mid){
+      const actionselect = mid.action.find((act:any) => act.action_name == action);
+      if(actionselect){
+        return actionselect.is_allowed == 'Y' ? true : false;
+      }
+    }
+    return false;
+  }
+
   setAction(e:any,menu:any){
     const ck = e.target;
     if(ck.checked){
@@ -98,9 +126,13 @@ export class Role implements OnInit, AfterViewInit{
       }else{
         this.action_menu.push({menu:menu,action:[{action_name:ck.value,is_allowed:"Y"}]});
       }
+    }else{
+      const cek = this.action_menu.find((d:any)=>d.menu == menu);
+      if(cek){
+        const x = cek.action.find((a:any)=>a.action_name == ck.value);
+        x.is_allowed = 'N';
+      }
     }
-
-    console.log(this.action_menu);
   }
 
   setValue(e: any, id?: any, pid?:any) {

@@ -28,6 +28,7 @@ export class List implements OnInit {
  useCreate = signal(false);
  idActive = signal(null);
  helper = inject(Helper);
+ accessForbidden = false;
 
  ngOnInit(){
   this.getData();
@@ -46,6 +47,7 @@ export class List implements OnInit {
           this.title.set(slug);
           this.loading.set(false);
           if(v['status'] == true){
+            this.accessForbidden = false;
             if(v['data'] != null && v['data'].length > 0){
               this.key = Object.keys(v['data'][0]);
               if(slug == 'outlet'){
@@ -84,7 +86,11 @@ export class List implements OnInit {
               }
 
               if(slug == 'list-order'){
-                this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
+                if(typeof v.hasoutlet !== 'undefined'){
+                  this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
+                }else{
+                  this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','payment_status','method','paid_at','notes','created_by','delivery_time','adress','total_amount'].includes(k));
+                }
               }
 
               
@@ -112,7 +118,12 @@ export class List implements OnInit {
               }
             }
           }else{
-            this.header.set(["Data Tidak Ditemukan"]);
+            if(v['code'] == 403){
+              this.accessForbidden = true;
+              this.header.set(["Forbidden Access"]);
+            }else{
+              this.header.set(["Data Tidak Ditemukan"]);
+            }
             this.data.set(null);
             this.useCreate.set(false);
           }
@@ -123,6 +134,7 @@ export class List implements OnInit {
               this.router.navigate(['login']);
             });
           }else{
+            this.accessForbidden = true;
             this.header.set(["Forbidden Access"]);
             this.data.set(null);
             this.useCreate.set(false);
@@ -131,6 +143,11 @@ export class List implements OnInit {
         });
       },100);
     });
+ }
+
+ titleList(){
+  if(!this.accessForbidden) return this.title()! == 'list-order' ? 'List Order' : `List of ${this.ucTitle()}`;
+  return '';
  }
 
 
@@ -154,7 +171,7 @@ export class List implements OnInit {
 
   if(kys == 'action'){
     if(this.title() == 'outlet'){
-      return {action:['delete','edit','add'], data:arr};
+      return {action:['delete','edit'], data:arr};
     }else if(this.title() == 'user'){
       if(this.idActive() == arr.user_id){
         return {action:['edit'], data:arr};  
@@ -199,7 +216,7 @@ export class List implements OnInit {
       }
     }
   }
-  if(["rcak"].includes(this.title()!)) {
+  if(["rack"].includes(this.title()!)) {
     const vl = arr[kys];
     if(kys == 'is_active'){
       if(vl == 'Y'){

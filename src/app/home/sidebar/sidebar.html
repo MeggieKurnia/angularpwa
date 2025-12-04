@@ -22,7 +22,10 @@
             </li>
 
             <!-- Layouts -->
-            <li class="menu-item" *ngFor="let ms of menusMaster">
+            <li class="menu-item" [ngClass]="{
+                              'active': isActive(ms),
+                              'open': isActive(ms)
+                            }" *ngFor="let ms of menusMaster">
 
               <a *ngIf="ms?.['child'].length > 0" href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx bx-cog"></i>
@@ -36,7 +39,7 @@
 
 
               <ul class="menu-sub" *ngIf="ms?.['child'].length > 0">
-                <li class="menu-item" [class.active]="active() == msc?.['path']" *ngFor="let msc of ms?.['child']">
+                <li class="menu-item" [class.active]="setActiveMenu(msc?.['path'])" *ngFor="let msc of ms?.['child']">
                   <a [routerLink]="msc?.['path']" class="menu-link tolnk">
                     <div data-i18n="menu">{{msc?.['menu_name']}}</div>
                   </a>
@@ -66,7 +69,7 @@
                 <div>{{x['menu_name']}}</div>
               </a>
               <ul class="menu-sub" *ngIf="x?.['child'].length > 0">
-                <li class="menu-item childx" [class.active]="active() == `/dynamic${c['path']}/list`" *ngFor="let c of x['child']">
+                <li class="menu-item childx" [class.active]="setActiveMenu(c['path'])" *ngFor="let c of x['child']">
                   <a [routerLink]="linkTo(c['path'])" class="menu-link tolnk">
                     <div>{{c['menu_name']}}</div>
                   </a>

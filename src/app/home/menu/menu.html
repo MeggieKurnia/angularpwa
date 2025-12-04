@@ -75,6 +75,9 @@
 		</ng-container>
 
 		<ng-template #formtpl>
+			<div *ngIf="!isloading()" style="margin-bottom:30px;">
+				<button type="button" (click)="back()" class="btn btn-secondary"><i class="bx bx-undo"></i> Back to List</button>
+			</div>
 			<ng-container *ngIf="isloading()">
 				<div class="skeleton" *ngFor="let _ of [0,1,2,3,4,5]" style="height:10vh; margin-bottom:10px;"></div>
 			</ng-container>
@@ -114,7 +117,7 @@
 					</select>
 				</div>
 				<div>
-					<button class="btn btn-danger" [disabled]="!formData.valid">Create </button>
+					<button class="btn btn-danger" [disabled]="!formData.valid">{{edit ? 'Update' : 'Create'}}</button>
 				</div>
 			</form>
 		</ng-template>
