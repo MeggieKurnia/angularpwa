@@ -27,6 +27,7 @@ export class Role implements OnInit, AfterViewInit{
   action_menu:{ menu: any, action: any }[] = [];
   show_menu_assign = signal(true);
   helper = inject(Helper);
+  ismaster = false;
 
   ngOnInit(){
     this.route.paramMap.subscribe(async (param) => {
@@ -36,6 +37,9 @@ export class Role implements OnInit, AfterViewInit{
 
   ngAfterViewInit(){
     this.frmsrv.onGetData('role-menu-view').then(async(val: any)=>{
+      if(typeof val.hasoutlet !== 'undefined'){
+        this.ismaster = true;
+      }
       if(this.id){
           const formEdit = await this.frmsrv.onGetById(this.id,'role');
           this.formData = this.formbuid.group({
@@ -43,6 +47,7 @@ export class Role implements OnInit, AfterViewInit{
             role_id:formEdit['role_id'],
             description:[formEdit['description'],Validators.required],
             is_active:[formEdit['is_active'].toLowerCase(),Validators.required],
+            is_master:[formEdit['is_master']],
             menu:this.formbuid.array([])
           });
           if(formEdit['menu']){
@@ -66,6 +71,7 @@ export class Role implements OnInit, AfterViewInit{
             role_id:[0],
             description:['',Validators.required],
             is_active:['',Validators.required],
+            is_master:[''],
             menu:this.formbuid.array([])
         });
       }

@@ -30,6 +30,7 @@ export class Menu implements OnInit {
       path:[''],
       parent_id:['',Validators.required],
       is_active:[''],
+      is_master:[''],
       actions: this.fb.array([])
     };
     this.formData = this.fb.group(data)!;

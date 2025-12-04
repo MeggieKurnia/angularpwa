@@ -37,7 +37,7 @@ export class Form implements OnInit, AfterViewInit {
       const type = param.get('type')!;
       const id = param.get('id')!;
       this.formService.onGetFormUseMaster().then((val:any)=>{
-        this.setForm(this.slug, val).then(async(formz:any)=>{
+        this.setForm(this.slug, val, id ? true:false).then(async(formz:any)=>{
           if(typeof formz.form !== 'undefined'){
             let formEdit: any;
             if(id){
@@ -101,7 +101,7 @@ export class Form implements OnInit, AfterViewInit {
     })
   }
 
-  setForm(slug: any, usemaster: any){
+  setForm(slug: any, usemaster: any,edit: boolean){
     return new Promise(async(res,rej)=>{
       let frm = ConfigForm?.[slug];
       if(!usemaster.status){
@@ -120,6 +120,12 @@ export class Form implements OnInit, AfterViewInit {
                       ...l[key],
                       option: opt,
                     };
+                  }
+                }else if(key == 'password'){
+                  if(edit){
+                    l['password'] = {
+                      ...l[key],required:false
+                    }
                   }
                 }
               })
@@ -157,6 +163,13 @@ export class Form implements OnInit, AfterViewInit {
                   ...l[key],
                   option: opt,
                 };
+              }
+            }
+            if(slug == 'user'){
+              if(edit){
+                l['password'] = {
+                  ...l[key],required:false
+                }
               }
             }
           })

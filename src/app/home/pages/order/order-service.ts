@@ -35,7 +35,6 @@ export class OrderService {
         }),
         withCredentials:true
       };
-      console.log(body);
       return await firstValueFrom(this.http.post("/api/form-order-create",body,httpOptions));
     }catch(er){
       console.log(er);

@@ -50,15 +50,19 @@ export class OrderDetail implements OnInit {
         this.router.navigate(['welcome']);
       }
       this.service.onGetByOrderNum(num).then((res:any)=>{
-        this.dataOrder = res.data[0];
-        this.dataOrder['order_items'].forEach((v:any)=>{
-          this.dropdownRak.push(v.order_item_id);
-          this.dropdownStatus.push(v.order_item_id);
-          this.dataSelected.push({ordId:v.order_item_id,value:{}});
-          this.currStatus.push({ordId:v.order_item_id, value:{status:v.status}});
-        });
+        if(res.code == 403){
+          this.location.back();
+        }
+        if(res.data){
+          this.dataOrder = res.data[0];
+          this.dataOrder['order_items'].forEach((v:any)=>{
+            this.dropdownRak.push(v.order_item_id);
+            this.dropdownStatus.push(v.order_item_id);
+            this.dataSelected.push({ordId:v.order_item_id,value:{}});
+            this.currStatus.push({ordId:v.order_item_id, value:{status:v.status}});
+          });
+        }
         this.isloading.set(false);
-        console.log(this.dataOrder);
       });
     });
   }

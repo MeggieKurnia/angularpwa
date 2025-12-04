@@ -92,30 +92,13 @@ export class List implements OnInit {
                   this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','payment_status','method','paid_at','notes','created_by','delivery_time','adress','total_amount'].includes(k));
                 }
               }
-
-              
               this.header.set(this.key);
               this.data.set(v['data']);
               this.key.push("action");
-              if(slug != 'list-order'){
-                this.useCreate.set(true);
-              }else{
-                this.useCreate.set(false);
-              }
-              if(slug == 'outlet'){
-                if(typeof v.hasoutlet === 'undefined'){
-                  this.useCreate.set(false);
-                }
-              }
+              
             }else{
               this.header.set(["Data Tidak Ditemukan"]);
               this.data.set(null);
-              this.useCreate.set(true);
-              if(slug == 'outlet' || slug == 'role'){
-                if(typeof v.hasoutlet === 'undefined'){
-                  this.useCreate.set(false);
-                }
-              }
             }
           }else{
             if(v['code'] == 403){
@@ -123,8 +106,23 @@ export class List implements OnInit {
               this.header.set(["Forbidden Access"]);
             }else{
               this.header.set(["Data Tidak Ditemukan"]);
+              this.data.set(null);
             }
-            this.data.set(null);
+          }
+
+          if(slug != 'list-order'){
+            this.useCreate.set(true);
+          }else{
+            this.useCreate.set(false);
+          }
+          if(slug == 'outlet'){
+            if(typeof v.hasoutlet === 'undefined'){
+              this.useCreate.set(false);
+            }
+          }
+          if(v['code'] == 403){
+            this.accessForbidden = true;
+            this.header.set(["Forbidden Access"]);
             this.useCreate.set(false);
           }
         }).catch((err: any)=>{

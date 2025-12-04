@@ -64,6 +64,13 @@
 						<option value="n">inactive</option>
 					</select>
 				</div>
+				<div class="mb-4" *ngIf="ismaster">
+					<label>Is Master</label>
+					<select class="form-control" formControlName="is_master">
+						<option value="">No</option>
+						<option value="Y">Yes</option>
+					</select>
+				</div>
 				<div>
 					<button class="btn btn-danger">Submit</button>
 				</div>

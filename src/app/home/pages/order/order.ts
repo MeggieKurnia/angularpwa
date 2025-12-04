@@ -332,9 +332,11 @@ export class Order implements OnInit,AfterViewInit {
         const msg = window.location.origin+"/verify_pickup";
         const text = 'Halo, ini pesan dari Angular! \n buka '+msg+' Link Open Barcode</a>';
         const url = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
-        
+        const modalEl = document.getElementById('myModal')!;
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal?.hide();
         alert("Insert Successfully");
-        this.route.navigate(['order-detail/'+v.data['order_number']]);
+        this.route.navigate(['order-detail/'+v.data[0].order_number]);
         //}
         // buka di tab baru
         window.open(url, '_blank');

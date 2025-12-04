@@ -71,6 +71,7 @@ app.post('/api/:type', async (req, res) => {
         }
         if(ex[2] == 'edit'){
           url = "user/update/"+req.body['id'];
+          req.body['role_id'] = parseInt(req.body['role_id']);
           delete req.body['id'];
           method = "PUT";
         }
@@ -232,6 +233,11 @@ app.get('/api/master/:param', async(req,res)=>{
       js = JSON.parse(d);
     }
     if(typeof js['status'] !== 'undefined'){
+      if(js['code'] == 200){
+        if(u['outlet_id'] == 0){
+          js.hasoutlet=0;
+        }
+      }
       res.status(200).json(js);
     }else{
       res.status(200).json({status:false});
@@ -367,7 +373,7 @@ app.post('/api/search/:type',async(req,res)=>{
   try{
   const param = req.params.type;
   let endpoint = '';
-  if(param == 'customer') endpoint = "customer/view?search="+req.body['v'];
+  if(param == 'customer') endpoint = "customer?search="+req.body['v'];
 
   const token = req.cookies?.sess_express;
   const header = {
@@ -376,10 +382,17 @@ app.post('/api/search/:type',async(req,res)=>{
   };
 
   const resp: any = await requestHttpBackend(endpoint,'POST',{},header);
-
-  const data = await resp.json();
-  res.status(data['code'] || 500).json(data);
+  const typeResponse = resp.headers.get("content-type");
+  let js;
+  if(typeResponse && typeResponse.includes("application/json")){
+    js = await resp.json();  
+  }else{
+    const d = await resp.text();
+    js = JSON.parse(d);
+  }
+  res.status(200).json(js);
   }catch (er){
+    console.log(er);
     res.status(500).json({status:false,message:"internal server error"});
   }
 });
@@ -388,8 +401,31 @@ app.get('/api/userdata',async(req,res)=>{
   const token = req.cookies?.sess_express;
   const sp = token.split(".");
   const u = JSON.parse(atob(sp[1]));
-  console.log(u);
   res.status(200).send(u);
+});
+
+app.post('/api/validate',async(req,res)=>{
+  try{
+    const endpoint = 'user/validate';
+    const request:any = await requestHttpBackend(endpoint,'POST',req.body,{'Content-Type':'application/json'});
+    const typeres = request.headers.get("content-type");
+    let js;
+    if(typeres && typeres.includes("application/json")){
+      js = await request.json();
+    }else{
+      if(request.status == 404){
+        res.status(404).json({status:false});
+        return;
+      }else{
+        const txt = await request.text();
+        js = JSON.parse(txt);
+      }
+    }
+    res.status(200).json(js);
+  }catch(er){
+    console.log(er);
+    res.status(500).json({status:false});
+  }
 });
 
 app.get('/api/barcode/:q', async (req, res) => {

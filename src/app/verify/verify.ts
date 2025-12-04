@@ -17,6 +17,8 @@ export class Verify {
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
+    const req:any = await this.service.onValidateUser(this.datauser);
+    console.log(req);
     if(this.datauser == '111100'){
 
       const req: any = await this.service.onGetDataBarcode('123');

@@ -116,6 +116,13 @@
 						<option value="N">Inactive</option>
 					</select>
 				</div>
+				<div class="mb-4">
+					<label>Is Master</label>
+					<select  class="form-control" formControlName="is_master">
+						<option value="">No</option>
+						<option value="Y">Yes</option>
+					</select>
+				</div>
 				<div>
 					<button class="btn btn-danger" [disabled]="!formData.valid">{{edit ? 'Update' : 'Create'}}</button>
 				</div>
