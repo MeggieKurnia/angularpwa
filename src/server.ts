@@ -109,6 +109,7 @@ app.post('/api/:type', async (req, res) => {
 
       header['Authorization'] = `Bearer ${req.cookies?.sess_express}`;
     }
+    if(type == 'validate') url = 'customer/validate';
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
 
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
@@ -402,30 +403,6 @@ app.get('/api/userdata',async(req,res)=>{
   const sp = token.split(".");
   const u = JSON.parse(atob(sp[1]));
   res.status(200).send(u);
-});
-
-app.post('/api/validate',async(req,res)=>{
-  try{
-    const endpoint = 'user/validate';
-    const request:any = await requestHttpBackend(endpoint,'POST',req.body,{'Content-Type':'application/json'});
-    const typeres = request.headers.get("content-type");
-    let js;
-    if(typeres && typeres.includes("application/json")){
-      js = await request.json();
-    }else{
-      if(request.status == 404){
-        res.status(404).json({status:false});
-        return;
-      }else{
-        const txt = await request.text();
-        js = JSON.parse(txt);
-      }
-    }
-    res.status(200).json(js);
-  }catch(er){
-    console.log(er);
-    res.status(500).json({status:false});
-  }
 });
 
 app.get('/api/barcode/:q', async (req, res) => {

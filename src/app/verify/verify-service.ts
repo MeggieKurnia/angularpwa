@@ -9,7 +9,20 @@ export class VerifyService {
   private http = inject(HttpClient);
 
   async onValidateUser(num:any){
-    return await firstValueFrom(this.http.post('/api/validate/',{phone:num}));
+    try{
+      const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json'
+          }),
+          withCredentials:true
+        };
+        console.log(num);
+        return await firstValueFrom(this.http.post('/api/validate',{phone:num}, httpOptions));
+    }catch(er){
+      console.log(er);
+      return false;
+    }
+    
   }
 
   async onGetDataBarcode(id:string){
