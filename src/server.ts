@@ -110,6 +110,8 @@ app.post('/api/:type', async (req, res) => {
       header['Authorization'] = `Bearer ${req.cookies?.sess_express}`;
     }
     if(type == 'validate') url = 'customer/validate';
+
+
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
 
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
@@ -164,7 +166,7 @@ app.get('/api/listof/:param', async(req,res)=>{
     }
   }
   if(!endpoint){
-    res.status(200).json({status:false});
+    res.status(404).json({status:false});
   }else{
     const token = req.cookies?.sess_express;
     const header = {

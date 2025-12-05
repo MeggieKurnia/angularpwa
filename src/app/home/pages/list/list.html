@@ -1,4 +1,11 @@
-<div class="card">
+<ng-container *ngIf="(accessForbidden || notfound) && !loading()">
+	<div class="card">
+  	<div class="card-body">
+  			<p class="text-center">{{ notfound ? 'Page Not Found' : 'Access Forbidden' }}</p>
+  	</div>
+  </div>
+</ng-container>
+<div class="card" *ngIf="!accessForbidden && !notfound">
   <div class="card-body">
   	<div *ngIf="loading()" class="skeleton" style="width:30vh; height:7vh; margin-bottom:10px;"></div>
     <h5 class="card-title" *ngIf="!loading()">{{titleList()}}</h5>

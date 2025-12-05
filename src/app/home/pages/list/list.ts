@@ -29,7 +29,7 @@ export class List implements OnInit {
  idActive = signal(null);
  helper = inject(Helper);
  accessForbidden = false;
-
+ notfound = false;
  ngOnInit(){
   this.getData();
  }
@@ -100,44 +100,44 @@ export class List implements OnInit {
               this.header.set(["Data Tidak Ditemukan"]);
               this.data.set(null);
             }
-          }else{
+
+            if(slug != 'list-order'){
+              this.useCreate.set(true);
+            }else{
+              this.useCreate.set(false);
+            }
+            if(slug == 'outlet'){
+              if(typeof v.hasoutlet === 'undefined'){
+                this.useCreate.set(false);
+              }
+            }
             if(v['code'] == 403){
               this.accessForbidden = true;
               this.header.set(["Forbidden Access"]);
+              this.useCreate.set(false);
+            }
+          }else{
+            if(v['code'] == 403){
+              this.accessForbidden = true;
             }else{
-              this.header.set(["Data Tidak Ditemukan"]);
-              this.data.set(null);
+              this.notfound = true;
             }
           }
 
-          if(slug != 'list-order'){
-            this.useCreate.set(true);
-          }else{
-            this.useCreate.set(false);
-          }
-          if(slug == 'outlet'){
-            if(typeof v.hasoutlet === 'undefined'){
-              this.useCreate.set(false);
-            }
-          }
-          if(v['code'] == 403){
-            this.accessForbidden = true;
-            this.header.set(["Forbidden Access"]);
-            this.useCreate.set(false);
-          }
+          
         }).catch((err: any)=>{
           if(err.status === 401){
             this.auth.onLogout().then((v:any)=>{
               alert("Session expired");
               this.router.navigate(['login']);
             });
-          }else{
+          }else if(err.status == 403){
             this.accessForbidden = true;
-            this.header.set(["Forbidden Access"]);
-            this.data.set(null);
-            this.useCreate.set(false);
-            this.loading.set(false);
+            
+          }else if(err.status == 404){
+            this.notfound = true;
           }
+          this.loading.set(false);
         });
       },100);
     });
