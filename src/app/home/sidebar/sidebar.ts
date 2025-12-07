@@ -33,6 +33,7 @@ export class Sidebar implements OnInit, AfterViewInit {
     .subscribe((event: NavigationEnd) => {
         this.active.set(event.urlAfterRedirects);
     });
+    console.log(this.data,'dasdas');
     if(this.data?.['menu'] !== null){
       this.menus = this.data?.['menu'] ? [...this.data?.['menu']].sort((a,b)=>a.sort_order - b.sort_order) : [];
       this.menus = this.menus.filter((k:any) => k. menu_name.toString().toLowerCase() != 'setting');

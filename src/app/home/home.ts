@@ -3,6 +3,7 @@ import {  RouterModule,RouterOutlet, Router } from '@angular/router';
 import { isPlatformBrowser, CommonModule} from '@angular/common';
 import { Sidebar } from './sidebar/sidebar';
 import { AuthService } from '../auth-service';
+import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { Helper } from '@app/helper';
 
 declare var $: any;
@@ -18,14 +19,16 @@ export class Home implements OnInit,AfterViewInit{
    user?: Record<string,any>;
    helper = inject(Helper);
    srvlogin = inject(AuthService)
+   srvmenu = inject(AuthServiceMenu);
    loading = signal(true);
 
   ngOnInit(){
     if(typeof window !== 'undefined'){
       const local = localStorage.getItem("user");
-      if(local){
-        this.user = JSON.parse(local);
-      }
+      this.srvmenu.menus$.subscribe(menu=>{
+        this.user = menu;
+      });
+      
     }
   }
 

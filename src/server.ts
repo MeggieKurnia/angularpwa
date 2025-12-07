@@ -456,11 +456,23 @@ app.use(express.static(browserDistFolder, {
   redirect: false,
 }));
 
+// app.use((req,res,next)=>{
+//   if(req.url != "/" && typeof req.cookies?.sess_express !== 'undefined'){
+//     console.log('dsa', req.url);
+//     const token = req.cookies?.sess_express;
+//     const sp = token.split(".");
+//     const u = JSON.parse(atob(sp[1]));
+//     res.data = {data:'tes'};
+//   }
+//   next();
+// });
+
 app.use((req, res, next) => {
   angularApp
     .handle(req)
     .then((response) =>
       response ? writeResponseToNodeResponse(response, res) : next(),
+    
     )
     .catch(next);
 });
@@ -488,6 +500,6 @@ async function requestHttpBackend(endpoint: string,method: string, body:any, hea
   if(body){ 
     opt.body = JSON.stringify(body);
   }
-  console.log(url,opt);
+  //console.log(url,opt);
   return await fetch(url,opt);
 }

@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule , isPlatformBrowser} from '@angular/common';
 import { Servicelogin } from './servicelogin';
 import { Router } from '@angular/router';
-
+import {AuthServiceMenu} from '@app/auth/auth-service-menu';
 
 declare var $: any;
 
@@ -17,6 +17,7 @@ export class Login implements AfterViewInit{
   fb = inject(FormBuilder);
   service = inject(Servicelogin)
   loginForm: FormGroup;
+  srvmenu = inject(AuthServiceMenu);
   router = inject(Router);
 
   private platformId = inject(PLATFORM_ID);
@@ -57,8 +58,10 @@ export class Login implements AfterViewInit{
     const {email,password} = this.loginForm.value;
     var req = await this.service.onLogin(email,password);
     if((req as any)['status'] == true){
-      const user = (req as any).data;
-      localStorage.setItem("user",JSON.stringify((req as any)['data']['user']));
+      const user = (req as any);
+      this.srvmenu.setMenu(user.data.user);
+      delete user.data.user.menu; 
+      localStorage.setItem("user",JSON.stringify());
       this.router.navigate(['welcome']);
     }else{
       alert("ERROR LOGIN");

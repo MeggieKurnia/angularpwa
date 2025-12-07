@@ -1,13 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient,HttpHeaders } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthServiceMenu {
   private http = inject(HttpClient);
-
+  private menus = new BehaviorSubject<any[]>([]);
+  menus$ = this.menus.asObservable();
   async onCekMenu(params: any, type:string){
     try{
        const httpOptions = {
@@ -23,4 +24,14 @@ export class AuthServiceMenu {
       return {status:false};
     }
   }
+
+  setMenu(data:any){
+    this.menus.next(data);
+  }
+
+  loadFromBackend(){
+
+  }
+
+
 }
