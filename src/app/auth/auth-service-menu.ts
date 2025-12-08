@@ -9,6 +9,11 @@ export class AuthServiceMenu {
   private http = inject(HttpClient);
   private menus = new BehaviorSubject<any[]>([]);
   menus$ = this.menus.asObservable();
+
+  constructor(){
+    console.log('dsa');
+  }
+
   async onCekMenu(params: any, type:string){
     try{
        const httpOptions = {

@@ -85,7 +85,7 @@ export class List implements OnInit {
                 this.key = this.key.filter(k => !['role_id'].includes(k));
               }
 
-              if(slug == 'list-order'){
+              if(slug == 'order-list'){
                 if(typeof v.hasoutlet !== 'undefined'){
                   this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
                 }else{
@@ -101,7 +101,7 @@ export class List implements OnInit {
               this.data.set(null);
             }
 
-            if(slug != 'list-order'){
+            if(slug != 'order-list'){
               this.useCreate.set(true);
             }else{
               this.useCreate.set(false);
@@ -144,7 +144,7 @@ export class List implements OnInit {
  }
 
  titleList(){
-  if(!this.accessForbidden) return this.title()! == 'list-order' ? 'List Order' : `List of ${this.ucTitle()}`;
+  if(!this.accessForbidden) return this.title()! == 'order-list' ? 'List Order' : `List of ${this.ucTitle()}`;
   return '';
  }
 
@@ -175,7 +175,7 @@ export class List implements OnInit {
         return {action:['edit'], data:arr};  
       }
       return {action:['delete','edit'], data:arr};
-    }else if(this.title() == 'list-order'){
+    }else if(this.title() == 'order-list'){
 
       return {action:['detail'],data:arr};
     }else{
@@ -198,7 +198,7 @@ export class List implements OnInit {
       }
     }
   }
-  if(this.title() == 'list-order'){
+  if(this.title() == 'order-list'){
     const v = arr[kys];
     if(kys == 'status'){
       return '<span class="badge bg-label-primary me-1">'+this.helper.ucfirst(v)+'</span>';
@@ -276,7 +276,7 @@ export class List implements OnInit {
     id = event.data['service_id'];
   }else if(slug == 'role'){
     id = event.data['role_id'];
-  }else if(slug == 'list-order'){
+  }else if(slug == 'order-list'){
     id = event.data['order_number'];
   }
   if(id){

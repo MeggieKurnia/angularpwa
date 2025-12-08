@@ -320,6 +320,17 @@ export class Order implements OnInit,AfterViewInit {
     this.orders.removeAt(i);
     if(this.orders.value.length == 0){
       this.orders.push(this.initOrder());
+      this.formdata.patchValue({
+        pembayaran_sebagian:'',
+        type_pembayaran:''
+      });
+    }else{
+      const type = this.formdata.get('type_pembayaran')?.value;
+      if(type == 'lunas'){
+        this.formdata.patchValue({
+          pembayaran_sebagian:this.helper.formatRupiah(this.getTotalAmount())
+        });
+      }
     }
   }
 

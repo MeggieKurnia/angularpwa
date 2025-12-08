@@ -162,7 +162,7 @@ app.get('/api/listof/:param', async(req,res)=>{
     }else if(req.params.param == 'role'){
       endpoint = 'role';
     }else if(req.params.param == 'order'){
-      endpoint = 'order';
+      endpoint = 'order-list';
     }
   }
   if(!endpoint){
