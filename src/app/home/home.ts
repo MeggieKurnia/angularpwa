@@ -25,8 +25,16 @@ export class Home implements OnInit,AfterViewInit{
   ngOnInit(){
     if(typeof window !== 'undefined'){
       const local = localStorage.getItem("user");
+     
       this.srvmenu.menus$.subscribe(menu=>{
-        this.user = menu;
+        if(menu.length == 0){
+          if(local){
+            const menuLocal = JSON.parse(local);
+            this.user = menuLocal;
+          }
+        }else{
+          this.user = menu;
+        }
       });
       
     }

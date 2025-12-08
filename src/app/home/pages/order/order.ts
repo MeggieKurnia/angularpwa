@@ -61,36 +61,44 @@ export class Order implements OnInit,AfterViewInit {
       });
        //this.updateAvailableServices();
       this.formdata.get('type_pembayaran')?.valueChanges.subscribe(tipe => {
+        const bayar = this.formdata.get("pembayaran_sebagian")!;
         if(tipe == "sebagian"){
-          this.formdata.patchValue({pembayaran_sebagian:''})
+          this.formdata.patchValue({pembayaran_sebagian:''});
+          this.formdata.get("pembayaran_sebagian")?.setValidators(Validators.required);
         }else if(tipe == 'lunas'){
           this.formdata.patchValue({
             pembayaran_sebagian:this.helper.formatRupiah(this.getTotalAmount())
           })
+          this.formdata.get("pembayaran_sebagian")?.clearValidators();
         }else{
           this.formdata.patchValue({
             pembayaran_sebagian:this.helper.formatRupiah(0)
-          })
+          });
+          this.formdata.get("pembayaran_sebagian")?.clearValidators();
         }
+        this.formdata.get("pembayaran_sebagian")?.updateValueAndValidity();
       });
       this.isloading.set(false);
     });
   }
 
   blurPembayaran(){
-    const v = this.formdata.get("pembayaran_sebagian")?.value;
-    const r = v.replaceAll("Rp","").replaceAll(".","").toString();
-    if(r){
-      if(parseInt(r) >= this.getTotalAmount()){
-        alert("Input Not Valid");
+    const type = this.formdata.get('type_pembayaran')?.value;
+    if(type == 'sebagian'){
+      const v = this.formdata.get("pembayaran_sebagian")?.value;
+      const r = v.replaceAll("Rp","").replaceAll(".","").toString();
+      if(r){
+        if(parseInt(r) >= this.getTotalAmount()){
+          alert("Input Not Valid");
+          this.formdata.patchValue({
+            pembayaran_sebagian:this.helper.formatRupiah(0)
+          })
+          return;
+        }
         this.formdata.patchValue({
-          pembayaran_sebagian:this.helper.formatRupiah(0)
+          pembayaran_sebagian:this.helper.formatRupiah(parseInt(r.trim()))
         })
-        return;
       }
-      this.formdata.patchValue({
-        pembayaran_sebagian:this.helper.formatRupiah(parseInt(r.trim()))
-      })
     }
   }
 
@@ -100,6 +108,10 @@ export class Order implements OnInit,AfterViewInit {
 
   get name(){
     return this.formdata.get('name');
+  }
+
+  get pembayaran_sebagian(){
+    return this.formdata.get("pembayaran_sebagian");
   }
 
   get orders() {
@@ -284,6 +296,7 @@ export class Order implements OnInit,AfterViewInit {
       alert("Please Insert Item Order");
      }
    }else{
+    console.log('dsafas');  
     this.formdata.markAllAsTouched();
    }
   }

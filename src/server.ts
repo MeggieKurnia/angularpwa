@@ -401,10 +401,15 @@ app.post('/api/search/:type',async(req,res)=>{
 });
 
 app.get('/api/userdata',async(req,res)=>{
-  const token = req.cookies?.sess_express;
-  const sp = token.split(".");
-  const u = JSON.parse(atob(sp[1]));
-  res.status(200).send(u);
+  try{
+    const token = req.cookies?.sess_express;
+    const sp = token.split(".");
+    const u = JSON.parse(atob(sp[1]));
+    res.status(200).send(u);  
+  }catch(er){
+    res.status(500).send({status:false});
+  }
+  
 });
 
 app.get('/api/barcode/:q', async (req, res) => {

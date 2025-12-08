@@ -60,8 +60,7 @@ export class Login implements AfterViewInit{
     if((req as any)['status'] == true){
       const user = (req as any);
       this.srvmenu.setMenu(user.data.user);
-      delete user.data.user.menu; 
-      localStorage.setItem("user",JSON.stringify());
+      localStorage.setItem("user",JSON.stringify(user.data.user));
       this.router.navigate(['welcome']);
     }else{
       alert("ERROR LOGIN");

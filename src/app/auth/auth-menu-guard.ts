@@ -4,7 +4,7 @@ import { inject, PLATFORM_ID } from '@angular/core';
 import { AuthServiceMenu } from './auth-service-menu';
 
 export const authMenuGuard: CanActivateFn = async(route, state) => {
-  console.log("dsada");
+
   const platformId = inject(PLATFORM_ID);
   if (!isPlatformBrowser(platformId) || state['url'] == '/welcome') {
     return true;

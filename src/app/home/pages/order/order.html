@@ -95,6 +95,9 @@
 					<div class="w-100">
 						<label><strong>Pembayaran</strong></label>
 						<input class="form-control" [readonly]="['lunas','belum'].includes(formdata.get('type_pembayaran')?.value)" formControlName="pembayaran_sebagian" (blur)="blurPembayaran()">
+						<div *ngIf="formdata.get('pembayaran_sebagian')?.invalid && formdata.get('pembayaran_sebagian')?.touched" style="display: flex; justify-items: left; align-content: left;">
+      					<span class="error">Pembayaran Sebagian Wajib</span>
+      			</div>
 					</div>
 				</div>
 			</div>
