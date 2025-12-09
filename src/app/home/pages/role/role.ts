@@ -250,10 +250,12 @@ export class Role implements OnInit, AfterViewInit{
       if(!this.id){
         delete this.formData.value['role_id'];
       }
+
       let url = 'form-role-create';
       if(this.id) url = 'form-role-update';
-      console.log(this.formData.value);
-      // return;
+      console.log(this.formData.value, this.xval(),this.xparent());
+
+      return;
       const req:any = await this.frmsrv.onSubmitForm(url,this.formData.value);
       
       if(req['status']){
