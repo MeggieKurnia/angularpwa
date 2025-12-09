@@ -141,6 +141,40 @@ export class Role implements OnInit, AfterViewInit{
     }
   }
 
+  setActionByValue(menu:number,value:boolean){
+    const result = this.menus
+                    .filter(item => item.child?.length > 0)
+                    .flatMap(item => item.child) 
+                    .filter((c:any) => c.menu_id == menu);
+    
+    if(result){
+      const act = result.flatMap(a=>a.actions).map((s:any)=>({action_name:s.action_name,is_allowed:value ? 'Y' : 'N'}));
+      if(act){
+        const ds = this.action_menu.find(fs=>fs.menu == menu);
+        if(ds){
+          ds.action = act;
+        }else{
+          this.action_menu.push({menu:menu,action:act});
+        }
+      }
+    }
+    
+    // if(value){
+    //   const cek = this.action_menu.find((d:any)=>d.menu == menu);
+    //   if(cek){
+    //     cek.action.push({action_name:ck.value,is_allowed:"Y"});
+    //   }else{
+    //     this.action_menu.push({menu:menu,action:[{action_name:ck.value,is_allowed:"Y"}]});
+    //   }
+    // }else{
+    //   const cek = this.action_menu.find((d:any)=>d.menu == menu);
+    //   if(cek){
+    //     const x = cek.action.find((a:any)=>a.action_name == ck.value);
+    //     x.is_allowed = 'N';
+    //   }
+    // }
+  }
+
   setValue(e: any, id?: any, pid?:any) {
     const checkbox = e.target;
     if (checkbox.checked) {
@@ -150,9 +184,10 @@ export class Role implements OnInit, AfterViewInit{
         if(idfind){
           const cek = this.action_menu.find((d:any)=>d.menu == parseInt(checkbox.value));
           if(cek){
+
           }
           const arrChild = idfind.get("child") as FormArray;
-          arrChild.value.push({menu_id:parseInt(checkbox.value),action:this.formbuid.array([])})
+          arrChild.value.push({parent_id:pid,menu_id:parseInt(checkbox.value),action:this.formbuid.array([])})
         }else{
           const cek = this.menus.find((d:any)=>d.id == pid);
           if(cek){
@@ -164,19 +199,36 @@ export class Role implements OnInit, AfterViewInit{
                   chl.actions.forEach((fd:any)=>{
                     sd.push({action_name:fd.action_name,is_allowed:'Y'});
                   });
-                  this.action_menu.push({menu:parseInt(checkbox.value),action:sd});
+                  const fnd = this.act_menus.find((l:any)=>l.menu == checkbox.value);
+                  if(fnd){
+                    fnd.action = sd;
+                  }else{
+                    this.action_menu.push({menu:parseInt(checkbox.value),action:sd});
+                  }
                 }
               }
            }
           }
         }
       }else{
-        const item = this.formbuid.group({
-          menu_id:id,
-          action:this.formbuid.array([]),
-          child:this.formbuid.array([])
-        });
-        this.selectedMenus.push(item);
+        
+        let datac = [];
+        const m = this.menus.find((g:any)=>g.id == id);
+        if(m){
+          const getf = m.child.map((w:any)=>({parent_id:id,menu_id:w.menu_id,action:[]}));
+          datac.push(getf);
+        } 
+        const d = this.selectedMenus.value.find((ff:any)=>ff.menu_id == id);
+        if(d){
+          d.get("child").value = datac;
+        }else{
+          const item = this.formbuid.group({
+            menu_id:id,
+            action:this.formbuid.array([]),
+            child:datac
+          });
+          this.selectedMenus.push(item);
+        }
       }
       //}
       
@@ -193,13 +245,31 @@ export class Role implements OnInit, AfterViewInit{
       if(pid != null){
         const i = this.selectedMenus.controls.find((x:any)=> x.menu_id == id);
         if(i){
-          const ch = i?.get('child') as FormArray;
-          const indx = ch.controls.findIndex((f:any)=>f.menu_id == checkbox.value);
-          ch.removeAt(indx);
+          let ch = i?.get('child') as FormArray;
+          console.log(ch.value);
+          const indx = ch.value.findIndex((f:any)=>f.menu_id == checkbox.value);
+          console.log(indx);
+          if(indx != -1){
+            ch.at(indx);
+            ch.reset();
+          }
+          this.removeAction(id,checkbox.value);
+        }else{
+          this.removeAction(id,checkbox.value);
         }
+        this.setActionByValue(checkbox.value, false);
       }else{
+
         const i = this.selectedMenus.controls.findIndex((x:any)=> x.menu_id == id);
         this.selectedMenus.removeAt(i);
+        this.menus.filter(m=>m.id == id).forEach(f=>{
+          if(f.child != null && f.child.length > 0){
+            f.child.forEach((g:any)=>{
+              this.setActionByValue(g.menu_id, false);
+            })
+          }
+        })
+        
       }
       // const index = this.selectedMenus.controls.findIndex(x => x.value.toString() == checkbox.value.toString());
       // if (index >= 0) {
@@ -212,7 +282,20 @@ export class Role implements OnInit, AfterViewInit{
       //   this.removeParent(id,pid);
       // }
     }
-    console.log(this.selectedMenus.value);
+  }
+
+  removeAction(parentid:any,menuid:any){
+    // const d = this.menus.find((f:any)=>f.id == parentid);
+    // if(d){
+    //   const c = d.find((q:any)=>q.menu_id == menuid);
+    //   if(c){
+
+    //   }
+    // }
+    const m = this.act_menus.find((m:any)=>m.menu == menuid);
+    if(m){
+      m.action = [...[]];
+    }
   }
 
   isMenuSelected(id:number,parent?:number){
@@ -220,11 +303,19 @@ export class Role implements OnInit, AfterViewInit{
       const idx = this.selectedMenus.controls.findIndex((c:any)=> c.menu_id == id);
       return idx !== -1 ? true : false;
     }else{
-      const dataparent = this.selectedMenus.controls.find((c:any)=> c.menu_id == parent);
+      const dataparent = this.selectedMenus.controls.find((c:any)=>parseInt(c.value.menu_id) == parent);
       if(dataparent){
         const formchild = dataparent.get('child') as FormArray;
-        const child = formchild.controls.findIndex((d:any)=>d.menu_id == id);
-        return child !== -1 ? true : false;
+        const child = formchild.value.findIndex((d:any)=>d.menu_id == id);
+        if(child !== -1){
+          console.log(id);
+          this.setActionByValue(id,true);
+          return true;
+        }else{
+          this.setActionByValue(id,false);
+          return false;
+        }
+        //return child !== -1 ? true : false;
       }
       return false;
     }
