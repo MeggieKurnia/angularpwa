@@ -33,7 +33,7 @@
 							<div class="col-sm-4">
 								<label><strong>{{p.label}}</strong></label>
 							</div>
-							<div class="col-sm-8"><input [checked]="xparent().includes(p.id)" [value]="p.id" class="form-check-input cmaster" (change)="setValue($event,p.id)" type="checkbox"></div>
+							<div class="col-sm-8"><input [checked]="isMenuSelected(p.id)" [value]="p.id" class="form-check-input cmaster" (change)="setValue($event,p.id)" type="checkbox"></div>
 						</div>
 						<div *ngFor="let c of p.child">
 							<div class="row border-bottom py-2">
@@ -52,7 +52,7 @@
 									</div>
 									<!--END ACTION-->
 								</div>
-								<div class="col-sm-8"><input [checked]="xval().includes(c.menu_id)" [value]="c.menu_id" (change)="setValue($event,null,p.id)" [ngClass]="['form-check-input chmenu','menus_'+p.id]" type="checkbox"></div>
+								<div class="col-sm-8"><input [checked]="isMenuSelected(c.menu_id,c.parent_id)" [value]="c.menu_id" (change)="setValue($event,null,p.id)" [ngClass]="['form-check-input chmenu','menus_'+p.id]" type="checkbox"></div>
 							</div>
 						</div>
 					</div>
