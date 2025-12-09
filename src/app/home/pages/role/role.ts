@@ -76,7 +76,6 @@ export class Role implements OnInit, AfterViewInit{
         });
       }
       if(val.data){
-
         val.data.map((k:any)=>{
           if(k.menu_type.toString().toLowerCase() == 'parent'){
             const x = val.data.filter((v: any)=>{
@@ -88,6 +87,7 @@ export class Role implements OnInit, AfterViewInit{
             this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
           }
         });
+        console.log(this.menus);
       }
       setTimeout(()=>{
         this.isloading.set(false);
@@ -144,28 +144,89 @@ export class Role implements OnInit, AfterViewInit{
   setValue(e: any, id?: any, pid?:any) {
     const checkbox = e.target;
     if (checkbox.checked) {
-      if(!this.selectedMenus.value.includes(checkbox.value)){
-        this.selectedMenus.push(this.formbuid.control(checkbox.value));
-      }
-      if(id != null){
-        this.xparent.set([...this.xparent(),checkbox.value]);
-        this.setChildVal(true,id)
-      }else{
-        if(!this.selectedMenus.value.includes(pid.toString())){
-          this.selectedMenus.push(this.formbuid.control(pid.toString()));
+      //if(!this.selectedMenus.value.includes(checkbox.value)){
+      if(pid != null){
+        const idfind = this.selectedMenus.controls.find((c:any)=>c.get('menu_id')?.value == pid);
+        if(idfind){
+          const cek = this.action_menu.find((d:any)=>d.menu == parseInt(checkbox.value));
+          if(cek){
+          }
+          const arrChild = idfind.get("child") as FormArray;
+          arrChild.value.push({menu_id:parseInt(checkbox.value),action:this.formbuid.array([])})
+        }else{
+          const cek = this.menus.find((d:any)=>d.id == pid);
+          if(cek){
+           const chl = cek.child.find((f:any)=>f.menu_id == checkbox.value);
+           if(chl){
+              if(chl.actions != null){
+                if(chl.actions.length > 0){
+                  const sd:any = [];
+                  chl.actions.forEach((fd:any)=>{
+                    sd.push({action_name:fd.action_name,is_allowed:'Y'});
+                  });
+                  this.action_menu.push({menu:parseInt(checkbox.value),action:sd});
+                }
+              }
+           }
+          }
         }
-        this.xparent.set([...this.xparent(),pid]);
-      }
-    } else {
-      const index = this.selectedMenus.controls.findIndex(x => x.value.toString() == checkbox.value.toString());
-      if (index >= 0) {
-        this.selectedMenus.removeAt(index);
-      }
-      if(id != null){
-        this.setChildVal(false,id);
       }else{
-        this.removeParent(id,pid);
+        const item = this.formbuid.group({
+          menu_id:id,
+          action:this.formbuid.array([]),
+          child:this.formbuid.array([])
+        });
+        this.selectedMenus.push(item);
       }
+      //}
+      
+      // if(id != null){
+      //   this.xparent.set([...this.xparent(),checkbox.value]);
+      //   this.setChildVal(true,id)
+      // }else{
+      //   // if(!this.selectedMenus.value.includes(pid.toString())){
+      //   //   this.selectedMenus.push(this.formbuid.control(pid.toString()));
+      //   // }
+      //   this.xparent.set([...this.xparent(),pid]);
+      // }
+    } else {
+      if(pid != null){
+        const i = this.selectedMenus.controls.find((x:any)=> x.menu_id == id);
+        if(i){
+          const ch = i?.get('child') as FormArray;
+          const indx = ch.controls.findIndex((f:any)=>f.menu_id == checkbox.value);
+          ch.removeAt(indx);
+        }
+      }else{
+        const i = this.selectedMenus.controls.findIndex((x:any)=> x.menu_id == id);
+        this.selectedMenus.removeAt(i);
+      }
+      // const index = this.selectedMenus.controls.findIndex(x => x.value.toString() == checkbox.value.toString());
+      // if (index >= 0) {
+      //   this.selectedMenus.removeAt(index);
+      // }
+
+      // if(pid != null){
+      //   this.setChildVal(false,id);
+      // }else{
+      //   this.removeParent(id,pid);
+      // }
+    }
+    console.log(this.selectedMenus.value);
+  }
+
+  isMenuSelected(id:number,parent?:number){
+    if(typeof parent === 'undefined'){
+      const idx = this.selectedMenus.controls.findIndex((c:any)=> c.menu_id == id);
+      return idx !== -1 ? true : false;
+    }else{
+      const dataparent = this.selectedMenus.controls.find((c:any)=> c.menu_id == parent);
+      if(dataparent){
+        const formchild = dataparent.get('child') as FormArray;
+        const child = formchild.controls.findIndex((d:any)=>d.menu_id == id);
+        return child !== -1 ? true : false;
+      }
+      return false;
     }
   }
 
@@ -218,6 +279,8 @@ export class Role implements OnInit, AfterViewInit{
   }
 
   async formSubmit(){
+    console.log(this.formData.value); 
+    return;
     if(this.formData.invalid){
       alert("Please Check your Form");
       return;
