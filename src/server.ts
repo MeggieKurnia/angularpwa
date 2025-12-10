@@ -111,7 +111,6 @@ app.post('/api/:type', async (req, res) => {
     }
     if(type == 'validate') url = 'customer/validate';
 
-
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
 
     const backendResponse = await requestHttpBackend(url,method,req.body, header);

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, formatDate, registerLocaleData} from '@angular/common';
 import { ActivatedRoute,Router } from '@angular/router';
 import { ListService } from './list-service';
+import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { Action } from '../action/action';
 import { AuthService } from '../../../auth-service';
 import localeId from '@angular/common/locales/id';
@@ -22,6 +23,7 @@ export class List implements OnInit {
  router = inject(Router);
  service = inject(ListService);
  auth = inject(AuthService);
+ srvmenu = inject(AuthServiceMenu);
  header = signal<string[] | null>(null);
  data = signal<any | null>(null);
  key?:string[];
@@ -102,7 +104,7 @@ export class List implements OnInit {
             }
 
             if(slug != 'order-list'){
-              this.useCreate.set(true);
+              this.useCreate.set(this.srvmenu.cekAuthAction(slug,"create") ?? false);
             }else{
               this.useCreate.set(false);
             }
@@ -168,19 +170,21 @@ export class List implements OnInit {
  callbackRender(arr:any, kys: string){
 
   if(kys == 'action'){
-    if(this.title() == 'outlet'){
-      return {action:['delete','edit'], data:arr};
-    }else if(this.title() == 'user'){
+    if(this.title() == 'user'){
       if(this.idActive() == arr.user_id){
         return {action:['edit'], data:arr};  
       }
-      return {action:['delete','edit'], data:arr};
     }else if(this.title() == 'order-list'){
-
       return {action:['detail'],data:arr};
-    }else{
-      return {action:['delete','edit'], data:arr};
     }
+    let act:{data:any,action:string[]} = {data:arr,action:[]};
+    if(this.srvmenu.cekAuthAction(this.title()!,"delete")){
+      act.action.push("delete");
+    }
+    if(this.srvmenu.cekAuthAction(this.title()!,"update")){
+      act.action.push("edit");
+    }
+    return act;
   }
   if(this.title() == 'outlet'){
     const vl = arr[kys];

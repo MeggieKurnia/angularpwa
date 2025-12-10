@@ -24,13 +24,22 @@ export class Home implements OnInit,AfterViewInit{
 
   ngOnInit(){
     if(typeof window !== 'undefined'){
-      const local = localStorage.getItem("user");
-     
       this.srvmenu.menus$.subscribe(menu=>{
         if(menu.length == 0){
-          if(local){
-            const menuLocal = JSON.parse(local);
-            this.user = menuLocal;
+          const backend = this.srvmenu.loadFromBackend();
+          this.srvmenu.setMenu(backend);
+          if(backend){
+            this.user = backend;
+          }else{
+            const local = localStorage.getItem("user");
+            if(local){
+              const menuLocal = JSON.parse(local);
+              this.user = menuLocal;
+            }else{
+              this.srvlogin.onLogout().then((v:any)=>{
+                this.router.navigate(['login']);
+              });
+            }
           }
         }else{
           this.user = menu;

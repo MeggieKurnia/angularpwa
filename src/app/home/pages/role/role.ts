@@ -105,7 +105,7 @@ export class Role implements OnInit, AfterViewInit{
       }
       setTimeout(()=>{
         this.isloading.set(false);
-      },1000);
+      },100);
     });
   }
 
@@ -181,7 +181,6 @@ export class Role implements OnInit, AfterViewInit{
   setValue(e: any, id?: any, pid?:any) {
     const checkbox = e.target;
     if (checkbox.checked) {
-      //if(!this.selectedMenus.value.includes(checkbox.value)){
       if(pid != null){
         const idfind = this.selectedMenus.controls.find((c:any)=>c.get('menu_id')?.value == pid);
         if(idfind){
@@ -209,9 +208,19 @@ export class Role implements OnInit, AfterViewInit{
           const getf = m.child.map((w:any)=>({menu_id:w.menu_id,actions:[]}));
           datac.push(getf);
         } 
-        const d = this.selectedMenus.value.find((ff:any)=>ff.menu_id == id);
+        const d = this.selectedMenus.controls.find((ff:any)=>ff.get('menu_id')?.value == id) as FormGroup;
         if(d){
-          d.get("child").value = datac;
+          const x = d.get("child") as FormArray;
+          x.push(this.formbuid.array(
+            datac[0].map((d:any)=>{
+                  this.setActionByValue(d.menu_id,true);
+                  return this.formbuid.group(
+                    {
+                      menu_id:[d.menu_id],
+                      actions:[d.action]
+                    });
+            }
+          )));
         }else{
           const item = this.formbuid.group({
             menu_id:id,
@@ -275,7 +284,7 @@ export class Role implements OnInit, AfterViewInit{
 
   isMenuSelected(id:number,parent?:number){
     if(typeof parent === 'undefined'){
-      const idx = this.selectedMenus.controls.findIndex((c:any)=> c.menu_id == id);
+      const idx = this.selectedMenus.controls.findIndex((c:any)=> c.value.menu_id == id);
       return idx !== -1 ? true : false;
     }else{
       const dataparent = this.selectedMenus.controls.find((c:any)=>parseInt(c.value.menu_id) == parent);
@@ -319,7 +328,8 @@ export class Role implements OnInit, AfterViewInit{
         return { ...v, child };;
       });
       this.selectedMenus.setValue(m);
-      //console.log(this.formData.value);return;
+      // console.log(this.formData.value);
+      // return;
       const is_active = this.formData.value['is_active'];
       this.formData.patchValue({ is_active: is_active == 'y' ? "Y" : "N" });
       if(!this.id){

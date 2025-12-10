@@ -11,7 +11,6 @@ export class AuthServiceMenu {
   menus$ = this.menus.asObservable();
 
   constructor(){
-    console.log('dsa');
   }
 
   async onCekMenu(params: any, type:string){
@@ -35,8 +34,37 @@ export class AuthServiceMenu {
   }
 
   loadFromBackend(){
-
+    const local:any = localStorage.getItem('user');
+    if(local){
+      const j = JSON.parse(local);
+      return j ?? [];
+    }
   }
 
+
+  cekAuthAction(slug:string,action:string){
+    let res;
+    this.menus$.subscribe((menu:any)=>{
+      const m = menu.menu;
+      const parent = m.find((d:any)=>{
+        const z = d.child.find((ch:any)=>{
+          if(ch.path == `/${slug}`){
+            const act = ch.actions.find((q:any)=> q.action_name?.toLowerCase() == action && q.is_allowed == 'Y');
+            if(act){
+              return true;
+            }
+            return false;
+          }
+          return false;
+        });
+        if(z){
+          return true;
+        }
+        return false;
+      });
+      res = parent ? true : false;
+    });
+    return res;
+  }
 
 }
