@@ -53,4 +53,14 @@ export class OrderService {
   async onGetRak(){
     return await firstValueFrom(this.http.get("/api/master/rak", {withCredentials:true}));
   }
+
+  async onSubmitEdit(body:any){
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }),
+      withCredentials:true
+    };
+    return await firstValueFrom(this.http.post("/api/form-orderdetail-update/",body,httpOptions));
+  }
 }

@@ -141,7 +141,7 @@ export class Form implements OnInit, AfterViewInit {
           frm.form.map(async (l: any) => {
             const key = Object.keys(l)[0];
             if (key == 'outlet_id') {
-              const getOutlet: any = await this.formService.onGetData('outlet-view');
+              const getOutlet: any = await this.formService.onGetData('outlet');
               const opt = getOutlet?.data.map((ky: any) => ({
                 value: ky.outlet_id,
                 title: ky.outlet_name,

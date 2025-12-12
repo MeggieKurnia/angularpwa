@@ -69,12 +69,6 @@ export class Role implements OnInit, AfterViewInit{
                 )
               );
               const id = d.menu_id;
-              const valmn = val.data.find((d:any)=> d.menu_id == id);
-              if(valmn.menu_type.toLowerCase() == 'parent'){
-                this.xparent.update(arr => [...arr,valmn.menu_id]);
-              }else{
-                this.xval.update(arr => [...arr,valmn.menu_id]);
-              }
               if(d.actions != null){
                 this.action_menu.push({menu:id,action:d.actions});
               }
@@ -102,6 +96,7 @@ export class Role implements OnInit, AfterViewInit{
             this.menus.push({id:k.menu_id,label:k.menu_name,child:x ?? []});
           }
         });
+        console.log(this.menus);
       }
       setTimeout(()=>{
         this.isloading.set(false);
@@ -141,10 +136,20 @@ export class Role implements OnInit, AfterViewInit{
     const ck = e.target;
     if(ck.checked){
       const cek = this.action_menu.find((d:any)=>d.menu == menu);
+      const result = this.menus
+                    .filter(item => item.child?.length > 0)
+                    .flatMap(item => item.child) 
+                    .filter((c:any) => c.menu_id == menu);
       if(cek){
-        cek.action.push({action_name:ck.value,is_allowed:"Y"});
+        if(cek.action.length == 0){
+          const mn = result.filter(dx=>dx.menu_id == menu).flatMap(a=>a.actions).map((s:any)=>({action_name:s.action_name,is_allowed:s.action_name == ck.value ? 'Y' : 'N'}));
+          cek.action = [...mn];
+        }else{
+          cek.action = cek.action.map((s:any)=>s.action_name == ck.value ? {...s, is_allowed:'Y'} : s);
+        }
       }else{
-        this.action_menu.push({menu:menu,action:[{action_name:ck.value,is_allowed:"Y"}]});
+        const mn = result.filter(dx=>dx.menu_id == menu).flatMap(a=>a.actions).map((s:any)=>({action_name:s.action_name,is_allowed:s.action_name == ck.value ? 'Y' : 'N'}));
+        this.action_menu.push({menu:menu,action:mn});
       }
     }else{
       const cek = this.action_menu.find((d:any)=>d.menu == menu);
@@ -185,13 +190,12 @@ export class Role implements OnInit, AfterViewInit{
         const idfind = this.selectedMenus.controls.find((c:any)=>c.get('menu_id')?.value == pid);
         if(idfind){
           const arrChild = idfind.get("child") as FormArray;
-          arrChild.value.push({parent_id:pid,menu_id:parseInt(checkbox.value),action:[]});
+          arrChild.value.push({menu_id:parseInt(checkbox.value),actions:[]});
           this.setActionByValue(parseInt(checkbox.value),true);
         }else{
           const cek = this.menus.find((d:any)=>d.id == pid);
           if(cek){
            const chl = cek.child.find((f:any)=>f.menu_id == checkbox.value);
-           console.log(chl);
            if(chl){
               if(chl.actions != null){
                 if(chl.actions.length > 0){
@@ -208,7 +212,7 @@ export class Role implements OnInit, AfterViewInit{
           const getf = m.child.map((w:any)=>({menu_id:w.menu_id,actions:[]}));
           datac.push(getf);
         } 
-        const d = this.selectedMenus.controls.find((ff:any)=>ff.get('menu_id')?.value == id) as FormGroup;
+        const d = this.selectedMenus.controls.find((ff:any)=>ff.get('menu_id')?.value == id);
         if(d){
           const x = d.get("child") as FormArray;
           x.push(this.formbuid.array(
@@ -237,21 +241,29 @@ export class Role implements OnInit, AfterViewInit{
                 ))
           })
           this.selectedMenus.push(item);
+          //console.log(this.selectedMenus.value);
         }
       }
     } else {
       if(pid != null){
-        const i = this.selectedMenus.controls.find((x:any)=> x.menu_id == id);
+        const i = this.selectedMenus.controls.find((x:any)=> x.get('menu_id')?.value == pid);
         if(i){
           let ch = i?.get('child') as FormArray;
           const indx = ch.controls.findIndex((f:any)=>f.value.menu_id == checkbox.value);
           if(indx != -1){
             ch.removeAt(indx);
+            if(ch?.value.length == 0){
+              const menuMain = this.selectedMenus.controls.findIndex((b:any)=> b.value.menu_id == pid);
+              if(menuMain != -1){
+                this.selectedMenus.removeAt(menuMain);
+              }
+            }
           }
           this.removeAction(id,checkbox.value);
         }else{
           this.removeAction(id,checkbox.value);
         }
+        console.log(this.selectedMenus.value);
       }else{
 
         const i = this.selectedMenus.controls.findIndex((x:any)=> x.menu_id == id);
@@ -263,7 +275,7 @@ export class Role implements OnInit, AfterViewInit{
             })
           }
         })
-        
+        console.log(this.selectedMenus.value);
       }
     }
   }
@@ -276,9 +288,9 @@ export class Role implements OnInit, AfterViewInit{
 
     //   }
     // }
-    const m = this.act_menus.find((m:any)=>m.menu == menuid);
-    if(m){
-      m.action = [];
+    const m = this.act_menus.findIndex((m:any)=>m.menu == menuid);
+    if(m != -1){
+     this.act_menus.splice(m,1);
     }
   }
 
@@ -312,9 +324,8 @@ export class Role implements OnInit, AfterViewInit{
     }else{
       //const m = this.selectedMenus.value.map((v:any) => ({menu_id:v,role_id:'',user_id:''}));
       
-      const m =  this.selectedMenus.value.map((v:any)=>{
+      const m = this.selectedMenus.value.map((v:any)=>{
         const child = v.child.map((x:any)=>{
-          //console.log(x, this.action_menu);
 
            const act = this.action_menu.find((r:any) => r.menu == x.menu_id);
            if(act){
@@ -327,9 +338,25 @@ export class Role implements OnInit, AfterViewInit{
         });
         return { ...v, child };;
       });
-      this.selectedMenus.setValue(m);
-      // console.log(this.formData.value);
-      // return;
+      const menuFA = this.formData.get('menu') as FormArray;
+      menuFA.clear();
+
+      m.forEach((menu:any) => {
+        const childFA = this.formbuid.array(
+          menu.child.map((ch:any) => this.formbuid.group({
+            menu_id: [ch.menu_id],
+            name: [ch.name],
+            actions: this.formbuid.array(ch.actions || [])
+          }))
+        );
+
+        menuFA.push(this.formbuid.group({
+          menu_id: [menu.menu_id],
+          name: [menu.name],
+          child: childFA
+        }));
+      });
+      
       const is_active = this.formData.value['is_active'];
       this.formData.patchValue({ is_active: is_active == 'y' ? "Y" : "N" });
       if(!this.id){

@@ -104,6 +104,10 @@ app.post('/api/:type', async (req, res) => {
         delete req.body['outlet_id'];
         req.body['created_by'] = decodedPayload['username'];
         req.body['customer_id'] = req.body['customer_id'] == '' ? null : req.body['customer_id'];
+      }else if(ex[1] == 'orderdetail'){
+        req.body['created_by'] = decodedPayload['username'];
+        method = "PUT";
+        url = "order/update/"+req.body['order_id'];
       }
 
 
@@ -123,11 +127,12 @@ app.post('/api/:type', async (req, res) => {
       js = JSON.parse(d);
     }
     if (type === 'login' && js?.status) {
+      console.log(js.data);
       res.cookie('sess_express', js.data['access_token'], {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
-        maxAge: 30 * 24 * 60 * 60 * 1000,
+        maxAge: js.data['expires_in'],
       });
       const token = js.data['access_token'];
       const parts = token.split('.');
@@ -210,14 +215,17 @@ app.get('/api/master/:param', async(req,res)=>{
     };
     let endpoint = p;
     if(ex.length > 1){
-      endpoint = ex.join('/');
+      if(p == 'role-menu-view'){
+        endpoint = 'bypass/endpoint/menu';
+      }else{
+        endpoint = ex.join('/');
+      }
+    }else{
+      if(ex[0] == 'outlet') endpoint = "outlet";
+      if(ex[0] == 'idrole') endpoint = "role";
+      if(ex[0] == 'service') endpoint = "service";
+      if(ex[0] == 'rak') endpoint = "rack";
     }
-    if(ex[0] == 'outlet') endpoint = "outlet";
-    if(ex[0] == 'role') endpoint = "menu";
-    if(ex[0] == 'idrole') endpoint = "role";
-    if(ex[0] == 'service') endpoint = "service";
-    if(ex[0] == 'rak') endpoint = "rack";
-
     const body: any = {};
     if(ex[0] == 'outlet'){
       body.active_flag = 'Y';
@@ -225,6 +233,7 @@ app.get('/api/master/:param', async(req,res)=>{
     if(ex[0] == 'service'){
       body.is_active = 'Y';
     }
+    console.log(endpoint);
     const data = await requestHttpBackend(endpoint,'POST',body, header);
     const typeResponse = data.headers.get("content-type");
     let js;
@@ -232,6 +241,7 @@ app.get('/api/master/:param', async(req,res)=>{
       js = await data.json();  
     }else{
       const d = await data.text();
+      console.log(d);
       js = JSON.parse(d);
     }
     if(typeof js['status'] !== 'undefined'){
@@ -262,7 +272,7 @@ app.get('/api/get/:slug',async(req,res)=>{
     if(ex[1] == "user") endpoint = "user/view/"+id;
     if(ex[1] == "service") endpoint = "service/view/"+id;
     if(ex[1] == "menu") endpoint = "menu/view/"+id;
-    if(ex[1] == "role") endpoint = "role/menu/view/"+id;
+    if(ex[1] == "role") endpoint = "bypass/endpoint/role/menu/view/"+id;
     if(ex[1] == "order"){
         const ordnum = ex[2]+"-"+ex[3]+"-"+ex[4];
        endpoint = "order/"+ordnum+"/status"; 
@@ -289,7 +299,11 @@ app.get('/api/get/:slug',async(req,res)=>{
       js = await data.json();  
     }else{
       const d = await data.text();
-      js = JSON.parse(d);
+      if(!d.includes("404")){
+        js = JSON.parse(d);
+      }else{
+        js = {status:false};
+      }
     }
     if(typeof js['status'] !== 'undefined'){
       res.status(200).json(js);
@@ -323,7 +337,11 @@ app.delete('/api/delete/:type/:param',async(req,res)=>{
       js = await resp.json();  
     }else{
       const d = await resp.text();
-      js = JSON.parse(d);
+      if(!d.includes("404")){
+        js = JSON.parse(d);
+      }else{
+        js = {status:false};
+      }
     }
     if(typeof js['status'] !== 'undefined'){
       res.status(200).json(js);
@@ -375,7 +393,7 @@ app.post('/api/search/:type',async(req,res)=>{
   try{
   const param = req.params.type;
   let endpoint = '';
-  if(param == 'customer') endpoint = "customer?search="+req.body['v'];
+  if(param == 'customer') endpoint = "bypass/endpoint/customer?search="+req.body['v'];
 
   const token = req.cookies?.sess_express;
   const header = {
@@ -390,7 +408,11 @@ app.post('/api/search/:type',async(req,res)=>{
     js = await resp.json();  
   }else{
     const d = await resp.text();
-    js = JSON.parse(d);
+    if(!d.includes("404")){
+        js = JSON.parse(d);
+    }else{
+      js = {status:false};
+    }
   }
   res.status(200).json(js);
   }catch (er){
@@ -402,10 +424,15 @@ app.post('/api/search/:type',async(req,res)=>{
 app.get('/api/userdata',async(req,res)=>{
   try{
     const token = req.cookies?.sess_express;
-    const sp = token.split(".");
-    const u = JSON.parse(atob(sp[1]));
-    res.status(200).send(u);  
+    if(token){
+      const sp = token.split(".");
+      const u = JSON.parse(atob(sp[1]));
+      res.status(200).send(u);
+    }else{
+      res.status(200).send(null);
+    }
   }catch(er){
+    console.log(er);
     res.status(500).send({status:false});
   }
   
@@ -504,6 +531,6 @@ async function requestHttpBackend(endpoint: string,method: string, body:any, hea
   if(body){ 
     opt.body = JSON.stringify(body);
   }
-  //console.log(url,opt);
+  console.log(url,opt);
   return await fetch(url,opt);
 }

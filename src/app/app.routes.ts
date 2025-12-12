@@ -20,7 +20,7 @@ export const routes: Routes = [
 		path: '',
 	 	component: Home,
 	 	canActivate: [authGuard],
-	 	canActivateChild:[authGuard, authMenuGuard],
+	 	canActivateChild:[authGuard],
 	 	children:[
 	 		{path: '', component: Profile },
 	 		{path:'welcome', component: Profile},

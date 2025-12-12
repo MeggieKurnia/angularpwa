@@ -14,6 +14,7 @@ export class AuthServiceMenu {
   }
 
   async onCekMenu(params: any, type:string){
+    console.log(params,type,"AAAA");
     try{
        const httpOptions = {
           headers: new HttpHeaders({
@@ -33,10 +34,18 @@ export class AuthServiceMenu {
     this.menus.next(data);
   }
 
-  loadFromBackend(){
+  async loadFromBackend(){
     const local:any = localStorage.getItem('user');
     if(local){
       const j = JSON.parse(local);
+      const dataUser:any = await firstValueFrom(this.http.get('/api/userdata', {withCredentials:true}));
+      const menu = await firstValueFrom(this.http.get('/api/get/get-role-'+dataUser['role_id'], {withCredentials:true}));
+      if(!dataUser['has_outlet']){
+        return j;
+      }
+      if(menu){
+        //j['menu'] = menu;
+      }
       return j ?? [];
     }
   }

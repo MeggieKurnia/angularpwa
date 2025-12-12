@@ -24,9 +24,9 @@ export class Home implements OnInit,AfterViewInit{
 
   ngOnInit(){
     if(typeof window !== 'undefined'){
-      this.srvmenu.menus$.subscribe(menu=>{
+      this.srvmenu.menus$.subscribe(async(menu:any)=>{
         if(menu.length == 0){
-          const backend = this.srvmenu.loadFromBackend();
+          const backend = await this.srvmenu.loadFromBackend();
           this.srvmenu.setMenu(backend);
           if(backend){
             this.user = backend;
@@ -44,6 +44,7 @@ export class Home implements OnInit,AfterViewInit{
         }else{
           this.user = menu;
         }
+        this.loading.set(false);
       });
       
     }
@@ -51,11 +52,11 @@ export class Home implements OnInit,AfterViewInit{
 
   ngAfterViewInit(){
     if (isPlatformBrowser(this.platformId)) {
-      $(document).ready(()=>{
-        setTimeout(()=>{
-          this.loading.set(false);
-        },100)
-      });
+      // $(document).ready(()=>{
+      //   setTimeout(()=>{
+          
+      //   },100)
+      // });
     }
   }
 

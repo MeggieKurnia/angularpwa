@@ -55,12 +55,14 @@ export class OrderDetail implements OnInit {
         }
         if(res.data){
           this.dataOrder = res.data[0];
+          console.log(this.dataOrder);
           this.dataOrder['order_items'].forEach((v:any)=>{
             this.dropdownRak.push(v.order_item_id);
             this.dropdownStatus.push(v.order_item_id);
-            this.dataSelected.push({ordId:v.order_item_id,value:{}});
-            this.currStatus.push({ordId:v.order_item_id, value:{status:v.status}});
+            this.dataSelected.push({ordId:v.order_item_id,value:{status:v.status,rak:v.rack_id}});
+            this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
           });
+          console.log(this.dataSelected);
         }
         this.isloading.set(false);
       });
@@ -107,6 +109,7 @@ export class OrderDetail implements OnInit {
     if(val != 'done'){
       //this.dataSelected[this.popupId].rak = '';
     }
+   
     this.statusSelected = val;
   }
 
@@ -114,9 +117,8 @@ export class OrderDetail implements OnInit {
     const val = e.target.value;
     const obj = this.dataSelected.find(x=>x.ordId == this.popupId);
     if(obj){
-      obj.value.rak=val;
+      obj.value.rak=parseInt(val);
     }
-    //this.dataSelected[this.popupId].rak = val;
   }
 
   get status(){
@@ -161,5 +163,15 @@ export class OrderDetail implements OnInit {
       return c[0].value?.status;
     }
     return '-'
+  }
+
+  async submitEdit(){
+    const data = {
+      order_id:this.dataOrder.order_id,
+      order_items:this.dataSelected
+    };
+    console.log(data);
+    const req:any = await this.service.onSubmitEdit(data);
+    console.log(req);
   }
 }
