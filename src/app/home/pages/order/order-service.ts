@@ -10,11 +10,11 @@ export class OrderService {
   private http = inject(HttpClient);
 
   async onGetService(){
-    return await firstValueFrom(this.http.get("/api/master/service", {withCredentials:true}));
+    return await firstValueFrom(this.http.get("/api/master/get-endpoint-service", {withCredentials:true}));
   }
 
   async onGetChange(id: any){
-    return await firstValueFrom(this.http.get("/api/get/get-service-"+id,{withCredentials:true}));
+    return await firstValueFrom(this.http.get("/api/get/get-endpoint-service-"+id,{withCredentials:true}));
   }
 
   async onSearchCustomer(val:any,type:any){
@@ -51,7 +51,7 @@ export class OrderService {
   }
 
   async onGetRak(){
-    return await firstValueFrom(this.http.get("/api/master/rak", {withCredentials:true}));
+    return await firstValueFrom(this.http.get("/api/master/get-endpoint-rak", {withCredentials:true}));
   }
 
   async onSubmitEdit(body:any){

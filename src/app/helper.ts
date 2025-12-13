@@ -23,6 +23,7 @@ export class Helper {
   }
 
   dateFormat(date:string){
+    if(date == '') return '-';
     registerLocaleData(localeId, 'id-ID');
     const dt = new Date(date);
     return formatDate(dt, "dd MMM yyyy HH:mm:ss","id-ID");

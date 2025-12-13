@@ -145,8 +145,14 @@ export class Role implements OnInit, AfterViewInit{
           const mn = result.filter(dx=>dx.menu_id == menu).flatMap(a=>a.actions).map((s:any)=>({action_name:s.action_name,is_allowed:s.action_name == ck.value ? 'Y' : 'N'}));
           cek.action = [...mn];
         }else{
-          cek.action = cek.action.map((s:any)=>s.action_name == ck.value ? {...s, is_allowed:'Y'} : s);
+          const ceknm = cek.action.find((nm:any) => nm.action_name == ck.value);
+          if(ceknm){
+            cek.action = cek.action.map((s:any)=>s.action_name == ck.value ? {...s, is_allowed:'Y'} : s);
+          }else{
+            cek.action.push({action_name:ck.value,is_allowed:'Y'});
+          }
         }
+        console.log(cek.action,ck.value);
       }else{
         const mn = result.filter(dx=>dx.menu_id == menu).flatMap(a=>a.actions).map((s:any)=>({action_name:s.action_name,is_allowed:s.action_name == ck.value ? 'Y' : 'N'}));
         this.action_menu.push({menu:menu,action:mn});
@@ -359,6 +365,10 @@ export class Role implements OnInit, AfterViewInit{
       
       const is_active = this.formData.value['is_active'];
       this.formData.patchValue({ is_active: is_active == 'y' ? "Y" : "N" });
+
+      // console.log(this.formData.value);
+      // return;
+
       if(!this.id){
         delete this.formData.value['role_id'];
       }

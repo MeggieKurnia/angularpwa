@@ -269,24 +269,26 @@ export class Order implements OnInit,AfterViewInit {
        });
        const amount = this.formdata.get("pembayaran_sebagian")?.value;
        const res_amount = amount.replaceAll("Rp","").replaceAll(".","").trim();
-       const pay_method = this.formdata.get("pembayaran_sebagian")?.value;
-       let res_payment = 'lunas';
-       if(pay_method == 'sebagian'){
-        res_payment = 'sebagian';
+       const pay_method = this.formdata.get("type_pembayaran")?.value;
+       let res_payment = '';
+       if(pay_method == 'lunas'){
+        res_payment = 'paid';
+       }else if(pay_method == 'sebagian'){
+        res_payment = 'partial_paid';
        }else{
-        res_payment = 'belum';
+        res_payment = 'unpaid';
        }
        const res = {
         ...this.formdata.value,
         order_items:filteredOrders,
         amount:parseInt(res_amount),
-        method:res_payment,
+        payment_status:res_payment,
+        method:pay_method != 'belum' ? 'cash' : '-',
         email:this.dataSendEmail
        };
        delete res.type_pembayaran;
        delete res.pembayaran_sebagian;
        delete res.orders;
-       // return;
        const request:any = await this.srv.onSubmitOrder(res);
        this.formdata.reset();
        this.orders.clear();

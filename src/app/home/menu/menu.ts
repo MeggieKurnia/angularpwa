@@ -199,6 +199,7 @@ export class Menu implements OnInit {
     const req: any = await this.servicemenu.onGetById(id);
     if(typeof req.status !== 'undefined' && req.status){
       const data = req.data[0];
+      this.actions.clear();
       if(data.actions != null){
         this.actions.clear();
         data.actions.forEach((c:any)=>this.actions.push(this.fb.control(c.action_name)));

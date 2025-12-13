@@ -64,7 +64,7 @@ app.post('/api/:type', async (req, res) => {
         if(ex[2] == 'create'){
           url = "user/create";
           req.body['service'] = '*';
-          req.body['exp_flag'] = 'N';
+          req.body['exp_flag'] = 'Y';
           req.body['client_type'] = 'INT';
           req.body['outlet_id'] = parseInt(req.body['outlet_id']);
           req.body['role_id'] = parseInt(req.body['role_id']);
@@ -107,7 +107,7 @@ app.post('/api/:type', async (req, res) => {
       }else if(ex[1] == 'orderdetail'){
         req.body['created_by'] = decodedPayload['username'];
         method = "PUT";
-        url = "order/update/"+req.body['order_id'];
+        url = "order/update/"+req.body['order_number'];
       }
 
 
@@ -127,12 +127,17 @@ app.post('/api/:type', async (req, res) => {
       js = JSON.parse(d);
     }
     if (type === 'login' && js?.status) {
-      console.log(js.data);
+      let exp = new Date();
+      exp.setDate(exp.getDate() + 30);
+      if(js.data.user['has_outlet']!=false){
+        exp = new Date(parseInt(js.data['expires_in']) * 1000);
+      }
+      console.log(exp,js.data);
       res.cookie('sess_express', js.data['access_token'], {
         httpOnly: true,
         secure: false,
         sameSite: 'lax',
-        maxAge: js.data['expires_in'],
+        expires: exp,
       });
       const token = js.data['access_token'];
       const parts = token.split('.');
@@ -214,9 +219,21 @@ app.get('/api/master/:param', async(req,res)=>{
       'Authorization':'Bearer '+token
     };
     let endpoint = p;
+    let method = 'POST';
+    let body: any = {};
     if(ex.length > 1){
       if(p == 'role-menu-view'){
+        method = 'GET';
         endpoint = 'bypass/endpoint/menu';
+        body = null;
+      }else if(p == 'get-endpoint-rak'){
+        body = null;
+        endpoint = 'bypass/endpoint/rack';
+        method = 'GET';
+      }else if(p == 'get-endpoint-service'){
+        method = 'GET';
+        endpoint = 'bypass/endpoint/service';
+        body = null;
       }else{
         endpoint = ex.join('/');
       }
@@ -226,7 +243,7 @@ app.get('/api/master/:param', async(req,res)=>{
       if(ex[0] == 'service') endpoint = "service";
       if(ex[0] == 'rak') endpoint = "rack";
     }
-    const body: any = {};
+    
     if(ex[0] == 'outlet'){
       body.active_flag = 'Y';
     }
@@ -234,7 +251,7 @@ app.get('/api/master/:param', async(req,res)=>{
       body.is_active = 'Y';
     }
     console.log(endpoint);
-    const data = await requestHttpBackend(endpoint,'POST',body, header);
+    const data = await requestHttpBackend(endpoint,method,body, header);
     const typeResponse = data.headers.get("content-type");
     let js;
     if(typeResponse && typeResponse.includes("application/json")){
@@ -272,7 +289,7 @@ app.get('/api/get/:slug',async(req,res)=>{
     if(ex[1] == "user") endpoint = "user/view/"+id;
     if(ex[1] == "service") endpoint = "service/view/"+id;
     if(ex[1] == "menu") endpoint = "menu/view/"+id;
-    if(ex[1] == "role") endpoint = "bypass/endpoint/role/menu/view/"+id;
+    if(ex[1] == "role") endpoint = "bypass/endpoint/role/menu/"+id;
     if(ex[1] == "order"){
         const ordnum = ex[2]+"-"+ex[3]+"-"+ex[4];
        endpoint = "order/"+ordnum+"/status"; 
@@ -302,6 +319,39 @@ app.get('/api/get/:slug',async(req,res)=>{
       if(!d.includes("404")){
         js = JSON.parse(d);
       }else{
+        console.log(d);
+        js = {status:false};
+      }
+    }
+    if(typeof js['status'] !== 'undefined'){
+      res.status(200).json(js);
+    }else{
+      res.status(200).json({status:false});
+    }
+  }else if(['service','rack','role'].includes(ex[2])){
+    let id = ex[3];
+    let endpoint = "";
+    if(ex[2] == "rack") endpoint = "rack/view/"+id;
+    if(ex[2] == "service") endpoint = "bypass/endpoint/service/"+id;
+    if(ex[2] == "role") endpoint = "bypass/endpoint/role/menu/"+id;
+
+    const token = req.cookies?.sess_express;
+
+    const header = {
+                    'Content-Type':'application/json',
+                    'Authorization':'Bearer '+token
+                  };
+    const data = await requestHttpBackend(endpoint,'GET',null, header);
+    const typeResponse = data.headers.get("content-type");
+    let js;
+    if(typeResponse && typeResponse.includes("application/json")){
+      js = await data.json();  
+    }else{
+      const d = await data.text();
+      if(!d.includes("404")){
+        js = JSON.parse(d);
+      }else{
+        console.log(d);
         js = {status:false};
       }
     }

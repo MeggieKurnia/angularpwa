@@ -26,7 +26,7 @@ export class OrderDetail implements OnInit {
   viewDropdownRak:any[] = [];
   dropdownStatus:any[][] = [];
   viewDropdownStatus:any[] = [];
-  dataSelected:{ordId:any,value:any}[] = [];
+  dataSelected:any[] = [];
   statusSelected:any = '';
   popupId:any = '';
   currStatus:{ordId:any, value:any}[] = [];
@@ -59,7 +59,7 @@ export class OrderDetail implements OnInit {
           this.dataOrder['order_items'].forEach((v:any)=>{
             this.dropdownRak.push(v.order_item_id);
             this.dropdownStatus.push(v.order_item_id);
-            this.dataSelected.push({ordId:v.order_item_id,value:{status:v.status,rak:v.rack_id}});
+            this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id});
             this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
           });
           console.log(this.dataSelected);
@@ -102,9 +102,9 @@ export class OrderDetail implements OnInit {
 
   setStatus(e:any){
     const val = e.target.value;
-    const obj = this.dataSelected.find(x=>x.ordId == this.popupId);
+    const obj = this.dataSelected.find(x=>x.order_item_id == this.popupId);
     if(obj){
-      obj.value.status=val;
+      obj.status=val;
     }
     if(val != 'done'){
       //this.dataSelected[this.popupId].rak = '';
@@ -115,9 +115,9 @@ export class OrderDetail implements OnInit {
 
   setRak(e:any){
     const val = e.target.value;
-    const obj = this.dataSelected.find(x=>x.ordId == this.popupId);
+    const obj = this.dataSelected.find(x=>x.order_item_id == this.popupId);
     if(obj){
-      obj.value.rak=parseInt(val);
+      obj.rack_id=parseInt(val);
     }
   }
 
@@ -144,6 +144,7 @@ export class OrderDetail implements OnInit {
   dataDisabled(id:any, status:any){
     const curr = this.currStatus.find((c:any)=>c.ordId == id);
     if(curr){
+      if(curr.value.status == 'washing' && status == 'pending') return true;
       return curr.value.status == status;
     }
     return false;
@@ -166,11 +167,12 @@ export class OrderDetail implements OnInit {
   }
 
   async submitEdit(){
+
     const data = {
       order_id:this.dataOrder.order_id,
+      order_number:this.dataOrder.order_number,
       order_items:this.dataSelected
     };
-    console.log(data);
     const req:any = await this.service.onSubmitEdit(data);
     console.log(req);
   }
