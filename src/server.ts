@@ -443,15 +443,22 @@ app.post('/api/search/:type',async(req,res)=>{
   try{
   const param = req.params.type;
   let endpoint = '';
-  if(param == 'customer') endpoint = "bypass/endpoint/customer?search="+req.body['v'];
-
+  let method = 'POST';
+  let body = null;
+  if(param == 'customer'){
+      endpoint = "bypass/endpoint/customer?search="+req.body['v'];
+      method = "GET";
+      body = null;
+  }else{
+    body = {};
+  }
   const token = req.cookies?.sess_express;
   const header = {
     'Content-Type':'application/json',
     'Authorization':'Bearer '+token
   };
 
-  const resp: any = await requestHttpBackend(endpoint,'POST',{},header);
+  const resp: any = await requestHttpBackend(endpoint,method,body,header);
   const typeResponse = resp.headers.get("content-type");
   let js;
   if(typeResponse && typeResponse.includes("application/json")){
@@ -492,7 +499,7 @@ app.get('/api/barcode/:q', async (req, res) => {
     const id = req.params.q;
     const schema = req.protocol;
     const host = req.get('host');
-    const text = schema+"://"+host+"/order/"+id+"/status";
+    const text = schema+"://"+host+"/order-detail/"+id;
     try {
         const barcodePng = await bwipjs.toBuffer({
             bcid: 'qrcode',
@@ -502,19 +509,19 @@ app.get('/api/barcode/:q', async (req, res) => {
             includetext: false
         });
 
-        let logoPath = join(process.cwd(), 'dist/browser/assets/logo.png');
-        // Kalau di development
-        if (!existsSync(logoPath)) {
-            logoPath = join(process.cwd(), 'src/assets/img/icons/brands/google.png');
-        }
+        // let logoPath = join(process.cwd(), 'dist/browser/assets/logo.png');
+        // // Kalau di development
+        // if (!existsSync(logoPath)) {
+        //     logoPath = join(process.cwd(), 'src/assets/img/icons/brands/google.png');
+        // }
 
-        const logoBuffer = await sharp(logoPath)
-            .resize(40, 40)
-            .png()
-            .toBuffer();
+        // const logoBuffer = await sharp(logoPath)
+        //     .resize(40, 40)
+        //     .png()
+        //     .toBuffer();
 
         const finalImage = await sharp(barcodePng)
-            .composite([{ input: logoBuffer, gravity: 'center' }])
+            //.composite([{ input: logoBuffer, gravity: 'center' }])
             .png()
             .toBuffer();
         const base64 = finalImage.toString('base64');

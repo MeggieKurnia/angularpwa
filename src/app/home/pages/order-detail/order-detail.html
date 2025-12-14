@@ -87,12 +87,12 @@
 						<td>{{helper.formatRupiah(ord.quantity * ord.price_per_unit)}}
 						<td><span [ngClass]="['badge',getStatusRow(ord.order_item_id) == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{helper.ucfirst(getStatusRow(ord.order_item_id))}}</span></td>
 						<td align="center">
-							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="!['done','cancel'].includes(getStatusRow(ord.order_item_id))" type="button" [id]="i">
+							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="!['done','cancelled'].includes(getStatusRow(ord.order_item_id))" type="button" [id]="i">
 							    Update
 							  </button>
 							  <i class='bx  bx-check-circle text-success fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'done'"></i> 
 
-							  <i class='bx  bx-no-entry text-danger fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'cancel'"></i> 
+							  <i class='bx  bx-no-entry text-danger fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'cancelled'"></i> 
 						</td>
 					</tr>
 					<tr>
@@ -101,10 +101,10 @@
 				</tbody>
 			</table>
 			<div class="dropdown" style="margin-top:30px;">
-			  <button class="btn btn-info" type="button" (click)="submitEdit()">
+			  <button class="btn btn-info" type="button" (click)="submitEdit()" *ngIf="showOrderSubmit()">
 			    Submit
 			  </button>&nbsp;
-				<button class="btn btn-danger" (click)="cancelOrder()">Cancel Order</button>
+				<button class="btn btn-danger" (click)="cancelOrder()" *ngIf="showOrderCancel()">Cancel Order</button>
 			</div>
 		</div>
 	</div>

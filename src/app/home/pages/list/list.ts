@@ -81,7 +81,11 @@ export class List implements OnInit {
                 }
               }
               if(slug == 'user'){
-                this.key = this.key.filter(k => ['username','active_flag'].includes(k));
+                if(typeof v.hasoutlet !== 'undefined'){
+                  this.key = this.key.filter(k => ['username','outlet_id','active_flag'].includes(k));
+                }else{
+                  this.key = this.key.filter(k => ['username','active_flag'].includes(k));
+                }
               }
               if(slug == 'role'){
                 this.key = this.key.filter(k => !['role_id'].includes(k));
@@ -182,7 +186,7 @@ export class List implements OnInit {
       return act;
     }
     
-    if(this.srvmenu.cekAuthAction(this.title()!,"delete")){
+    if(this.srvmenu.cekAuthAction(this.title()!,"delete") && this.title()! != 'outlet'){
       act.action.push("delete");
     }
     if(this.srvmenu.cekAuthAction(this.title()!,"update")){
@@ -209,7 +213,11 @@ export class List implements OnInit {
   if(this.title() == 'order-list'){
     const v = arr[kys];
     if(kys == 'status'){
-      return '<span class="badge bg-label-primary me-1">'+this.helper.ucfirst(v)+'</span>';
+      if(v.toLowerCase() == 'cancelled'){
+        return '<span class="badge bg-label-danger me-1">'+this.helper.ucfirst(v)+'</span>';
+      }else{
+        return '<span class="badge bg-label-primary me-1">'+this.helper.ucfirst(v)+'</span>';
+      }
     }
   }
   if(this.title() == 'menu'){

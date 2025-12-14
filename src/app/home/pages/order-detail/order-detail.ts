@@ -41,7 +41,7 @@ export class OrderDetail implements OnInit {
       id:"done",title:"Done"
     },
     {
-      id:"cancel",title:"Cancel"
+      id:"cancelled",title:"Cancel"
     }
   ];
 
@@ -148,7 +148,7 @@ export class OrderDetail implements OnInit {
   dataDisabled(id:any, status:any){
     const curr = this.currStatus.find((c:any)=>c.ordId == id);
     if(curr){
-      if(curr.value.status == 'cancel' && status != 'cancel') return true;
+      if(curr.value.status == 'cancelled' && status != 'cancelled') return true;
       if(curr.value.status == 'washing' && status == 'pending') return true;
       if(curr.value.status == 'pending' && status == 'done') return true;
       return curr.value.status == status;
@@ -180,10 +180,41 @@ export class OrderDetail implements OnInit {
       order_items:this.dataSelected
     };
     const req:any = await this.service.onSubmitEdit(data);
-    console.log(req);
+    if(req.status == true){
+      alert("Update Successfully");
+      window.location.reload();
+    }else{
+      alert("Update Failed With Status Code "+req.code);
+    }
+  }
+
+  showOrderCancel(){
+    let res = true;
+    for(let i = 0; i<this.dataSelected.length; i++){
+      if (!['pending'].includes(this.dataSelected[i].status)){
+        res = false;
+        break;
+      }
+    }
+    return res;
+  }
+
+  showOrderSubmit(){
+    let res = false;
+    for(let i = 0; i<this.dataSelected.length; i++){
+      if (!['cancelled'].includes(this.dataSelected[i].status)){
+        res = true;
+        break;
+      }
+    }
+    return res;
   }
 
   async cancelOrder(){
-
+    let c = confirm("are you sure?");
+    if(c){
+      this.dataSelected = this.dataSelected.map(f=>{ return {...f,status:'cancelled',rack_id:0 }; });
+      this.submitEdit();
+    }
   }
 }

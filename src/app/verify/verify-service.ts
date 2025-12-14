@@ -16,7 +16,6 @@ export class VerifyService {
           }),
           withCredentials:true
         };
-        console.log(num);
         return await firstValueFrom(this.http.post('/api/validate',{phone:num}, httpOptions));
     }catch(er){
       console.log(er);

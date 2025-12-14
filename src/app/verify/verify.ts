@@ -14,17 +14,16 @@ export class Verify {
   base64 = signal<string | null>(null);
   state = signal('need-verify');
   service = inject(VerifyService);
+  listdata: any[] = [];
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
-    const req:any = await this.service.onValidateUser(this.datauser);
-    console.log(req);
-    return;
-    if(this.datauser == '111100'){
-
-      const req: any = await this.service.onGetDataBarcode('123');
-      this.base64.set(req.base64);
-      this.state.set('verify_ok');
+    const request:any = await this.service.onValidateUser(this.datauser)
+    if(request.status){
+      this.listdata = request.data;
+      // const req: any = await this.service.onGetDataBarcode(request.order_number);
+      // this.base64.set(req.base64);
+      this.state.set('list');
     }else{
       alert("Failed");
     }
@@ -37,6 +36,16 @@ export class Verify {
     link.href = this.base64()!;
     link.download = 'qrcode.png';
     link.click();
+  }
+
+  async barcode(id:any){
+      const req: any = await this.service.onGetDataBarcode(id);
+      this.base64.set(req.base64);
+      this.state.set('verify_ok');
+  }
+
+  toList(){
+    this.state.set("list");
   }
 
 }
