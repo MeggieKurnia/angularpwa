@@ -3,6 +3,7 @@ import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { OrderService } from './order-service';
+import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { Helper } from '@app/helper';
 
 declare var bootstrap: any;
@@ -21,6 +22,7 @@ export class Order implements OnInit,AfterViewInit {
   isloading = signal(true);
   helper = inject(Helper);
   srv = inject(OrderService);
+  srvmenu = inject(AuthServiceMenu);
   loc = inject(Location);
   dataservice:any[] = [];
   dataSendEmail = '';
@@ -356,16 +358,19 @@ export class Order implements OnInit,AfterViewInit {
       if(v.status){
         const number = '62811515111';
         const msg = window.location.origin+"/verify_pickup";
-        const text = 'Halo, ini pesan dari Angular! \n buka '+msg+' Link Open Barcode</a>';
+        const text = 'Halo, ini pesan dari Angular! \n buka '+msg+' Link Open Barcode';
         const url = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
         const modalEl = document.getElementById('myModal')!;
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal?.hide();
         alert("Insert Successfully");
-        this.route.navigate(['order-detail/'+v.data[0].order_number]);
-        //}
+        if(this.srvmenu.cekAuthAction('order',"read")){
+          this.route.navigate(['order-detail/'+v.data[0].order_number]);
+        }else{
+          this.route.navigate(['dynamic/order-list/list']);
+        }
         // buka di tab baru
-        window.open(url, '_blank');
+        //window.open(url, '_blank');
       }else{
         alert("Error With Status Code "+v.code);
       }

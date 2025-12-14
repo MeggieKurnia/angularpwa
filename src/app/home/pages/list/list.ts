@@ -170,14 +170,18 @@ export class List implements OnInit {
  callbackRender(arr:any, kys: string){
 
   if(kys == 'action'){
+    let act:{data:any,action:string[]} = {data:arr,action:[]};
     if(this.title() == 'user'){
       if(this.idActive() == arr.user_id){
         return {action:['edit'], data:arr};  
       }
     }else if(this.title() == 'order-list'){
-      return {action:['detail'],data:arr};
+      if(this.srvmenu.cekAuthAction('order',"read")){
+        act.action.push("detail");
+      }
+      return act;
     }
-    let act:{data:any,action:string[]} = {data:arr,action:[]};
+    
     if(this.srvmenu.cekAuthAction(this.title()!,"delete")){
       act.action.push("delete");
     }

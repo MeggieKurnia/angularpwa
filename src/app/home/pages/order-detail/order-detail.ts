@@ -40,6 +40,9 @@ export class OrderDetail implements OnInit {
     {
       id:"done",title:"Done"
     },
+    {
+      id:"cancel",title:"Cancel"
+    }
   ];
 
   ngOnInit(){
@@ -79,6 +82,7 @@ export class OrderDetail implements OnInit {
     modal.show();
     this.loadingPopup.set(true);
     this.service.onGetRak().then((res:any)=>{
+      this.statusSelected = '';
       this.popupId = index;
       this.dropdownRak[index] = res.data;
       //console.log(res.data);
@@ -128,9 +132,9 @@ export class OrderDetail implements OnInit {
   updateData(){
     const curr = this.currStatus.find((c:any)=>c.ordId == this.popupId);
     if(curr){
-      const obj = this.dataSelected.find(x=>x.ordId == this.popupId);
+      const obj = this.dataSelected.find(x=>x.order_item_id == this.popupId);
       if(obj){
-        if(typeof obj.value?.rak !== 'undefined'){
+        if(typeof obj?.rak !== 'undefined'){
           curr.value={...{rak:obj.value.rak}};
         }
       }
@@ -144,7 +148,9 @@ export class OrderDetail implements OnInit {
   dataDisabled(id:any, status:any){
     const curr = this.currStatus.find((c:any)=>c.ordId == id);
     if(curr){
+      if(curr.value.status == 'cancel' && status != 'cancel') return true;
       if(curr.value.status == 'washing' && status == 'pending') return true;
+      if(curr.value.status == 'pending' && status == 'done') return true;
       return curr.value.status == status;
     }
     return false;
@@ -175,5 +181,9 @@ export class OrderDetail implements OnInit {
     };
     const req:any = await this.service.onSubmitEdit(data);
     console.log(req);
+  }
+
+  async cancelOrder(){
+
   }
 }
