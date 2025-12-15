@@ -171,7 +171,23 @@ app.get('/api/listof/:param', async(req,res)=>{
     }else if(req.params.param == 'role'){
       endpoint = 'role';
     }else if(req.params.param == 'order'){
-      endpoint = 'order-list';
+      let q:any = '';
+      if(typeof req.query['search'] !== 'undefined'){
+        if(req.query['search']){
+          q = 'search='+req.query['search'];
+        }
+      }
+      if(typeof req.query['page'] !== 'undefined'){
+        if(req.query['page']){
+          if(q){
+            q +='&page='+req.query['page'];
+          }else{
+            q = 'page='+req.query['page'];
+          }
+        }
+      }
+      endpoint = q ? 'order-list?'+q : 'order-list';
+      console.log(endpoint);
     }
   }
   if(!endpoint){

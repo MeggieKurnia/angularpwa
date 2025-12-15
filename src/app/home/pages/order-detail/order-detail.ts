@@ -41,6 +41,7 @@ export class OrderDetail implements OnInit, AfterViewInit {
     day: new Date().getDate()
   };
   datenow!: NgbDateStruct;
+  orderPopup:any[]= [];
   datastatus:any[] = [
     {
       id:"pending",title:"Pending"
@@ -228,9 +229,22 @@ export class OrderDetail implements OnInit, AfterViewInit {
 
   showOrderSubmit(){
     let res = false;
-    for(let i = 0; i<this.dataSelected.length; i++){
-      if (!['cancelled'].includes(this.dataSelected[i].status)){
+    const w = this.dataOrder.order_items;
+    for(let i = 0; i<w.length; i++){
+      if (!['cancelled','delivered'].includes(w[i].status)){
         res = true;
+        break;
+      }
+    }
+    return res;
+  }
+
+  isDoneAll(){
+    let res = true;
+    const w = this.dataOrder.order_items;
+    for(let i = 0; i<w.length; i++){
+      if (!['done','cancelled'].includes(w[0].status.toLowerCase())){
+        res = false;
         break;
       }
     }
@@ -246,7 +260,17 @@ export class OrderDetail implements OnInit, AfterViewInit {
   }
 
   openPopupDone(){
-    this.showdatepicker = true;
+    this.orderPopup = this.dataOrder.order_items.map((k:any)=>{
+      console.log(k);
+      return {
+        order_item_id:k.order_item_id,
+        item_name:k.item_name,
+        quantity:k.quantity,
+        price_per_unit:k.price_per_unit,
+        checked:k.status.toLowerCase() == 'done' ? true : false,
+        use_delivery:k.status.toLowerCase() == 'done' ? true : false
+      };
+    });
     const modalEl = document.getElementById('myModalDone')!;
     const modal = new bootstrap.Modal(modalEl);
     modal.show();
@@ -279,11 +303,26 @@ export class OrderDetail implements OnInit, AfterViewInit {
     const m = now.getMinutes(); // menit 0-59
     const s = now.getSeconds();
     const res = `${this.datenow.year}-${this.datenow.month}-${this.datenow.day} ${h}:${m}:${s}`;
+    this.dataSelected = this.dataSelected.map((g:any)=>{
+      const cek = this.orderPopup.find((s:any)=>s.order_item_id == g.order_item_id);
+      if(cek){
+        if(cek.use_delivery){
+          console.log('aa');
+          return {...g,status:'delivered'};
+        }else{
+          console.log('bb');
+          return {...g,status:'done'};
+        }
+      }
+      return g;
+    });
+    // console.log(this.dataSelected);
+    // return;
     const data = {
         order_id:this.dataOrder.order_id,
         order_number:this.dataOrder.order_number,
-        status:'delivered',
-        delivery_time:res
+        delivery_time:res,
+        order_items:this.dataSelected
       };
       // console.log(data);
       // return;
@@ -294,6 +333,31 @@ export class OrderDetail implements OnInit, AfterViewInit {
       }else{
         alert("Update Failed With Status Code "+req.code);
       }
+  }
+
+  setOrderDelivered(e:any){
+    const ck = e.target;
+    let x = this.orderPopup.find((k:any)=>k.order_item_id == ck.value);
+    if(x){
+      if(ck.checked){
+        x.use_delivery = true;
+      }else{
+        x.use_delivery = false;
+      }
+    }
+  }
+
+  deliveryValidate(){
+    let x = true;
+    const data = this.orderPopup
+    const len = data.length;
+    for(let i=0 ;i<len; i++){
+      if(data[i].use_delivery){
+        x = false;
+      }
+    }
+    console.log(x);
+    return x;
   }
 
 }

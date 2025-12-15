@@ -1,6 +1,6 @@
-if (typeof ngI18nClosureMode === 'undefined') {
+//if (typeof ngI18nClosureMode === 'undefined') {
   import('@angular/localize/init');
-}
+//}
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';

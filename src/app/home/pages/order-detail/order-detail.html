@@ -87,10 +87,10 @@
 						<td>{{helper.formatRupiah(ord.quantity * ord.price_per_unit)}}
 						<td><span [ngClass]="['badge',getStatusRow(ord.order_item_id) == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{helper.ucfirst(getStatusRow(ord.order_item_id))}}</span></td>
 						<td align="center">
-							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="!['done','cancelled'].includes(getStatusRow(ord.order_item_id))" type="button" [id]="i">
+							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="!['done','cancelled','delivered'].includes(getStatusRow(ord.order_item_id))" type="button" [id]="i">
 							    Update
 							  </button>
-							  <i class='bx  bx-check-circle text-success fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'done'"></i> 
+							  <i class='bx  bx-check-circle text-success fs-2' *ngIf="['done','delivered'].includes(getStatusRow(ord.order_item_id))"></i> 
 
 							  <i class='bx  bx-no-entry text-danger fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'cancelled'"></i> 
 						</td>
@@ -101,8 +101,8 @@
 				</tbody>
 			</table>
 			<div class="dropdown" style="margin-top:30px;">
-			  <button class="btn btn-info" type="button" (click)="submitEdit()" *ngIf="showOrderSubmit()">
-			    Submit
+			  <button [class]="['btn',isDoneAll() ? 'btn-danger':'btn-info']" type="button" (click)="submitEdit()" *ngIf="showOrderSubmit()">
+			    {{isDoneAll() ? 'Pickup' : 'Submit' }}
 			  </button>&nbsp;
 				<button class="btn btn-danger" (click)="cancelOrder()" *ngIf="showOrderCancel()">Cancel Order</button>
 			</div>
@@ -172,11 +172,38 @@
 		          (dateSelect)="onDateSelect($event,d)"
 		        />
 		      </div>
+
+		      <div class="table-responsive mb4">
+		      	<table class="table table-stripted">
+		      		<thead>
+		      			<th>Service</th>
+		      			<th>Qty</th>
+		      			<th>Price</th>
+		      			<th>Action</th>
+		      		</thead>
+		      		<tbody>
+		      			<tr *ngFor="let ordpopup of orderPopup;">
+		      				<td>{{ordpopup.item_name}}</td>
+		      				<td>{{ordpopup.quantity}}</td>
+		      				<td>{{helper.formatRupiah(ordpopup.price_per_unit)}}</td>
+		      				<td>
+		      						<div class="form-check" *ngIf="ordpopup.checked">
+											  <input type="checkbox" (change)="setOrderDelivered($event)" [checked]="ordpopup.checked" [value]="ordpopup.order_item_id" class="form-check-input">
+											  <label class="form-check-label">
+											    Set To Delivered
+											  </label>
+											</div>
+		      						<p *ngIf="!ordpopup.checked"><span class="badge bg-label-danger">Cancelled</span></p>
+		      				</td>
+		      			</tr>
+		      		</tbody>
+		      	</table>
+		      </div>
 		  </div>
 
 	      <div class="modal-footer">
 	        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-	        <button class="btn btn-primary"  type="button" (click)="updateData(true)">Update </button>
+	        <button class="btn btn-primary" [disabled]="deliveryValidate()"  type="button" (click)="updateData(true)">Update </button>
 	      </div>
     </div>
   </div>

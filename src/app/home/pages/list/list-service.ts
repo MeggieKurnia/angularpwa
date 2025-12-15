@@ -13,7 +13,7 @@ export class ListService {
       param = 'order';
     }
     if(search){
-      param+="?q="+search;
+      param+="?search="+search;
     }
     console.log(param);
     return await firstValueFrom(this.http.get('api/listof/'+param, { withCredentials: true }));

@@ -344,14 +344,13 @@ export class List implements OnInit {
   }
 
  searchData(){
-  if(this.txtsearch){
     this.loadingtable.set(true);
     const slug = this.title()!;
     this.service.onGetList(slug, this.txtsearch).then((v: any)=> {
       this.data.set(v['data']);
       this.loadingtable.set(false);
     });
-  }
+  
  }
 
 }

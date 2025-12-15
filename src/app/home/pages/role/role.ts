@@ -152,7 +152,6 @@ export class Role implements OnInit, AfterViewInit{
             cek.action.push({action_name:ck.value,is_allowed:'Y'});
           }
         }
-        console.log(cek.action,ck.value);
       }else{
         const mn = result.filter(dx=>dx.menu_id == menu).flatMap(a=>a.actions).map((s:any)=>({action_name:s.action_name,is_allowed:s.action_name == ck.value ? 'Y' : 'N'}));
         this.action_menu.push({menu:menu,action:mn});
