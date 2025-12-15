@@ -149,3 +149,35 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="myModalDone" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog">
+    <div class="modal-content">
+	      <div class="modal-header">
+	        <h5 class="modal-title">Update Order</h5>
+	      </div>
+		  <div class="modal-body">
+			    <div class="mb-4">
+	       		<label>Delivery Time</label>
+	       		<input
+							style="background-color: transparent;"
+		          class="form-control"
+		          placeholder="yyyy-mm-dd"
+		          (click)="d.toggle()"
+		          [minDate]="minDate"
+		          [(ngModel)]="datenow"
+		          ngbDatepicker
+		          readonly
+		          #d="ngbDatepicker"
+		          (dateSelect)="onDateSelect($event,d)"
+		        />
+		      </div>
+		  </div>
+
+	      <div class="modal-footer">
+	        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+	        <button class="btn btn-primary"  type="button" (click)="updateData(true)">Update </button>
+	      </div>
+    </div>
+  </div>
+</div>

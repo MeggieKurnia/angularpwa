@@ -1,18 +1,20 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, NgZone, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { OrderService } from '../order/order-service';
 import { ActivatedRoute,Router } from '@angular/router';
-import { CommonModule, Location } from '@angular/common'
+import { CommonModule, Location,  } from '@angular/common'
+import { FormsModule } from '@angular/forms';
+import { NgbDatepickerModule, NgbInputDatepicker, NgbDateStruct,NgbTimepickerModule, NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 import { Helper } from '@app/helper';
 
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-order-detail',
-  imports: [CommonModule],
+  imports: [CommonModule,NgbDatepickerModule, NgbTimepickerModule, FormsModule],
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
 })
-export class OrderDetail implements OnInit {
+export class OrderDetail implements OnInit, AfterViewInit {
 
   service = inject(OrderService);
   router = inject(Router);
@@ -29,7 +31,16 @@ export class OrderDetail implements OnInit {
   dataSelected:any[] = [];
   statusSelected:any = '';
   popupId:any = '';
+  ngZone = inject(NgZone);
   currStatus:{ordId:any, value:any}[] = [];
+  showdatepicker = false;
+  cdr = inject(ChangeDetectorRef);
+  minDate: NgbDateStruct = {
+    year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1,
+    day: new Date().getDate()
+  };
+  datenow!: NgbDateStruct;
   datastatus:any[] = [
     {
       id:"pending",title:"Pending"
@@ -45,7 +56,13 @@ export class OrderDetail implements OnInit {
     }
   ];
 
+  calender = inject(NgbCalendar);
+
   ngOnInit(){
+    this.datenow = this.minDate;
+  }
+
+  ngAfterViewInit(){
     this.route.paramMap.subscribe(async (param) => {
       const num = param.get("id")!;
       if(!num){
@@ -68,9 +85,12 @@ export class OrderDetail implements OnInit {
           console.log(this.dataSelected);
         }
         this.isloading.set(false);
+        this.cdr.detectChanges();
       });
     });
+    
   }
+
 
   back(){
     this.location.back();
@@ -129,16 +149,20 @@ export class OrderDetail implements OnInit {
     return this.statusSelected;
   }
 
-  updateData(){
-    const curr = this.currStatus.find((c:any)=>c.ordId == this.popupId);
-    if(curr){
-      const obj = this.dataSelected.find(x=>x.order_item_id == this.popupId);
-      if(obj){
-        if(typeof obj?.rak !== 'undefined'){
-          curr.value={...{rak:obj.value.rak}};
+  updateData(done:boolean = false){
+    if(done){
+      this.setDone();
+    }else{
+      const curr = this.currStatus.find((c:any)=>c.ordId == this.popupId);
+      if(curr){
+        const obj = this.dataSelected.find(x=>x.order_item_id == this.popupId);
+        if(obj){
+          if(typeof obj?.rak !== 'undefined'){
+            curr.value={...{rak:obj.value.rak}};
+          }
         }
+        curr.value.status = this.statusSelected;
       }
-      curr.value.status = this.statusSelected;
     }
     const modalEl = document.getElementById('myModal')!;
     const modal = bootstrap.Modal.getInstance(modalEl);
@@ -173,18 +197,21 @@ export class OrderDetail implements OnInit {
   }
 
   async submitEdit(){
-
-    const data = {
-      order_id:this.dataOrder.order_id,
-      order_number:this.dataOrder.order_number,
-      order_items:this.dataSelected
-    };
-    const req:any = await this.service.onSubmitEdit(data);
-    if(req.status == true){
-      alert("Update Successfully");
-      window.location.reload();
-    }else{
-      alert("Update Failed With Status Code "+req.code);
+    if(this.dataOrder.status.toLowerCase() == 'done'){
+      this.openPopupDone();
+    }else{;
+      const data = {
+        order_id:this.dataOrder.order_id,
+        order_number:this.dataOrder.order_number,
+        order_items:this.dataSelected
+      };
+      const req:any = await this.service.onSubmitEdit(data);
+      if(req.status == true){
+        alert("Update Successfully");
+        window.location.reload();
+      }else{
+        alert("Update Failed With Status Code "+req.code);
+      }
     }
   }
 
@@ -217,4 +244,56 @@ export class OrderDetail implements OnInit {
       this.submitEdit();
     }
   }
+
+  openPopupDone(){
+    this.showdatepicker = true;
+    const modalEl = document.getElementById('myModalDone')!;
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+     
+  }
+
+
+  onDateSelect(date: NgbDateStruct, dp: NgbInputDatepicker){
+    this.datenow = date;
+  }
+
+  formatDate(date?: NgbDateStruct): string {
+    if (!date) return '';
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${pad(date.day)}-${pad(date.month)}-${date.year}`;
+  }
+
+  get displayDate(): string {
+    if (!this.datenow) return '';
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const res = `${pad(this.datenow.year)}-${pad(this.datenow.month)}-${this.datenow.day}`;
+    console.log(res);
+    return res;
+  }
+
+  async setDone(){
+    const now = new Date();
+
+    const h = now.getHours();    // jam 0-23
+    const m = now.getMinutes(); // menit 0-59
+    const s = now.getSeconds();
+    const res = `${this.datenow.year}-${this.datenow.month}-${this.datenow.day} ${h}:${m}:${s}`;
+    const data = {
+        order_id:this.dataOrder.order_id,
+        order_number:this.dataOrder.order_number,
+        status:'delivered',
+        delivery_time:res
+      };
+      // console.log(data);
+      // return;
+      const req:any = await this.service.onSubmitEdit(data);
+      if(req.status == true){
+        alert("Update Successfully");
+        window.location.reload();
+      }else{
+        alert("Update Failed With Status Code "+req.code);
+      }
+  }
+
 }

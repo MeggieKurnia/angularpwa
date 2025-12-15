@@ -4,6 +4,7 @@ import { ActivatedRoute,Router } from '@angular/router';
 import { ListService } from './list-service';
 import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { Action } from '../action/action';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../auth-service';
 import localeId from '@angular/common/locales/id';
 import { Helper } from '@app/helper';
@@ -12,7 +13,7 @@ registerLocaleData(localeId, 'id-ID');
 
 @Component({
   selector: 'app-list',
-  imports: [CommonModule, Action],
+  imports: [CommonModule, Action, FormsModule],
   templateUrl: './list.html',
   styleUrl: './list.css',
 })
@@ -28,6 +29,9 @@ export class List implements OnInit {
  data = signal<any | null>(null);
  key?:string[];
  useCreate = signal(false);
+ useSearch = signal(false);
+ txtsearch = '';
+ loadingtable = signal(false);
  idActive = signal(null);
  helper = inject(Helper);
  accessForbidden = false;
@@ -92,6 +96,7 @@ export class List implements OnInit {
               }
 
               if(slug == 'order-list'){
+                this.useSearch.set(true);
                 if(typeof v.hasoutlet !== 'undefined'){
                   this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
                 }else{
@@ -337,5 +342,16 @@ export class List implements OnInit {
     const txt = this.title()!;
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
+
+ searchData(){
+  if(this.txtsearch){
+    this.loadingtable.set(true);
+    const slug = this.title()!;
+    this.service.onGetList(slug, this.txtsearch).then((v: any)=> {
+      this.data.set(v['data']);
+      this.loadingtable.set(false);
+    });
+  }
+ }
 
 }

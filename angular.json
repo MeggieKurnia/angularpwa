@@ -34,7 +34,7 @@
               "src/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css",
               "src/assets/vendor/libs/apex-charts/apex-charts.css",
               "src/assets/vendor/css/pages/page-auth.css",
-              "src/assets/css/skeleton.css"
+              "src/assets/css/skeleton.css",
             ],
             "scripts": [
               "src/assets/vendor/js/helpers.js",

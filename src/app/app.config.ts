@@ -7,6 +7,7 @@
   import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
   import { importProvidersFrom } from '@angular/core';
   import { authIntercepInterceptor } from './auth-intercep-interceptor';
+  import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
   export const appConfig: ApplicationConfig = {
     providers: [
@@ -15,6 +16,7 @@
         withFetch(),
         withInterceptors([authIntercepInterceptor])
       ),
+      provideAnimationsAsync(),
       provideZonelessChangeDetection(),
       provideRouter(routes), provideClientHydration(withEventReplay()), provideServiceWorker('ngsw-worker.js', {
               enabled: !isDevMode(),

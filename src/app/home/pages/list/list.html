@@ -8,7 +8,19 @@
 <div class="card" *ngIf="!accessForbidden && !notfound">
   <div class="card-body">
   	<div *ngIf="loading()" class="skeleton" style="width:30vh; height:7vh; margin-bottom:10px;"></div>
-    <h5 class="card-title" *ngIf="!loading()">{{titleList()}}</h5>
+  	<div class="row card-title" *ngIf="!loading()">
+  		<div class="col-sm-6">
+    		<h5 class="" >{{titleList()}}</h5>
+    	</div>
+    	<div class="col-sm-6" *ngIf="useSearch()">
+    		<h5 class="float-lg-end">
+    			<div class="input-group">
+    				<input type="text" class="form-control" [(ngModel)]="txtsearch" placeholder="Search...">
+					  <button class="btn btn-sm btn-warning" type="button" (click)="searchData()">Search</button>
+					</div>
+    		</h5>
+    	</div>
+    </div>
 	<ng-container *ngIf="loading();">
 		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
 	</ng-container>
@@ -17,7 +29,12 @@
   				<span class="icon-base bx bx-plus-circle me-1"></span>Create
   			</button>
   	</div>
-    <div class="table table-responsive text-nowrap" *ngIf="!loading()" style="margin-top: 30px;">
+
+  	<ng-container *ngIf="loadingtable()">
+  		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
+  	</ng-container>
+
+    <div class="table table-responsive text-nowrap" *ngIf="!loading() && !loadingtable()" style="margin-top: 30px;">
 
     	<div class="center-title" *ngIf="data() == null">
     		<p class="text-center">{{header()?.[0]}}</p>
@@ -41,5 +58,18 @@
     		</tbody>
     	</table>
     </div>
+    <nav aria-label="Page navigation example" class="mt-3">
+		  <ul class="pagination justify-content-end">
+		    <li class="page-item disabled">
+		      <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+		    </li>
+		    <li class="page-item"><a class="page-link" href="#">1</a></li>
+		    <li class="page-item"><a class="page-link" href="#">2</a></li>
+		    <li class="page-item"><a class="page-link" href="#">3</a></li>
+		    <li class="page-item">
+		      <a class="page-link" href="#">Next</a>
+		    </li>
+		  </ul>
+		</nav>
 </div>
 </div>
