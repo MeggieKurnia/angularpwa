@@ -292,25 +292,22 @@ export class OrderDetail implements OnInit, AfterViewInit {
     if (!this.datenow) return '';
     const pad = (n: number) => n.toString().padStart(2, '0');
     const res = `${pad(this.datenow.year)}-${pad(this.datenow.month)}-${this.datenow.day}`;
-    console.log(res);
     return res;
   }
 
   async setDone(){
     const now = new Date();
 
-    const h = now.getHours();    // jam 0-23
-    const m = now.getMinutes(); // menit 0-59
+    const h = now.getHours();
+    const m = now.getMinutes();
     const s = now.getSeconds();
     const res = `${this.datenow.year}-${this.datenow.month}-${this.datenow.day} ${h}:${m}:${s}`;
     this.dataSelected = this.dataSelected.map((g:any)=>{
       const cek = this.orderPopup.find((s:any)=>s.order_item_id == g.order_item_id);
       if(cek){
         if(cek.use_delivery){
-          console.log('aa');
           return {...g,status:'delivered'};
         }else{
-          console.log('bb');
           return {...g,status:'done'};
         }
       }
@@ -356,7 +353,6 @@ export class OrderDetail implements OnInit, AfterViewInit {
         x = false;
       }
     }
-    console.log(x);
     return x;
   }
 

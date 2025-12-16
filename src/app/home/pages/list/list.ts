@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { CommonModule, formatDate, registerLocaleData} from '@angular/common';
 import { ActivatedRoute,Router } from '@angular/router';
 import { ListService } from './list-service';
@@ -8,16 +8,34 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../auth-service';
 import localeId from '@angular/common/locales/id';
 import { Helper } from '@app/helper';
+import {
+    NgbDatepicker, 
+    NgbInputDatepicker, 
+    NgbDateStruct, 
+    NgbCalendar, 
+    NgbDate,
+    NgbDatepickerModule,
+    NgbDateAdapter,
+    NgbDateParserFormatter} from '@ng-bootstrap/ng-bootstrap';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 registerLocaleData(localeId, 'id-ID');
 
 @Component({
   selector: 'app-list',
-  imports: [CommonModule, Action, FormsModule],
+  imports: [CommonModule, Action, FormsModule, NgbDatepickerModule],
   templateUrl: './list.html',
   styleUrl: './list.css',
 })
-export class List implements OnInit {
+export class List implements OnInit, AfterViewInit {
+
+  fromDate: NgbDate | null = null;
+  toDate: NgbDate | null = null;
+  hoveredDate: NgbDate | null = null;
+
+
+
  loading = signal(false);
  title = signal<string | null>(null);
  route = inject(ActivatedRoute);
@@ -36,6 +54,11 @@ export class List implements OnInit {
  helper = inject(Helper);
  accessForbidden = false;
  notfound = false;
+ page:number = 1;
+ totalPage:number = 0;
+ totalRow:number = 0;
+ itemPerpage:number = 10;
+ loadingexport = signal(false);
  ngOnInit(){
   this.getData();
  }
@@ -48,7 +71,7 @@ export class List implements OnInit {
       const slug = params.get("slug")!;
       this.loading.set(true);
       setTimeout(()=>{
-        this.service.onGetList(slug!).then((v: any)=> {
+        this.service.onGetList(slug!,null,0,this.itemPerpage).then((v: any)=> {
           this.idActive.set(v.userdata ?? null);
           this.title.set(slug);
           this.loading.set(false);
@@ -97,11 +120,19 @@ export class List implements OnInit {
 
               if(slug == 'order-list'){
                 this.useSearch.set(true);
+                this.page = v['page'];
+                this.totalPage = v['totalPages'];
+                this.totalRow = v['totalRows'];
                 if(typeof v.hasoutlet !== 'undefined'){
                   this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
                 }else{
                   this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','payment_status','method','paid_at','notes','created_by','delivery_time','adress','total_amount'].includes(k));
                 }
+              }else{
+                this.useSearch.set(false);
+                this.page = 0;
+                this.totalPage = 0;
+                this.totalRow = 0;
               }
               this.header.set(this.key);
               this.data.set(v['data']);
@@ -152,6 +183,10 @@ export class List implements OnInit {
         });
       },100);
     });
+ }
+
+ ngAfterViewInit(){
+
  }
 
  titleList(){
@@ -343,14 +378,136 @@ export class List implements OnInit {
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
 
- searchData(){
+ searchData(pg:number = 0){
     this.loadingtable.set(true);
     const slug = this.title()!;
-    this.service.onGetList(slug, this.txtsearch).then((v: any)=> {
+    this.service.onGetList(slug, this.txtsearch,pg,this.itemPerpage).then((v: any)=> {
       this.data.set(v['data']);
+      this.page = v['page'];
+      this.totalPage = v['totalPages'];
       this.loadingtable.set(false);
     });
   
  }
 
+ pagesTo(pg:number){
+  this.searchData(pg);
+ }
+
+ prevNext(type:string){
+  if(type == 'prev'){
+    if(this.page > 1){
+      const p = this.page - 1;
+      this.searchData(p);
+    }
+  }
+  if(type == 'next'){
+    if(this.totalRow > this.page){
+      const p = this.page + 1;
+      this.searchData(p);
+    }
+  }
+ }
+
+ onDateSelection(date: NgbDate,q:any) {
+    if (!this.fromDate && !this.toDate) {
+      console.log('a');
+      this.fromDate = date;
+    } else if (this.fromDate && !this.toDate && date.after(this.fromDate)) {
+      this.toDate = date;
+      q?.close();
+    } else {
+      this.fromDate = date;
+      this.toDate = null;
+    }
+  }
+
+  clearDate(){
+    this.fromDate = null;
+    this.toDate = null;
+    this.hoveredDate = null;
+  }
+
+  isFrom(date: NgbDate): boolean {
+    return this.fromDate ? date.equals(this.fromDate) : false;
+  }
+
+  isTo(date: NgbDate): boolean {
+    return this.toDate ? date.equals(this.toDate) : false;
+  }
+
+  isRange(date: NgbDate): boolean {
+    if (!this.fromDate) return false;
+
+    if (this.toDate && date.after(this.fromDate) && date.before(this.toDate)) {
+      return true;
+    }
+
+    // hover preview
+    if (this.hoveredDate && !this.toDate && date.after(this.fromDate) && date.before(this.hoveredDate)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  formatRange(): string {
+    if (!this.fromDate) return '';
+    const from = `${this.fromDate.year}/${this.fromDate.month}/${this.fromDate.day}`;
+    const to = this.toDate ? `${this.toDate.year}/${this.toDate.month}/${this.toDate.day}` : '';
+    return to ? `${from} - ${to}` : from;
+  }
+
+  exportData(){
+    const slug = this.title()!;
+    this.loadingexport.set(true);
+    this.service.onGetList(slug, this.txtsearch).then((v: any)=> {
+      if(v['data']){
+        const res = v['data'].map((val: any) => ({
+          'Order Number': val.order_number,
+          'Name': val.name,
+          'Phone': val.phone,
+          'Address': val.address,
+          'Email': val.email,
+          'Total Amount': val.total_amount,
+          'Payment Status': val.payment_status,
+          'Method': val.method,
+          'Note': val.notes,
+          'Created By': val.created_by,
+          'Total Item': val.order_items.length
+        }));
+
+        // Buat worksheet dari data
+        const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(res);
+
+        // Set header secara manual
+        const headers = ['Order Number', 'Name', 'Phone', 'Address', 'Email', 'Total Amount', 'Payment Status', 'Method', 'Note', 'Created By', 'Total Item'];
+        headers.forEach((header, index) => {
+          // Set header ke baris pertama
+          const cell = ws[XLSX.utils.encode_cell({ r: 0, c: index })];
+          if (cell) {
+            cell.v = header; // Menambahkan nama header
+            cell.s = {  // Styling header
+              font: { bold: true },
+              fill: { fgColor: { rgb: '4F81BD' } },
+              alignment: { horizontal: 'center' }
+            };
+          }
+        });
+
+        // Buat workbook dan append worksheet
+        const wb: XLSX.WorkBook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
+        // Convert workbook ke array binary
+        const wbout: ArrayBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+
+        // Simpan dan download file
+        const uniqueFilename = `data_${new Date().toISOString()}.xls`;
+        const blob = new Blob([wbout], { type: 'application/octet-stream' });
+        saveAs(blob, uniqueFilename);
+      }
+      this.loadingexport.set(false);
+    });
+  }
 }
