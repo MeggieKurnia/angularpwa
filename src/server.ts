@@ -174,7 +174,7 @@ app.get('/api/listof/:param', async(req,res)=>{
       let q:any = '';
       if(typeof req.query['search'] !== 'undefined'){
         if(req.query['search']){
-          q = 'search='+req.query['search'];
+          q = '?search='+req.query['search'];
         }
       }
       if(typeof req.query['page'] !== 'undefined'){
@@ -182,11 +182,18 @@ app.get('/api/listof/:param', async(req,res)=>{
           if(q){
             q +='&page='+req.query['page'];
           }else{
-            q = 'page='+req.query['page'];
+            q = '?page='+req.query['page'];
           }
         }
       }
-      endpoint = q ? 'order-list?'+q : 'order-list';
+      if(typeof req.query['limit'] !== 'undefined'){
+        if(q.indexOf("?") !== -1){
+          q+='&limit='+req.query['limit'];
+        }else{
+          q = '?limit='+req.query['limit'];
+        }
+      }
+      endpoint = q ? 'order-list'+q : 'order-list';
       console.log(endpoint);
     }
   }

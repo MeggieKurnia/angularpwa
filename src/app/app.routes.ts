@@ -33,8 +33,6 @@ export const routes: Routes = [
 	 		{path:'role/create', component:Role},
 	 		{path:'role/create/:id', component:Role},
 	 		{path:'scanqr', component: Scanqr}
-
-	 		
 	 	]
 	},
 	{

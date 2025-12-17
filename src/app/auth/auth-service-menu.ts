@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient,HttpHeaders } from '@angular/common/http';
-import { firstValueFrom, BehaviorSubject } from 'rxjs';
+import { firstValueFrom, BehaviorSubject, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -9,6 +9,7 @@ export class AuthServiceMenu {
   private http = inject(HttpClient);
   private menus = new BehaviorSubject<any[]>([]);
   menus$ = this.menus.asObservable();
+  private transPending$ = new Subject<any>();
 
   constructor(){
   }
@@ -75,6 +76,17 @@ export class AuthServiceMenu {
       res = parent ? true : false;
     });
     return res;
+  }
+
+  onGetTransPending(){
+    this.http.get('api/listof/order?limit=1000', { withCredentials: true })
+    .subscribe(res => {
+      this.transPending$.next(res);
+    });
+  }
+
+  getTransPending$() {
+    return this.transPending$.asObservable();
   }
 
 }

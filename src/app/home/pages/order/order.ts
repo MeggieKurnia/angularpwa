@@ -364,6 +364,7 @@ export class Order implements OnInit,AfterViewInit {
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal?.hide();
         alert("Insert Successfully");
+        this.srvmenu.onGetTransPending();
         if(this.srvmenu.cekAuthAction('order',"read")){
           this.route.navigate(['order-detail/'+v.data[0].order_number]);
         }else{

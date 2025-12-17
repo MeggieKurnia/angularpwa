@@ -60,18 +60,34 @@
                 *ngFor="let x of menus">
               <a *ngIf="x?.['child'].length == 0" [routerLink]="linkTo(x['path'])" class="menu-link tolnk">
                 <i class="menu-icon tf-icons bx {{getIcon(x['menu_name'])}}"></i>
-                <div>{{x['menu_name']}}</div>
+                <div>
+                  {{x['menu_name']}}
+                </div>
               </a>
 
 
               <a *ngIf="x?.['child'].length > 0" href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon tf-icons bx {{getIcon(x['menu_name'])}}"></i>
-                <div>{{x['menu_name']}}</div>
+                <div>
+                  {{x['menu_name']}}
+                  @if(isParentOrder(x?.['child'])){
+                    @if(countPending > 0){
+                       <span class="position-absolute translate-middle bg-danger rounded-circle" style="width: 8px; height: 8px; left:45% !important;top:40% !important;"></span>
+                    }
+                  }
+                </div>
               </a>
               <ul class="menu-sub" *ngIf="x?.['child'].length > 0">
                 <li class="menu-item childx" [class.active]="setActiveMenu(c['path'])" *ngFor="let c of x['child']">
                   <a [routerLink]="linkTo(c['path'])" class="menu-link tolnk">
-                    <div>{{c['menu_name']}}</div>
+                    <div>
+                      {{c['menu_name']}}
+                        @if(c['path'] == '/order-list' && countPending > 0){
+                         <span class="badge bg-danger rounded-pill">
+                            {{countPending}}
+                          </span>
+                        }
+                    </div>
                   </a>
                 </li>
               </ul>

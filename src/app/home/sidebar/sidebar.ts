@@ -1,8 +1,9 @@
-import { Component, Input, OnInit, inject, signal, PLATFORM_ID, AfterViewInit } from '@angular/core';
+import { Component, Input, OnInit, inject, signal, PLATFORM_ID, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import {  RouterModule, Router, NavigationEnd, Event } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { filter } from 'rxjs/operators';
 import { SidebarService } from './sidebar-service';
+import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 
 declare var $: any;
 @Component({
@@ -17,9 +18,12 @@ export class Sidebar implements OnInit, AfterViewInit {
   route = inject(Router);
   sidebarsrv = inject(SidebarService);
   platform = inject(PLATFORM_ID);
+  srvmenu=inject(AuthServiceMenu);
+  cdf = inject(ChangeDetectorRef);
   menus:any[] = [];
   menusMaster:any[] = [];
   hasoutlet = signal(false);
+  countPending: number = 0;
   constructor(){
     
   }
@@ -126,7 +130,27 @@ export class Sidebar implements OnInit, AfterViewInit {
      helper.init();
      helper.setAutoUpdate(true);
      helper.setCollapsed(true, false);
+     setTimeout(()=>{
+      this.srvmenu.onGetTransPending();
+      this.srvmenu.getTransPending$().subscribe((val:any)=>{
+        if(val){
+          if(val.data.length > 0){
+            const f = val.data.filter((k:any) => k.status.toLowerCase() == 'pending').length;
+            this.countPending = f;
+            this.cdf.detectChanges();
+          }
+        }
+      });
+     },1000);
    }
+  }
+
+  isParentOrder(c:any){
+    const d = c.find((d:any)=>d.path == '/order-list');
+    if(d){
+      return true;
+    }
+    return false;
   }
 
   delay(elem: HTMLElement, callback: () => void): void {
