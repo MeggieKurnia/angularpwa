@@ -2,6 +2,7 @@ import { Component, signal,inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { VerifyService } from './verify-service';
+import { Helper } from '../helper';
 @Component({
   selector: 'app-verify',
   imports: [CommonModule, FormsModule],
@@ -15,6 +16,7 @@ export class Verify {
   state = signal('need-verify');
   service = inject(VerifyService);
   listdata: any[] = [];
+  helper = inject(Helper);
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode

@@ -120,7 +120,7 @@ export class List implements OnInit, AfterViewInit {
 
               if(slug == 'order-list'){
                 this.useSearch.set(true);
-                this.page = v['page'];
+                this.page = v['page'] == 0 ? 1 : v['page'];
                 this.totalPage = v['totalPages'];
                 this.totalRow = v['totalRows'];
                 if(typeof v.hasoutlet !== 'undefined'){
@@ -461,7 +461,7 @@ export class List implements OnInit, AfterViewInit {
   exportData(){
     const slug = this.title()!;
     this.loadingexport.set(true);
-    this.service.onGetList(slug, this.txtsearch).then((v: any)=> {
+    this.service.onGetList(slug, this.txtsearch,0,10,true).then((v: any)=> {
       if(v['data']){
         const res = v['data'].map((val: any) => ({
           'Order Number': val.order_number,

@@ -212,6 +212,7 @@ app.get('/api/listof/:param', async(req,res)=>{
     let js;
     if(typeResponse && typeResponse.includes("application/json")){
       js = await data.json();
+      console.log(js);
     }else{
       const d = await data.text();
       js = JSON.parse(d);

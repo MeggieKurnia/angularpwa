@@ -3,6 +3,7 @@ import { OrderService } from '../order/order-service';
 import { ActivatedRoute,Router } from '@angular/router';
 import { CommonModule, Location,  } from '@angular/common'
 import { FormsModule } from '@angular/forms';
+import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { NgbDatepickerModule, NgbInputDatepicker, NgbDateStruct,NgbTimepickerModule, NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 import { Helper } from '@app/helper';
 
@@ -18,6 +19,7 @@ export class OrderDetail implements OnInit, AfterViewInit {
 
   service = inject(OrderService);
   router = inject(Router);
+  srvmenu = inject(AuthServiceMenu);
   location = inject(Location);
   isloading = signal(true);
   route = inject(ActivatedRoute);
@@ -200,7 +202,7 @@ export class OrderDetail implements OnInit, AfterViewInit {
   async submitEdit(){
     if(this.dataOrder.status.toLowerCase() == 'done'){
       this.openPopupDone();
-    }else{;
+    }else{
       const data = {
         order_id:this.dataOrder.order_id,
         order_number:this.dataOrder.order_number,
@@ -208,8 +210,9 @@ export class OrderDetail implements OnInit, AfterViewInit {
       };
       const req:any = await this.service.onSubmitEdit(data);
       if(req.status == true){
+        this.srvmenu.onGetTransPending();
         alert("Update Successfully");
-        window.location.reload();
+        this.router.navigate([`dynamic/order-list/list`]);
       }else{
         alert("Update Failed With Status Code "+req.code);
       }
@@ -326,7 +329,7 @@ export class OrderDetail implements OnInit, AfterViewInit {
       const req:any = await this.service.onSubmitEdit(data);
       if(req.status == true){
         alert("Update Successfully");
-        window.location.reload();
+        this.router.navigate([`dynamic/order-list/list`]);
       }else{
         alert("Update Failed With Status Code "+req.code);
       }

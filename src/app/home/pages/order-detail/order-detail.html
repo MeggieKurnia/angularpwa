@@ -68,38 +68,40 @@
 				</tr>
 				</tbody>
 			</table>
-			<table class="table table-bordered" style="margin-top:20px;">
-				<thead>
-					<tr>
-						<th>Service</th>
-						<th>QTY</th>
-						<th>Price</th>
-						<th>Total</th>
-						<th>Status</th>
-						<th>Action</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr *ngFor="let ord of dataOrder.order_items; let i=index">
-						<td>{{ord.item_name}}</td>
-						<td>{{ord.quantity}}</td>
-						<td>{{helper.formatRupiah(ord.price_per_unit)}}</td>
-						<td>{{helper.formatRupiah(ord.quantity * ord.price_per_unit)}}
-						<td><span [ngClass]="['badge',getStatusRow(ord.order_item_id) == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{helper.ucfirst(getStatusRow(ord.order_item_id))}}</span></td>
-						<td align="center">
-							  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="!['done','cancelled','delivered'].includes(getStatusRow(ord.order_item_id))" type="button" [id]="i">
-							    Update
-							  </button>
-							  <i class='bx  bx-check-circle text-success fs-2' *ngIf="['done','delivered'].includes(getStatusRow(ord.order_item_id))"></i> 
+			<div class="table table-responsive text-nowrap">
+				<table class="table table-bordered" style="margin-top:20px;">
+					<thead>
+						<tr>
+							<th>Service</th>
+							<th>QTY</th>
+							<th>Price</th>
+							<th>Total</th>
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr *ngFor="let ord of dataOrder.order_items; let i=index">
+							<td>{{ord.item_name}}</td>
+							<td>{{ord.quantity}}</td>
+							<td>{{helper.formatRupiah(ord.price_per_unit)}}</td>
+							<td>{{helper.formatRupiah(ord.quantity * ord.price_per_unit)}}
+							<td><span [ngClass]="['badge',getStatusRow(ord.order_item_id) == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{helper.ucfirst(getStatusRow(ord.order_item_id))}}</span></td>
+							<td align="center">
+								  <button class="btn btn-primary" (click)="openPopup(ord.status,ord.order_item_id)" *ngIf="!['done','cancelled','delivered'].includes(getStatusRow(ord.order_item_id))" type="button" [id]="i">
+								    Update
+								  </button>
+								  <i class='bx  bx-check-circle text-success fs-2' *ngIf="['done','delivered'].includes(getStatusRow(ord.order_item_id))"></i> 
 
-							  <i class='bx  bx-no-entry text-danger fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'cancelled'"></i> 
-						</td>
-					</tr>
-					<tr>
-						<td colspan="6" align="center"><h5><strong>Total Amount {{helper.formatRupiah(dataOrder.total_amount)}}</strong></h5></td>
-					</tr>
-				</tbody>
-			</table>
+								  <i class='bx  bx-no-entry text-danger fs-2' *ngIf="getStatusRow(ord.order_item_id) == 'cancelled'"></i> 
+							</td>
+						</tr>
+						<tr>
+							<td colspan="6" align="center"><h5><strong>Total Amount {{helper.formatRupiah(dataOrder.total_amount)}}</strong></h5></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 			<div class="dropdown" style="margin-top:30px;">
 			  <button [class]="['btn',isDoneAll() ? 'btn-danger':'btn-info']" type="button" (click)="submitEdit()" *ngIf="showOrderSubmit()">
 			    {{isDoneAll() ? 'Pickup' : 'Submit' }}
@@ -173,7 +175,7 @@
 		        />
 		      </div>
 
-		      <div class="table-responsive mb4">
+		      <div class="table table-responsive text-nowrap mb4">
 		      	<table class="table table-stripted">
 		      		<thead>
 		      			<th>Service</th>

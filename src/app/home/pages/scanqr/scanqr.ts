@@ -1,5 +1,6 @@
 import { Html5Qrcode } from 'html5-qrcode';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Router } from '@angular/router'
 
 @Component({
   selector: 'app-scanqr',
@@ -8,6 +9,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 })
 export class Scanqr implements OnInit {
 
+  route = inject(Router);
   html5Qr!: Html5Qrcode;
   cameras: any[] = [];
   currentCameraId: string | null = null;
@@ -39,7 +41,8 @@ export class Scanqr implements OnInit {
         qrbox: 450
       },
       (decodedText: any) => {
-        console.log("SCAN:", decodedText);
+        const s = decodedText.split("order-detail/");
+        this.route.navigate([`order-detail/${s[1]}`]);
       },
       (err: any) => {
         console.warn("ERR:", err);

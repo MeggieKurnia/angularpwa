@@ -8,7 +8,7 @@ import { firstValueFrom } from 'rxjs';
 export class ListService {
   private http = inject(HttpClient);
   
-  async onGetList(param: string, search:any = null, pg:number = 0,perPage:number = 10){
+  async onGetList(param: string, search:any = null, pg:number = 0,perPage:number = 10,exp:boolean=false){
     if(param == 'order-list'){
       param = 'order';
     }
@@ -23,10 +23,12 @@ export class ListService {
       }
     }
     
-    if(param.substring(5,6) == '?'){
-      param+="&limit="+perPage;
-    }else{
-      param+="?limit="+perPage;
+    if(!exp){
+      if(param.substring(5,6) == '?'){
+        param+="&limit="+perPage;
+      }else{
+        param+="?limit="+perPage;
+      }
     }
     console.log(param);
     return await firstValueFrom(this.http.get('api/listof/'+param, { withCredentials: true }));

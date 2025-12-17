@@ -68,13 +68,26 @@
   		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
   	</ng-container>
   	<div class="row mt-3" *ngIf="useSearch()">
-		  <div class="col-auto">
+		  <div class="col-lg-3">
 		    <label for="perPageSelect" class="col-form-label">Items per page:</label>
 		  </div>
-		  <div class="col-auto">
+		  <div class="col-lg-3">
 		    <select class="form-control" id="perPageSelect" aria-label="Items per page select">
 		      <option value="10" [selected]="itemPerpage == itm" *ngFor="let itm of [10,25,50,100]">{{itm}}</option>
 		    </select>
+		  </div>
+		  <div class="col-lg-6">
+		  	<div class="input-group float-end">
+		  		<select class="form-control">
+		  				<option value="">--Select--</option>
+		  				<option value="pending">Pending</option>
+		  				<option value="washing">Washing</option>
+		  				<option value="done">Done</option>
+		  				<option value="delivered">Delivered</option>
+		  				<option value="cancelled">Cancelled</option>
+		  		</select>
+		  		<button type="button" class="btn btn-info">FilterFIlter</button>
+		  	</div>
 		  </div>
 		</div>
     <div class="table table-responsive text-nowrap" *ngIf="!loading() && !loadingtable()" style="margin-top: 30px;">
