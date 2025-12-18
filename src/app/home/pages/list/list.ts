@@ -59,6 +59,7 @@ export class List implements OnInit, AfterViewInit {
  totalRow:number = 0;
  itemPerpage:number = 10;
  loadingexport = signal(false);
+ statusx:string = ''; 
  ngOnInit(){
   this.getData();
  }
@@ -71,7 +72,7 @@ export class List implements OnInit, AfterViewInit {
       const slug = params.get("slug")!;
       this.loading.set(true);
       setTimeout(()=>{
-        this.service.onGetList(slug!,null,0,this.itemPerpage).then((v: any)=> {
+        this.service.onGetList(slug!,null,0,this.itemPerpage,false,this.statusx).then((v: any)=> {
           this.idActive.set(v.userdata ?? null);
           this.title.set(slug);
           this.loading.set(false);
@@ -381,9 +382,9 @@ export class List implements OnInit, AfterViewInit {
  searchData(pg:number = 0){
     this.loadingtable.set(true);
     const slug = this.title()!;
-    this.service.onGetList(slug, this.txtsearch,pg,this.itemPerpage).then((v: any)=> {
+    this.service.onGetList(slug, this.txtsearch,pg,this.itemPerpage,false,this.statusx).then((v: any)=> {
       this.data.set(v['data']);
-      this.page = v['page'];
+      this.page = v['page'] == 0 ? 1 : v['page'];
       this.totalPage = v['totalPages'];
       this.loadingtable.set(false);
     });
@@ -509,5 +510,17 @@ export class List implements OnInit, AfterViewInit {
       }
       this.loadingexport.set(false);
     });
+  }
+
+  changeStatus(e:any){
+    const x = e.target.value;
+    this.statusx = x;
+    this.searchData();
+  }
+
+  perPageSelect(e:any){
+    const d = e.target.value;
+    this.itemPerpage = parseInt(d);
+    this.searchData();
   }
 }

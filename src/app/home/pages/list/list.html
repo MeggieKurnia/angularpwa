@@ -68,25 +68,28 @@
   		<div class="skeleton" *ngFor="let _ of range(5)" style="height:10vh; margin-bottom:10px;"></div>
   	</ng-container>
   	<div class="row mt-3" *ngIf="useSearch()">
-		  <div class="col-lg-3">
-		    <label for="perPageSelect" class="col-form-label">Items per page:</label>
-		  </div>
-		  <div class="col-lg-3">
-		    <select class="form-control" id="perPageSelect" aria-label="Items per page select">
-		      <option value="10" [selected]="itemPerpage == itm" *ngFor="let itm of [10,25,50,100]">{{itm}}</option>
-		    </select>
+		  <div class="col-lg-6">
+		  	<div class="input-group">
+		    	<label class="col-form-label">Items per page:</label>
+		  		&nbsp;
+		  		<div style="width:15% !important;">
+		  		<select class="form-select" (change)="perPageSelect($event)" aria-label="Items per page select">
+			      <option [value]="itm" [selected]="itemPerpage == itm" *ngFor="let itm of [10,25,50,100]">{{itm}}</option>
+			    </select>
+			  	</div>
+		  	</div>
 		  </div>
 		  <div class="col-lg-6">
 		  	<div class="input-group float-end">
-		  		<select class="form-control">
+		  		<select class="form-control" (change)="changeStatus($event)">
 		  				<option value="">--Select--</option>
-		  				<option value="pending">Pending</option>
-		  				<option value="washing">Washing</option>
-		  				<option value="done">Done</option>
-		  				<option value="delivered">Delivered</option>
-		  				<option value="cancelled">Cancelled</option>
+		  				<option value="pending" [selected]="statusx == 'pending'">Pending</option>
+		  				<option value="washing" [selected]="statusx == 'washing'">Washing</option>
+		  				<option value="done" [selected]="statusx == 'done'">Done</option>
+		  				<option value="delivered" [selected]="statusx == 'delivered'">Delivered</option>
+		  				<option value="cancelled" [selected]="statusx == 'cancelled'">Cancelled</option>
 		  		</select>
-		  		<button type="button" class="btn btn-info">FilterFIlter</button>
+		  		<button type="button" class="btn btn-info">Filter</button>
 		  	</div>
 		  </div>
 		</div>

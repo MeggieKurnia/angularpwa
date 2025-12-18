@@ -186,6 +186,17 @@ app.get('/api/listof/:param', async(req,res)=>{
           }
         }
       }
+
+      if(typeof req.query['status'] !== 'undefined'){
+        if(req.query['status'] != ''){
+          if(q.indexOf("?") !== -1){
+            q+='&status='+req.query['status'];
+          }else{
+            q = '?status='+req.query['status'];
+          }
+        }
+      }
+
       if(typeof req.query['limit'] !== 'undefined'){
         if(q.indexOf("?") !== -1){
           q+='&limit='+req.query['limit'];
@@ -212,7 +223,6 @@ app.get('/api/listof/:param', async(req,res)=>{
     let js;
     if(typeResponse && typeResponse.includes("application/json")){
       js = await data.json();
-      console.log(js);
     }else{
       const d = await data.text();
       js = JSON.parse(d);

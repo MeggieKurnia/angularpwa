@@ -159,6 +159,14 @@
 	        <h5 class="modal-title">Update Order</h5>
 	      </div>
 		  <div class="modal-body">
+		  		<div class="mb-4">
+		  			<label>Payment Status</label>
+		  			<input type="text" class="form-control" readonly name="ps" [value]="dataOrder.payment_status">
+		  		</div>
+		  		<div class="mb-4" *ngIf="dataOrder.payment_status != 'paid'">
+		  			<label>Partially Paid</label>
+		  			<input type="text" class="form-control" readonly name="ps" [value]="helper.formatRupiah(dataOrder.partially_paid)">
+		  		</div>
 			    <div class="mb-4">
 	       		<label>Delivery Time</label>
 	       		<input
