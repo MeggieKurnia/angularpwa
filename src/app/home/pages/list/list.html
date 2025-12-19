@@ -94,18 +94,14 @@
 		  </div>
 		</div>
     <div class="table table-responsive text-nowrap" *ngIf="!loading() && !loadingtable()" style="margin-top: 30px;">
-
-    	<div class="center-title" *ngIf="data() == null">
-    		<p class="text-center">{{header()?.[0]}}</p>
-    	</div>
     	
-    	<table class="table table-striped" *ngIf="data() != null">
+    	<table class="table table-striped">
     		<thead class="table-dark">
 	    		<tr>
 	    			<th *ngFor="let h of header()">{{callbackHeader(h)}}</th>
 	    		</tr>
     		</thead>
-    		<tbody class="table-border-bottom-0">
+    		<tbody class="table-border-bottom-0" *ngIf="data() != null; else noData">
 	    		<tr *ngFor="let d of data() let i = index">
 	    				<td *ngFor="let x of key;">
 	    					<span *ngIf="x != 'action'" [innerHTML]="callbackRender(d,x)"></span>
@@ -116,6 +112,11 @@
 	    		</tr>
     		</tbody>
     	</table>
+    	<ng-template #noData>
+    		<tbody>
+    			<tr><td [attr.colspan]="header() != null ? header()?.length : 0" align="center">No Data</td></tr>
+    		</tbody>
+    	</ng-template>
     </div>
     <div class="row" *ngIf="totalPage > 0">
     	<div class="col-sm-6">

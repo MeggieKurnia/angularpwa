@@ -26,6 +26,7 @@ export const routes: Routes = [
 	 		{path:'welcome', component: Profile},
 	 		{path:'menu',component:Menu, canActivate: [onlyAdminGuard]},
 	 		{path:'order',component:Order},
+	 		{path:'order/:id',component:Order},
 	 		{path:'order-detail/:id',component:OrderDetail},
 	 		{path:'dynamic/:slug/list', component: List},
 	 		{path:'dynamic/:slug/form/:type',component: Form},

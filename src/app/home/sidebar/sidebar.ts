@@ -135,7 +135,7 @@ export class Sidebar implements OnInit, AfterViewInit {
       this.srvmenu.getTransPending$().subscribe((val:any)=>{
         if(val){
           if(val.data.length > 0){
-            const f = val.data.filter((k:any) => k.status.toLowerCase() == 'pending').length;
+            const f = val.data.filter((k:any) =>  k.status == 'pending').length;
             this.countPending = f;
             this.cdf.detectChanges();
           }
@@ -187,7 +187,7 @@ export class Sidebar implements OnInit, AfterViewInit {
       data['child'].forEach((v: any,k: any)=>{
         if(a == `/dynamic${v['path']}/list`){
           ret = true;
-        }else if(v['path'] == a){
+        }else if(a.indexOf(v['path']) !== -1){
           ret = true;
         }
       })

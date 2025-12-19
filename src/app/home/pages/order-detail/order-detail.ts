@@ -58,7 +58,6 @@ export class OrderDetail implements OnInit, AfterViewInit {
       id:"cancelled",title:"Cancel"
     }
   ];
-
   calender = inject(NgbCalendar);
 
   ngOnInit(){
@@ -78,7 +77,6 @@ export class OrderDetail implements OnInit, AfterViewInit {
         }
         if(res.data){
           this.dataOrder = res.data[0];
-          console.log(this.dataOrder);
           this.dataOrder['order_items'].forEach((v:any)=>{
             this.dropdownRak.push(v.order_item_id);
             this.dropdownStatus.push(v.order_item_id);

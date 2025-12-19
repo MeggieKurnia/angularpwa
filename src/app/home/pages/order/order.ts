@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router,ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { OrderService } from './order-service';
 import { AuthServiceMenu } from '@app/auth/auth-service-menu';
@@ -19,6 +19,7 @@ export class Order implements OnInit,AfterViewInit {
   formdata!: FormGroup; 
   cd = inject(ChangeDetectorRef);
   route = inject(Router);
+  routeActive = inject(ActivatedRoute);
   isloading = signal(true);
   helper = inject(Helper);
   srv = inject(OrderService);
@@ -26,6 +27,7 @@ export class Order implements OnInit,AfterViewInit {
   loc = inject(Location);
   dataservice:any[] = [];
   dataSendEmail = '';
+  isEdit:boolean = false;
   constructor(){
     
   }
@@ -35,7 +37,22 @@ export class Order implements OnInit,AfterViewInit {
   }
 
   ngAfterViewInit(){
+    this.routeActive.paramMap.subscribe(async (param) => {
+      if(param.get("id")){
+        this.isEdit = true;
+        const num = param.get("id")!
+        this.srv.onGetByOrderNum(num).then((res:any)=>{
+          this.getService(res);
+        });
+      }else{
+        this.getService();
+      }
+    });
+  }
+
+  getService(arr?:any){
     this.srv.onGetService().then((val: any)=>{
+      console.log(arr);
       if(val.data?.length > 0){
         const s = val.data.filter((k: any)=> k.is_active == 'Y')
         .map((v: any)=>{
@@ -47,19 +64,30 @@ export class Order implements OnInit,AfterViewInit {
         this.dataservice = s;
        
       }
+      let res_pay = '';
+      if(arr?.data[0]?.payment_status){
+        const pm = arr?.data[0]?.payment_status;
+        if(pm == 'paid'){
+          res_pay = 'lunas';
+         }else if(pm == 'partial_paid'){
+          res_pay = 'sebagian';
+         }else{
+          res_pay = 'belum';
+         }
+      }
       this.formdata = this.fb.group({
-        phone:['',Validators.required],
-        name:['',Validators.required],
-        address:[''],
-        pickup_time:[''],
-        delivery_time:[''],
-        customer_id:[''],
-        type_pembayaran:[''],
-        pembayaran_sebagian:[''],
-        orders: this.fb.array(
-          [this.initOrder()]
+        phone:[arr?.data[0]?.phone,Validators.required],
+        name:[arr?.data[0]?.name,Validators.required],
+        address:[arr?.data[0]?.address],
+        pickup_time:[arr?.data[0]?.pickup_time],
+        delivery_time:[arr?.data[0]?.delivery_time],
+        customer_id:[arr?.data[0]?.customer_id],
+        type_pembayaran:[res_pay],
+        pembayaran_sebagian:[arr?.data[0].partially_paid],
+        orders: arr?.data[0].order_items ? this.fb.array(this.getOrderEdit(arr?.data[0].order_items)) : this.fb.array(
+          [this.initOrder(arr?.data[0].order_items)]
         ),
-        notes:['']
+        notes:[arr?.data[0].notes]
       });
        //this.updateAvailableServices();
       this.formdata.get('type_pembayaran')?.valueChanges.subscribe(tipe => {
@@ -81,6 +109,13 @@ export class Order implements OnInit,AfterViewInit {
         this.formdata.get("pembayaran_sebagian")?.updateValueAndValidity();
       });
       this.isloading.set(false);
+      if(this.isEdit){
+        if(res_pay){
+          setTimeout(()=>{
+            this.formdata.get('type_pembayaran')?.setValue(res_pay);
+          },100);
+        }
+      }
     });
   }
 
@@ -120,18 +155,31 @@ export class Order implements OnInit,AfterViewInit {
     return this.formdata.get('orders') as FormArray;
   }
 
-  initOrder(){
+  getOrderEdit(data:any){
+    const x = [];
+    if(data){
+      if(data.length){
+        for(let i = 0; i < data.length; i++){
+          x.push(this.initOrder(data[i]));
+        }
+      }
+    } 
+    console.log(x.value);
+    return x;
+  }
+
+  initOrder(data?:any){
     return this.fb.group({
-      service: [''],
-      item_id:[''],
-      item_name:[''],
-      delivery_time:[''],
-      pickup_time:[''],
-      unit:[''],
-      quantity:[1],
-      status:[''],
-      notes:[''],
-      price_per_unit:[''],
+      service: [data?.order_item_id],
+      item_id:[data?.order_item_id],
+      item_name:[data?.item_name],
+      delivery_time:[data?.delivery_time],
+      pickup_time:[data?.pickup_time],
+      unit:[data?.unit],
+      quantity:[data?.quantity],
+      status:[data?.status],
+      notes:[data?.notes],
+      price_per_unit:[data?.price_per_unit],
       duration:['']
     })
   }

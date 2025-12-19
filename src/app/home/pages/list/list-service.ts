@@ -13,30 +13,32 @@ export class ListService {
     if(param == 'order-list'){
       param = 'order';
     }
-    if(search){
-      param+="?search="+search;
-    }
-    if(pg != 0){
-      if(!param.includes("search")){
-        param+="?page="+pg;
-      }else{
-        param+="&page="+pg;
+    if(param == 'order'){
+      if(search){
+        param+="?search="+search;
       }
-    }
+      if(pg != 0){
+        if(!param.includes("search")){
+          param+="?page="+pg;
+        }else{
+          param+="&page="+pg;
+        }
+      }
 
-    if(status != ''){
-      if(param.substring(5,6) == '?'){
-        param+="&status="+status;
-      }else{
-        param+="?status="+status;
+      if(status != ''){
+        if(param.substring(5,6) == '?'){
+          param+="&status="+status;
+        }else{
+          param+="?status="+status;
+        }
       }
-    }
-    
-    if(!exp){
-      if(param.substring(5,6) == '?'){
-        param+="&limit="+perPage;
-      }else{
-        param+="?limit="+perPage;
+      
+      if(!exp){
+        if(param.substring(5,6) == '?'){
+          param+="&limit="+perPage;
+        }else{
+          param+="?limit="+perPage;
+        }
       }
     }
     return await firstValueFrom(this.http.get('api/listof/'+param, { withCredentials: true }));

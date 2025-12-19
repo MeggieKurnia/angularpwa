@@ -79,68 +79,27 @@ export class List implements OnInit, AfterViewInit {
           if(v['status'] == true){
             this.accessForbidden = false;
             if(v['data'] != null && v['data'].length > 0){
-              this.key = Object.keys(v['data'][0]);
-              if(slug == 'outlet'){
-                if(typeof v.hasoutlet !== 'undefined'){
-                  this.key = this.key.filter(k => !['updated_at','outlet_id','created_at'].includes(k));
-                }else{
-                  this.key = this.key.filter(k => !['outlet_code','updated_at','outlet_id','created_at'].includes(k));
-                }
-              }
-              if(slug == "customer"){
-                if(typeof v.hasoutlet !== 'undefined'){
-                  this.key = this.key.filter(k => !['outlet_id','customer_id','active_flag','created_at','updated_at','address'].includes(k));
-                }else{
-                  this.key = this.key.filter(k => !['outlet_id','outlet_code','outlet_name','customer_id','active_flag','created_at','updated_at','address'].includes(k));
-                }
-              }
-              if(slug == "rack"){
-                if(typeof v.hasoutlet !== 'undefined'){
-                  this.key = this.key.filter(k => !['rack_id'].includes(k));
-                }else{
-                  this.key = this.key.filter(k => !['rack_id','outlet_code','outlet_name'].includes(k));
-                }
-              }
-              if(slug == 'service'){
-                if(typeof v.hasoutlet !== 'undefined'){
-                  this.key = this.key.filter(k => !['service_id','outlet_id'].includes(k));
-                }else{
-                  this.key = this.key.filter(k => !['service_id','outlet_id','outlet_code','outlet_name'].includes(k));
-                }
-              }
-              if(slug == 'user'){
-                if(typeof v.hasoutlet !== 'undefined'){
-                  this.key = this.key.filter(k => ['username','outlet_id','active_flag'].includes(k));
-                }else{
-                  this.key = this.key.filter(k => ['username','active_flag'].includes(k));
-                }
-              }
-              if(slug == 'role'){
-                this.key = this.key.filter(k => !['role_id'].includes(k));
-              }
+              
+              this.setHeaderTable(v,slug!);
 
               if(slug == 'order-list'){
                 this.useSearch.set(true);
                 this.page = v['page'] == 0 ? 1 : v['page'];
                 this.totalPage = v['totalPages'];
                 this.totalRow = v['totalRows'];
-                if(typeof v.hasoutlet !== 'undefined'){
-                  this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
-                }else{
-                  this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','payment_status','method','paid_at','notes','created_by','delivery_time','adress','total_amount'].includes(k));
-                }
+                
               }else{
                 this.useSearch.set(false);
                 this.page = 0;
                 this.totalPage = 0;
                 this.totalRow = 0;
               }
-              this.header.set(this.key);
+              
               this.data.set(v['data']);
-              this.key.push("action");
+             
               
             }else{
-              this.header.set(["Data Tidak Ditemukan"]);
+              //this.header.set(["Data Tidak Ditemukan"]);
               this.data.set(null);
             }
 
@@ -190,6 +149,74 @@ export class List implements OnInit, AfterViewInit {
 
  }
 
+ setHeaderTable(v:any, slug:string){
+    this.key = Object.keys(v['data'][0]);
+    if(slug == 'outlet'){
+      if(typeof v.hasoutlet !== 'undefined'){
+        this.key = this.key.filter(k => !['updated_at','outlet_id','created_at'].includes(k));
+        //console.log(Object.keys(v['data'][0]));
+        this.header.set(['Kode Outlet', 'Nama Outlet', 'address', 'email', 'contact number',  'active flag', 'action']);
+      }else{
+        this.key = this.key.filter(k => !['outlet_code','updated_at','outlet_id','created_at'].includes(k));
+        this.header.set(['Nama Outlet','address','email','contact number','active flag','Action']);
+      }
+    }
+    if(slug == "customer"){
+      if(typeof v.hasoutlet !== 'undefined'){
+        this.key = this.key.filter(k => !['outlet_id','customer_id','active_flag','created_at','updated_at','address'].includes(k));
+        this.header.set([ "name", "phone", "email", "outlet_code", "outlet_name", "action" ]);
+      }else{
+        this.key = this.key.filter(k => !['outlet_id','outlet_code','outlet_name','customer_id','active_flag','created_at','updated_at','address'].includes(k));
+        this.header.set(['Name','phone','email','Action']);
+      }
+    }
+    if(slug == "rack"){
+      if(typeof v.hasoutlet !== 'undefined'){
+        this.key = this.key.filter(k => !['rack_id'].includes(k));
+        this.header.set([ "outlet_code", "outlet_name", "rack_code", "rack_name", "description", "is_active", "is_used", "max_load", "created_at", "updated_at",'action']);
+      }else{
+        this.key = this.key.filter(k => !['rack_id','outlet_code','outlet_name'].includes(k));
+        this.header.set(['rack_code', 'rack_name', 'description', 'is_active', 'is_used', 'max_load', 'created_at', 'updated_at','action']);
+      }
+      
+    }
+    if(slug == 'service'){
+      if(typeof v.hasoutlet !== 'undefined'){
+        this.key = this.key.filter(k => !['service_id','outlet_id'].includes(k));
+        this.header.set([ "outlet_code", "outlet_name", "service_code", "service_name", "unit", "price", "duration", "is_active", "remarks", "created_at","updated_at","action"]);
+      }else{
+        this.key = this.key.filter(k => !['service_id','outlet_id','outlet_code','outlet_name'].includes(k));
+        this.header.set(['service_code', 'service_name', 'unit', 'price', 'duration', 'is_active', 'remarks', 'created_at', 'updated_at','action']);
+      }
+      
+    }
+    if(slug == 'user'){
+      if(typeof v.hasoutlet !== 'undefined'){
+        this.key = this.key.filter(k => ['username','outlet_id','active_flag'].includes(k));
+        this.header.set(["outlet_id", "username", "active_flag",'action']);
+      }else{
+        this.key = this.key.filter(k => ['username','active_flag'].includes(k));
+        this.header.set(['username', 'active_flag','action'])
+      }
+      
+    }
+    if(slug == 'role'){
+      this.key = this.key.filter(k => !['role_id','created_at','updated_at','menu'].includes(k));
+      this.header.set([ "role_name", "description", "is_active", "action"]);
+      
+    }
+    if(slug == 'order-list'){
+      if(typeof v.hasoutlet !== 'undefined'){
+        this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id'].includes(k));
+        this.header.set(["order_number", "outlet_code", "outlet_name", "name", "phone", "adress", "email", "status", "pickup_time", "delivery_time","total_amount","paid","partially_paid","payment_status","method","paid_at","notes","created_by","action"])
+      }else{
+        this.key = this.key.filter(k => !['order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','method','paid_at','delivery_time','adress','total_amount'].includes(k));
+        this.header.set(['order_number', 'name', 'phone', 'status', 'pickup_time','paid', 'partially_paid','payment_status','notes','created_by','action']);
+      }
+    }
+    this.key.push('action');
+ }
+
  titleList(){
   if(!this.accessForbidden) return this.title()! == 'order-list' ? 'List Order' : `List of ${this.ucTitle()}`;
   return '';
@@ -224,6 +251,11 @@ export class List implements OnInit, AfterViewInit {
       if(this.srvmenu.cekAuthAction('order',"read")){
         act.action.push("detail");
       }
+      if(this.srvmenu.cekAuthAction(this.title()!,"update")){
+        if(arr?.status?.toLowerCase() == 'pending'){
+          act.action.push("edit");
+        }
+      }
       return act;
     }
     
@@ -254,6 +286,7 @@ export class List implements OnInit, AfterViewInit {
   if(this.title() == 'order-list'){
     const v = arr[kys];
     if(kys == 'status'){
+      if(!v) return '-';
       if(v.toLowerCase() == 'cancelled'){
         return '<span class="badge bg-label-danger me-1">'+this.helper.ucfirst(v)+'</span>';
       }else{
@@ -351,6 +384,8 @@ export class List implements OnInit, AfterViewInit {
     }else if(event.type == 'edit'){
       if(slug == 'role'){
         this.router.navigate([`role/create/${id}`]);
+      }else if(slug == 'order-list'){
+        this.router.navigate([`order/${id}`]);
       }else{
         this.router.navigate([`dynamic/${slug}/form/edit/${id}`]);
       }
@@ -387,6 +422,8 @@ export class List implements OnInit, AfterViewInit {
       this.page = v['page'] == 0 ? 1 : v['page'];
       this.totalPage = v['totalPages'];
       this.loadingtable.set(false);
+      this.totalRow = v['totalRows'];
+     
     });
   
  }
@@ -462,7 +499,7 @@ export class List implements OnInit, AfterViewInit {
   exportData(){
     const slug = this.title()!;
     this.loadingexport.set(true);
-    this.service.onGetList(slug, this.txtsearch,0,10,true).then((v: any)=> {
+    this.service.onGetList(slug, this.txtsearch,0,10,true,this.statusx).then((v: any)=> {
       if(v['data']){
         const res = v['data'].map((val: any) => ({
           'Order Number': val.order_number,
@@ -473,9 +510,10 @@ export class List implements OnInit, AfterViewInit {
           'Total Amount': val.total_amount,
           'Payment Status': val.payment_status,
           'Method': val.method,
+          'Status':val.status?.toLowerCase(),
           'Note': val.notes,
           'Created By': val.created_by,
-          'Total Item': val.order_items.length
+          'Total Item': val.order_items?.length
         }));
 
         // Buat worksheet dari data
