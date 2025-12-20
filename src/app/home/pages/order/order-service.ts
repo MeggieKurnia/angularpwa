@@ -27,7 +27,7 @@ export class OrderService {
     return await firstValueFrom(this.http.post("/api/search/"+type,{v:val},httpOptions));
   }
 
-  async onSubmitOrder(body: any){
+  async onSubmitOrder(body: any,edit:boolean){
     try{
       const httpOptions = {
         headers: new HttpHeaders({
@@ -35,7 +35,9 @@ export class OrderService {
         }),
         withCredentials:true
       };
-      return await firstValueFrom(this.http.post("/api/form-order-create",body,httpOptions));
+      let u = '/api/form-order-create';
+      if(edit) u = '/api/form-order-update';
+      return await firstValueFrom(this.http.post(u,body,httpOptions));
     }catch(er){
       console.log(er);
       return false;

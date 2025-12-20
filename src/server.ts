@@ -100,7 +100,11 @@ app.post('/api/:type', async (req, res) => {
           method = "PUT";
         }
       }else if(ex[1] == 'order'){
-        url = "order/create";
+        if(ex[2] == 'create') url = "order/create";
+        if(ex[2] == 'update'){
+          url = "order/update/"+req.body['order_number'];
+          method = 'PUT';
+        }
         delete req.body['outlet_id'];
         req.body['created_by'] = decodedPayload['username'];
         req.body['customer_id'] = req.body['customer_id'] == '' ? null : req.body['customer_id'];

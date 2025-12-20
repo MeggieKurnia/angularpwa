@@ -28,6 +28,7 @@ export class Order implements OnInit,AfterViewInit {
   dataservice:any[] = [];
   dataSendEmail = '';
   isEdit:boolean = false;
+  orderNum:string = '';
   constructor(){
     
   }
@@ -41,6 +42,7 @@ export class Order implements OnInit,AfterViewInit {
       if(param.get("id")){
         this.isEdit = true;
         const num = param.get("id")!
+        this.orderNum = num;
         this.srv.onGetByOrderNum(num).then((res:any)=>{
           this.getService(res);
         });
@@ -52,7 +54,6 @@ export class Order implements OnInit,AfterViewInit {
 
   getService(arr?:any){
     this.srv.onGetService().then((val: any)=>{
-      console.log(arr);
       if(val.data?.length > 0){
         const s = val.data.filter((k: any)=> k.is_active == 'Y')
         .map((v: any)=>{
@@ -169,8 +170,7 @@ export class Order implements OnInit,AfterViewInit {
 
   initOrder(data?:any){
     return this.fb.group({
-      service: [data?.order_item_id],
-      item_id:[data?.order_item_id],
+      item_id:[data?.service_id],
       item_name:[data?.item_name],
       delivery_time:[data?.delivery_time],
       pickup_time:[data?.pickup_time],
@@ -178,7 +178,7 @@ export class Order implements OnInit,AfterViewInit {
       quantity:[data?.quantity],
       status:[data?.status],
       notes:[data?.notes],
-      price_per_unit:[data?.price_per_unit],
+      price_per_unit:[data?.price_per_unit ?? ''],
       duration:['']
     })
   }
@@ -197,28 +197,29 @@ export class Order implements OnInit,AfterViewInit {
 
   async changeService(val: any,i: any){
     const value = val.target.value;
-    const fnd = this.orders.controls.find((d:any)=>{
-      return d.get("item_id")?.value == value;
-    });
-    if(typeof fnd !== 'undefined'){
-      this.orders.at(i).patchValue({
-          item_id:'',
-          item_name:'',
-          price_per_unit:'',
-          unit:'',
-          status:'pending',
-          delivery_time:this.formatDateTime(new Date()),
-          pickup_time:'',
-          quantity:1,
-          notes:'',
-          duration:'',
-          service:''
-      });
-      this.cd.detectChanges();
+    // const fnd = this.orders.controls.find((d:any)=>{
+    //   return d.get("item_id")?.value == value;
+    // });
+    // console.log(fnd?.value.item_id,fnd?.value);
+    // if(typeof fnd !== 'undefined'){
+    //   this.orders.at(i).patchValue({
+    //       item_id:'',
+    //       item_name:'',
+    //       price_per_unit:'',
+    //       unit:'',
+    //       status:'pending',
+    //       delivery_time:this.formatDateTime(new Date()),
+    //       pickup_time:'',
+    //       quantity:1,
+    //       notes:'',
+    //       duration:'',
+    //       service:''
+    //   });
+    //   this.cd.detectChanges();
       
-      alert(`${fnd.get("item_name")?.value} Sudah dipilih, harap pilih service lain`);
-      return;
-    }
+    //   alert(`${fnd.get("item_name")?.value} Sudah dipilih, harap pilih service lain`);
+    //   return;
+    // }
     const txt = val.target.options[val.target.selectedIndex].text;
     if(value){
       const req: any = await this.srv.onGetChange(value);
@@ -309,7 +310,7 @@ export class Order implements OnInit,AfterViewInit {
       }
      const allOrders = this.formdata.get('orders')?.value || [];
      if(allOrders[0]['service'] != ""){
-       let filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
+       let filteredOrders = allOrders.filter((order: any) => order.item_id && order.item_id !== '');
        const h = Math.max(...filteredOrders.map((item: any) => item.duration));
        this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + h * 24 * 60 * 60 * 1000));
        this.formdata.value['delivery_time'] = this.formatDateTime(new Date());
@@ -336,10 +337,14 @@ export class Order implements OnInit,AfterViewInit {
         method:pay_method != 'belum' ? 'cash' : '-',
         email:this.dataSendEmail
        };
+       if(this.isEdit && this.orderNum){
+        res.order_number = this.orderNum;
+       }
+       //console.log(res); return;
        delete res.type_pembayaran;
        delete res.pembayaran_sebagian;
        delete res.orders;
-       const request:any = await this.srv.onSubmitOrder(res);
+       const request:any = await this.srv.onSubmitOrder(res,this.isEdit);
        this.formdata.reset();
        this.orders.clear();
        this.addItem();
@@ -368,6 +373,12 @@ export class Order implements OnInit,AfterViewInit {
     //return this.orders.at(i).get("service")?.value == '';
   }
 
+  dataServiceSelected(id:any){
+    const x = this.orders.value.find((d:any)=>parseInt(d.item_id) == parseInt(id));
+    if(x) return true;
+    return false;
+  }
+
   deleteRow(i:any){
     this.orders.removeAt(i);
     if(this.orders.value.length == 0){
@@ -388,7 +399,7 @@ export class Order implements OnInit,AfterViewInit {
 
   getAvailAdd(){
     if(this.orders.length){
-    const x = this.orders.at(-1).get("service")?.value;
+    const x = this.orders.at(-1).get("item_id")?.value;
     if(!x) return false;
     return true;
     }
