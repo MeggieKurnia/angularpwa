@@ -163,8 +163,7 @@ export class Order implements OnInit,AfterViewInit {
           x.push(this.initOrder(data[i]));
         }
       }
-    } 
-    console.log(x.value);
+    }
     return x;
   }
 
@@ -310,10 +309,11 @@ export class Order implements OnInit,AfterViewInit {
       }
      const allOrders = this.formdata.get('orders')?.value || [];
      if(allOrders[0]['service'] != ""){
-       const filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
+       let filteredOrders = allOrders.filter((order: any) => order.service && order.service !== '');
        const h = Math.max(...filteredOrders.map((item: any) => item.duration));
        this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + h * 24 * 60 * 60 * 1000));
        this.formdata.value['delivery_time'] = this.formatDateTime(new Date());
+       filteredOrders = filteredOrders.map((d:any)=>({...d,service_id:d.item_id}));
        filteredOrders.forEach((i: any)=>{
           ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
        });

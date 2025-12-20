@@ -220,7 +220,10 @@ export class Sidebar implements OnInit, AfterViewInit {
       return 'bx-store';
     }else if(x.includes('rak')){
       return 'bx-cabinet';
+    }else if(x.includes('role')){
+      return 'bx-lock-open-alt';
     }
+
     return "bx-right-indent";
   }
 }

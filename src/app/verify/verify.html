@@ -62,7 +62,9 @@
                 <td>{{l.status}}</td>
                 <td>{{l.payment_status}}</td>
                 <td>{{helper.formatRupiah(l.total_amount)}}</td>
-                <td><button class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button></td>
+                <td><button *ngIf="l.status == 'done'" class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button>
+                  <p *ngIf="l.status !='done'">-</p>
+                </td>
               </tr>
             </tbody>
         </table>

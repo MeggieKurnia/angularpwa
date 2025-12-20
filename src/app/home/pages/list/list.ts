@@ -70,6 +70,7 @@ export class List implements OnInit, AfterViewInit {
       this.data.set(null);
       this.useCreate.set(true);
       const slug = params.get("slug")!;
+      this.statusx = params.get("status")!;
       this.loading.set(true);
       setTimeout(()=>{
         this.service.onGetList(slug!,null,0,this.itemPerpage,false,this.statusx).then((v: any)=> {
