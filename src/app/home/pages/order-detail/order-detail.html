@@ -42,6 +42,13 @@
 					</tr>
 				<tr>
 					<tr>
+						<th class="p-0">Paid</th>
+						<th class="p-0">:</th>
+						<th class="fw-bold">{{helper.formatRupiah(dataOrder.paid)}}</th>
+					</tr>
+				<tr>
+				<tr>
+					<tr>
 						<th class="p-0">Paid At</th>
 						<th class="p-0">:</th>
 						<th class="fw-bold">{{helper.dateFormat(dataOrder.paid_at)}}</th>
@@ -101,6 +108,14 @@
 						</tr>
 					</tbody>
 				</table>
+			</div>
+			<div class="mb-4 mt-3" *ngIf="['washing','pending'].includes(dataOrder.status?.toString().toLowerCase())">
+				<label>Paid</label>
+				<input type="text" formControlname="repayment" readonly [value]="helper.formatRupiah(dataOrder.paid)" name="repayment" class="form-control">
+			</div>
+			<div class="mb-4 mt-3" *ngIf="['washing','pending'].includes(dataOrder.status?.toString().toLowerCase())">
+				<label>Repayment</label>
+				<input type="text" (blur)="onRepayment($event)" [value]="repayment" (keyup)="onlyNumber($event)" name="repayment" class="form-control">
 			</div>
 			<div class="dropdown" style="margin-top:30px;">
 			  <button [class]="['btn',isDoneAll() ? 'btn-danger':'btn-info']" type="button" (click)="submitEdit()" *ngIf="showOrderSubmit()">
@@ -163,9 +178,13 @@
 		  			<label>Payment Status</label>
 		  			<input type="text" class="form-control" readonly name="ps" [value]="dataOrder.payment_status">
 		  		</div>
+		  		<div class="mb-4" *ngIf="dataOrder.payment_status?.toLowerCase() == 'partial paid'">
+		  			<label>Paid</label>
+		  			<input type="text" class="form-control" readonly name="ps" [value]="helper.formatRupiah(dataOrder.paid)">
+		  		</div>
 		  		<div class="mb-4" *ngIf="dataOrder.payment_status != 'paid'">
 		  			<label>Partially Paid</label>
-		  			<input type="text" class="form-control" readonly name="ps" [value]="helper.formatRupiah(dataOrder.partially_paid)">
+		  			<input type="text" class="form-control" readonly name="ps" [value]="paid()">
 		  		</div>
 			    <div class="mb-4">
 	       		<label>Delivery Time</label>
@@ -203,7 +222,7 @@
 											    Set To Delivered
 											  </label>
 											</div>
-		      						<p *ngIf="!ordpopup.checked"><span class="badge bg-label-danger">Cancelled</span></p>
+		      						<p *ngIf="!ordpopup.checked"><span class="badge bg-label-danger">{{ordpopup.status}}</span></p>
 		      				</td>
 		      			</tr>
 		      		</tbody>

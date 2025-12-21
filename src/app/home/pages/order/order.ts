@@ -70,7 +70,7 @@ export class Order implements OnInit,AfterViewInit {
         const pm = arr?.data[0]?.payment_status?.toLowerCase();
         if(pm == 'paid'){
           res_pay = 'lunas';
-         }else if(pm == 'partial_paid'){
+         }else if(pm == 'partial paid'){
           res_pay = 'sebagian';
          }else{
           res_pay = 'belum';
@@ -84,7 +84,7 @@ export class Order implements OnInit,AfterViewInit {
         delivery_time:[arr?.data[0]?.delivery_time],
         customer_id:[arr?.data[0]?.customer_id],
         type_pembayaran:[res_pay],
-        pembayaran_sebagian:[arr?.data[0].partially_paid],
+        pembayaran_sebagian:[arr?.data[0].paid],
         orders: arr?.data[0].order_items ? this.fb.array(this.getOrderEdit(arr?.data[0].order_items)) : this.fb.array(
           [this.initOrder(arr?.data[0].order_items)]
         ),
@@ -114,6 +114,7 @@ export class Order implements OnInit,AfterViewInit {
         if(res_pay){
           setTimeout(()=>{
             this.formdata.get('type_pembayaran')?.setValue(res_pay);
+            this.formdata.get('pembayaran_sebagian')?.setValue(this.helper.formatRupiah(arr?.data[0].paid));
           },100);
         }
       }

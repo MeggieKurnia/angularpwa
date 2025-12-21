@@ -18,6 +18,7 @@ export class Verify {
   listdata: any[] = [];
   helper = inject(Helper);
   detaildata:{ [key: string]: any, order_items:any[] } = {order_items: []};
+  tab = signal('listing');
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
@@ -47,6 +48,10 @@ export class Verify {
       this.detaildata = x;
       this.base64.set(req.base64);
       this.state.set('verify_ok');
+  }
+
+  changeTab(val:string){
+    this.tab.set(val);
   }
 
   toList(){

@@ -43,36 +43,52 @@
     <div class="col-lg-8">
       <div class="card">
         <div class="card-body">
+          <ul class="nav nav-tabs nav-pills nav-fill justify-content-center">
+            <li class="nav-item">
+              <a [ngClass]="['nav-link',tab() == 'listing' ? 'active' : '']" href="javascript:void(0)" (click)="changeTab('listing')">Listing Order</a>
+            </li>
+            <li class="nav-item">
+              <a [ngClass]="['nav-link',tab() == 'order' ? 'active' : '']" href="javascript:void(0)" (click)="changeTab('order')">Create Order</a>
+            </li>
+          </ul>
           
-          <h5 class="m-3">List Order</h5>
-          <div class="row">
-          <div class="col-sm-12">
-            <div class="table table-responsive">
-              <table class="table table-success table-striped  mx-auto w-auto">
-                  <thead>
-                  <tr>
-                    <th>Order Number</th>
-                    <th>Status</th>
-                    <th>Payment Status</th>
-                    <th>Amount</th>
-                    <th>Action</th>
-                  </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let l of listdata;" [class]="l.status == 'done' ? 'table-secondary' : ''">
-                      <td>{{l.order_number}}</td>
-                      <td><span [ngClass]="['badge',l.status == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{l.status}}</span></td>
-                      <td>{{l.payment_status}}</td>
-                      <td>{{helper.formatRupiah(l.total_amount)}}</td>
-                      <td><button *ngIf="l.status == 'done'" class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button>
-                        <p *ngIf="l.status !='done'">-</p>
-                      </td>
-                    </tr>
-                  </tbody>
-              </table>
+          <div class="tab-pane" *ngIf="tab() == 'listing'" role="tabpanel">
+            <h5 class="m-3">List Order</h5>
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="table table-responsive">
+                  <table class="table table-success table-striped  mx-auto w-auto">
+                      <thead>
+                      <tr>
+                        <th>Order Number</th>
+                        <th>Status</th>
+                        <th>Payment Status</th>
+                        <th>Total Amount</th>
+                        <th>Paid</th>
+                        <th>Action</th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let l of listdata;" [class]="l.status == 'done' ? 'table-secondary' : ''">
+                          <td>{{l.order_number}}</td>
+                          <td><span [ngClass]="['badge',l.status == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{l.status}}</span></td>
+                          <td><span class="badge bg-label-primary"> {{l.payment_status?.toString()?.replaceAll("_"," ")}}</span></td>
+                          <td>{{helper.formatRupiah(l.total_amount)}}</td>
+                          <td>{{helper.formatRupiah(l.paid)}}</td>
+                          <td><button *ngIf="l.status == 'done'" class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button>
+                            <p *ngIf="l.status !='done'">-</p>
+                          </td>
+                        </tr>
+                      </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+
+          <div class="tab-pane" *ngIf="tab() == 'order'" role="tabpanel">
+            Konten Order
+          </div>
         </div>
       </div>
     </div>

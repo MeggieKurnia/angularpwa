@@ -211,8 +211,8 @@ export class List implements OnInit, AfterViewInit {
         this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id'].includes(k));
         this.header.set(["order_number", "outlet_code", "outlet_name", "name", "phone", "adress", "email", "status", "pickup_time", "delivery_time","total_amount","paid","partially_paid","payment_status","method","paid_at","notes","created_by","action"])
       }else{
-        this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','method','paid_at','delivery_time','adress','total_amount'].includes(k));
-        this.header.set(['order_number', 'name', 'phone', 'status', 'pickup_time','paid', 'partially_paid','payment_status','notes','created_by','action']);
+        this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','method','paid_at','delivery_time','adress'].includes(k));
+        this.header.set(['order_number', 'name', 'phone', 'status', 'pickup_time','Total Amount','paid', 'partially_paid','payment_status','notes','created_by','action']);
       }
     }
     this.key.push('action');
@@ -293,6 +293,9 @@ export class List implements OnInit, AfterViewInit {
       }else{
         return '<span class="badge bg-label-primary me-1">'+this.helper.ucfirst(v)+'</span>';
       }
+    }
+    if(['total_amount','paid','partially_paid'].includes(kys)){
+      return this.helper.formatRupiah(v);
     }
   }
   if(this.title() == 'menu'){
