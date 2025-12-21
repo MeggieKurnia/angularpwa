@@ -17,6 +17,7 @@ export class Verify {
   service = inject(VerifyService);
   listdata: any[] = [];
   helper = inject(Helper);
+  detaildata:{ [key: string]: any, order_items:any[] } = {order_items: []};
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
@@ -42,6 +43,8 @@ export class Verify {
 
   async barcode(id:any){
       const req: any = await this.service.onGetDataBarcode(id);
+      const x = this.listdata.find((v:any)=>v.order_number == id);
+      this.detaildata = x;
       this.base64.set(req.base64);
       this.state.set('verify_ok');
   }

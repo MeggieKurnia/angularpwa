@@ -77,13 +77,14 @@ export class OrderDetail implements OnInit, AfterViewInit {
         }
         if(res.data){
           this.dataOrder = res.data[0];
-          this.dataOrder['order_items'].forEach((v:any)=>{
-            this.dropdownRak.push(v.order_item_id);
-            this.dropdownStatus.push(v.order_item_id);
-            this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id});
-            this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
-          });
-          console.log(this.dataSelected);
+          if(this.dataOrder['order_items'] != null){
+            this.dataOrder['order_items'].forEach((v:any)=>{
+              this.dropdownRak.push(v.order_item_id);
+              this.dropdownStatus.push(v.order_item_id);
+              this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id});
+              this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
+            });
+          }
         }
         this.isloading.set(false);
         this.cdr.detectChanges();

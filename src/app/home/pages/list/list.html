@@ -15,7 +15,7 @@
     	<div class="col-sm-6" *ngIf="useSearch()">
     		<div class="float-end">
     			<div class="input-group">
-    				<input type="text" class="form-control" [(ngModel)]="txtsearch" placeholder="Search...">
+    				<input type="text" class="form-control" (keyup.enter)="searchData()" [(ngModel)]="txtsearch" placeholder="Search...">
     				<input
     						style="background-color: transparent;"
 						    class="form-control"

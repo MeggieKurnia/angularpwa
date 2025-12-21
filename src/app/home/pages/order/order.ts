@@ -67,7 +67,7 @@ export class Order implements OnInit,AfterViewInit {
       }
       let res_pay = '';
       if(arr?.data[0]?.payment_status){
-        const pm = arr?.data[0]?.payment_status;
+        const pm = arr?.data[0]?.payment_status?.toLowerCase();
         if(pm == 'paid'){
           res_pay = 'lunas';
          }else if(pm == 'partial_paid'){
@@ -335,7 +335,8 @@ export class Order implements OnInit,AfterViewInit {
         amount:parseInt(res_amount),
         payment_status:res_payment,
         method:pay_method != 'belum' ? 'cash' : '-',
-        email:this.dataSendEmail
+        email:this.dataSendEmail,
+        is_online:'N'
        };
        if(this.isEdit && this.orderNum){
         res.order_number = this.orderNum;
