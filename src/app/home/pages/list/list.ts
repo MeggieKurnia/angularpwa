@@ -193,8 +193,8 @@ export class List implements OnInit, AfterViewInit {
     }
     if(slug == 'user'){
       if(typeof v.hasoutlet !== 'undefined'){
-        this.key = this.key.filter(k => ['username','outlet_id','active_flag'].includes(k));
-        this.header.set(["outlet_id", "username", "active_flag",'action']);
+        this.key = this.key.filter(k => ['outlet_name','outlet_code','username','active_flag'].includes(k));
+        this.header.set(["outlet_name", "outlet_code","username", "active_flag",'action']);
       }else{
         this.key = this.key.filter(k => ['username','active_flag'].includes(k));
         this.header.set(['username', 'active_flag','action'])
@@ -570,4 +570,5 @@ export class List implements OnInit, AfterViewInit {
     this.itemPerpage = parseInt(d);
     this.searchData();
   }
+
 }

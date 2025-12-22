@@ -95,14 +95,14 @@
 		</div>
     <div class="table table-responsive text-nowrap" *ngIf="!loading() && !loadingtable()" style="margin-top: 30px;">
     	
-    	<table class="table table-striped">
+    	<table class="table">
     		<thead class="table-dark">
 	    		<tr>
 	    			<th *ngFor="let h of header()">{{callbackHeader(h)}}</th>
 	    		</tr>
     		</thead>
     		<tbody class="table-border-bottom-0" *ngIf="data() != null; else noData">
-	    		<tr *ngFor="let d of data() let i = index" [class]="d?.status == 'pending' ? 'bg-danger' : ''">
+	    		<tr *ngFor="let d of data() let i = index" [class]="d?.status?.toString().toLowerCase() == 'pending' ? 'bg-danger' : ''">
 	    				<td *ngFor="let x of key;">
 	    					<span *ngIf="x != 'action'" [innerHTML]="callbackRender(d,x)"></span>
 

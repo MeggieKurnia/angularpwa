@@ -22,7 +22,7 @@
 			  </select>
 
 			  <!-- TEXT,PASSWORD, DATE -->
-			  <input *ngIf="['text','password','date','number'].includes(f.type)" [type]="f.type != 'password' ? 'text' : f.type" class="form-control" placeholder="" [formControlName]="f.key" />
+			  <input *ngIf="['text','password','date','number'].includes(f.type)" [type]="f.type != 'password' ? 'text' : f.type" class="form-control" placeholder="" [formControlName]="f.key" [readonly]="setDisabled(f.key)" />
 
 			  <!-- TEXTAREA -->
 			  <textarea *ngIf="f.type == 'textarea'" class="form-control" [formControlName]="f.key"></textarea>

@@ -73,6 +73,7 @@ app.post('/api/:type', async (req, res) => {
           url = "user/update/"+req.body['id'];
           req.body['role_id'] = parseInt(req.body['role_id']);
           delete req.body['id'];
+          delete req.body['username'];
           method = "PUT";
         }
       }else if(ex[1] == 'service'){

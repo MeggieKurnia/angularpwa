@@ -203,5 +203,12 @@ export class Form implements OnInit, AfterViewInit {
     this.router.navigate([path]);
   }
 
+  setDisabled(k:any){
+    if(k == 'username'){
+      return true;
+    }
+    return false;
+  }
+
 
 }
