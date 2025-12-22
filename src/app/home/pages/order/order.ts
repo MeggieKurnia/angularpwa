@@ -164,7 +164,7 @@ export class Order implements OnInit,AfterViewInit {
         }
       }
     } 
-    console.log(x.value);
+    console.log(x.);
     return x;
   }
 
