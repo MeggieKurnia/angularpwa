@@ -102,7 +102,7 @@
 	    		</tr>
     		</thead>
     		<tbody class="table-border-bottom-0" *ngIf="data() != null; else noData">
-	    		<tr *ngFor="let d of data() let i = index">
+	    		<tr *ngFor="let d of data() let i = index" [class]="d?.status == 'pending' ? 'bg-danger' : ''">
 	    				<td *ngFor="let x of key;">
 	    					<span *ngIf="x != 'action'" [innerHTML]="callbackRender(d,x)"></span>
 

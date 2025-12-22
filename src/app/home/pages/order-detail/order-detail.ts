@@ -61,6 +61,7 @@ export class OrderDetail implements OnInit, AfterViewInit {
   calender = inject(NgbCalendar);
   paid:any = signal(null);
   repayment:any = '';
+  sbayar:boolean = false;
   ngOnInit(){
     this.datenow = this.minDate;
   }
@@ -179,7 +180,19 @@ export class OrderDetail implements OnInit, AfterViewInit {
 
   updateData(done:boolean = false){
     if(done){
-      this.setDone();
+      if(this.dataOrder.payment_status?.toString().toLowerCase() == 'partial paid' && this.dataOrder.partially_paid > 0){
+        if(this.sbayar){
+          const c = confirm('Are you sure?');
+          if(!c) return;
+          this.setDone();
+        }else{
+          alert('Please check sudah bayar');
+        }
+      }else{
+        const crm = confirm('Are you sure?');
+        if(!crm) return;
+        this.setDone();
+      }
     }else{
       const curr = this.currStatus.find((c:any)=>c.ordId == this.popupId);
       if(curr){
@@ -234,6 +247,8 @@ export class OrderDetail implements OnInit, AfterViewInit {
     if(this.dataOrder.status.toLowerCase() == 'done'){
       this.openPopupDone();
     }else{
+      const c = confirm('Are you sure ?');
+      if(!c) return;
       let repay = 0;
       if(this.repayment){
         repay = parseInt(this.repayment.toString().replaceAll("Rp","").replaceAll(".","").replaceAll(" ",""));
@@ -255,7 +270,9 @@ export class OrderDetail implements OnInit, AfterViewInit {
       if(req.status == true){
         this.srvmenu.onGetTransPending();
         alert("Update Successfully");
-        this.router.navigate([`dynamic/order-list/list`]);
+        //this.router.navigate([`dynamic/order-list/list`]);
+        //this.router.navigate([`order-detail/${this.dataOrder.order_number}`]);
+        window.location.reload();
       }else{
         alert("Update Failed With Status Code "+req.code);
       }
@@ -354,7 +371,7 @@ export class OrderDetail implements OnInit, AfterViewInit {
         if(cek.use_delivery){
           return {...g,status:'delivered'};
         }else{
-          return {...g,status:'done'};
+          return {...g,status:g.status};
         }
       }
       return g;
@@ -374,7 +391,9 @@ export class OrderDetail implements OnInit, AfterViewInit {
       bootstrap.Modal.getInstance(modalEl)?.hide();
       if(req.status == true){
         alert("Update Successfully");
-        this.router.navigate([`dynamic/order-list/list`]);
+        //this.router.navigate([`dynamic/order-list/list`]);
+        //this.router.navigate([`order-detail/${this.dataOrder.order_number}`]);
+        window.location.reload();
       }else{
         alert("Update Failed With Status Code "+req.code);
       }
@@ -402,6 +421,16 @@ export class OrderDetail implements OnInit, AfterViewInit {
       }
     }
     return x;
+  }
+
+  sudhBayar(){
+    return this.sbayar;
+  }
+
+  xbayar(e:any){
+    const ck = e.target;
+    console.log(ck.checked);
+    this.sbayar = ck.checked;
   }
 
 }

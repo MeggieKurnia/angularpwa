@@ -1,3 +1,3 @@
 @for (x of data?.['action']; track $index) {
-  <button [ngClass]="'btn btn-' + (config[x]['color'])+ ' rounded-pill'" (click)="act(x)" style="margin-right: 3px;">{{config[x]['txt']}}</button>
+  <button [ngClass]="'btn btn-' + (callbackClass(x))+ ' rounded-pill'" (click)="act(x)" style="margin-right: 3px;">{{config[x]['txt'] == 'Process' && ['delivered','cancelled'].includes(data?.['data']?.status) ? "Detail" : config[x]['txt']}}</button>
 }

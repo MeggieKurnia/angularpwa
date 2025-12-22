@@ -183,7 +183,12 @@
 		  			<input type="text" class="form-control" readonly name="ps" [value]="helper.formatRupiah(dataOrder.paid)">
 		  		</div>
 		  		<div class="mb-4" *ngIf="dataOrder.payment_status != 'paid'">
-		  			<label>Partially Paid</label>
+		  			<label>Partially Paid</label>&nbsp;<div class="form-check" *ngIf="dataOrder.payment_status?.toString().toLowerCase() == 'partial paid' && dataOrder.partially_paid > 0">
+						  <input class="form-check-input" (change)="xbayar($event)" [checked]="sudhBayar()" type="checkbox" value="" id="defaultCheck1">
+						  <label class="form-check-label" for="defaultCheck1">
+						    Sudah Bayar ?
+						  </label>
+						</div>
 		  			<input type="text" class="form-control" readonly name="ps" [value]="paid()">
 		  		</div>
 			    <div class="mb-4">
@@ -237,7 +242,7 @@
 
 	      <div class="modal-footer">
 	        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-	        <button class="btn btn-primary" [disabled]="deliveryValidate()"  type="button" (click)="updateData(true)">Update </button>
+	        <button class="btn btn-primary" [disabled]="deliveryValidate() && sudhBayar() == true"  type="button" (click)="updateData(true)">Update </button>
 	      </div>
     </div>
   </div>

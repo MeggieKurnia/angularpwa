@@ -323,6 +323,13 @@ export class Order implements OnInit,AfterViewInit {
       alert("Please Check Your Form");
       return;
      }
+     if(this.formdata.value?.type_pembayaran == 'sebagian'){
+      const ps = parseInt(this.formdata.value?.pembayaran_sebagian?.toString().replaceAll("Rp","").replaceAll(".","").replaceAll(" ",""));
+      if(ps > this.getTotalAmount()){
+        alert("Pembayaran harus lebih kecil");
+        return;
+      }
+     }
      if(open){
         this.openPopup();
         return;

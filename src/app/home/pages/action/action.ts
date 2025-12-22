@@ -32,6 +32,7 @@ export class Action implements OnInit{
 
 
   ngOnInit(){
+
   }
 
   act(type: string){
@@ -45,6 +46,13 @@ export class Action implements OnInit{
       const data = this.data?.['data'];
       this.handlerAct.emit({type:type,data:data})
     }
+  }
+
+  callbackClass(c:any){
+    if(this.config[c]['txt'] == 'Process' && ['delivered','cancelled'].includes(this.data?.['data']?.status)){
+      return 'warning';
+    }
+    return this.config[c]['color'];
   }
 
 }

@@ -207,13 +207,19 @@ export class List implements OnInit, AfterViewInit {
       
     }
     if(slug == 'order-list'){
+
       if(typeof v.hasoutlet !== 'undefined'){
-        this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id'].includes(k));
-        this.header.set(["order_number", "outlet_code", "outlet_name", "name", "phone", "adress", "email", "status", "pickup_time", "delivery_time","total_amount","paid","partially_paid","payment_status","method","paid_at","notes","created_by","action"])
+        //this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id'].includes(k));
+        // this.key = ['order_number','outlet_code','outlet_name', 'name', 'phone', 'status', 'total_amount', 'paid', 'partially_paid', 'payment_status', 'notes', 'created_by','pickup_time'];
+        // this.header.set(["order_number", "outlet_code", "outlet_name", "name", "phone","status", "adress", "email", "status", "pickup_time", "delivery_time","total_amount","paid","partially_paid","payment_status","method","paid_at","notes","created_by","action"])
+        this.key = ["outlet_code","outlet_name",'order_number', 'name', 'phone', 'status', 'total_amount', 'paid', 'partially_paid', 'payment_status', 'notes', 'created_by','pickup_time'];
+        this.header.set(["outlet_code","outlet_name",'order_number', 'name', 'phone', 'status','Total Amount','paid', 'partially_paid','payment_status','notes','created_by','pickup_time','action']);
       }else{
-        this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','method','paid_at','delivery_time','adress'].includes(k));
-        this.header.set(['order_number', 'name', 'phone', 'status', 'pickup_time','Total Amount','paid', 'partially_paid','payment_status','notes','created_by','action']);
+        //this.key = this.key.filter(k => !['is_online','order_items','order_id','outlet_id','customer_id','outlet_code','email','outlet_name','method','paid_at','delivery_time','adress'].includes(k));
+        this.key = ['order_number', 'name', 'phone', 'status', 'total_amount', 'paid', 'partially_paid', 'payment_status', 'notes', 'created_by','pickup_time'];
+        this.header.set(['order_number', 'name', 'phone', 'status','Total Amount','paid', 'partially_paid','payment_status','notes','created_by','pickup_time','action']);
       }
+      
     }
     this.key.push('action');
  }
@@ -241,7 +247,6 @@ export class List implements OnInit, AfterViewInit {
  }
 
  callbackRender(arr:any, kys: string){
-
   if(kys == 'action'){
     let act:{data:any,action:string[]} = {data:arr,action:[]};
     if(this.title() == 'user'){
