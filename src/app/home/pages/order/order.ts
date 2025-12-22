@@ -338,15 +338,17 @@ export class Order implements OnInit,AfterViewInit {
           ["item_id","service","duration"].forEach((d: any)=> delete i[d]);
        });
        const amount = this.formdata.get("pembayaran_sebagian")?.value;
-       const res_amount = amount.replaceAll("Rp","").replaceAll(".","").trim();
+       let res_amount = amount.replaceAll("Rp","").replaceAll(".","").trim();
        const pay_method = this.formdata.get("type_pembayaran")?.value;
        let res_payment = '';
        if(pay_method == 'lunas'){
         res_payment = 'paid';
+        res_amount = this.getTotalAmount();
        }else if(pay_method == 'sebagian'){
         res_payment = 'partial_paid';
        }else{
         res_payment = 'unpaid';
+        res_amount = 0;
        }
        const res = {
         ...this.formdata.value,
@@ -363,6 +365,7 @@ export class Order implements OnInit,AfterViewInit {
        delete res.type_pembayaran;
        delete res.pembayaran_sebagian;
        delete res.orders;
+       
        const request:any = await this.srv.onSubmitOrder(res,this.isEdit);
        this.formdata.reset();
        this.orders.clear();

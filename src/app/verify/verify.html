@@ -118,9 +118,14 @@
                       <td><strong><span class="badge bg-label-primary">{{detaildata['method']}}</span></strong></td>
                     </tr>
                     <tr *ngIf="detaildata['partially_paid'] != 0 && detaildata['payment_status'] == 'partial_paid'">
+                      <th>Sudah Bayar</th>
+                      <td>:</td>
+                      <td><strong>{{helper.formatRupiah(detaildata['paid'])}}</strong></td>
+                    </tr>
+                    <tr *ngIf="detaildata['partially_paid'] != 0 && detaildata['payment_status'] == 'partial_paid'">
                       <th>Kurang Bayar</th>
                       <td>:</td>
-                      <td><strong><span class="badge bg-label-primary">{{detaildata['partially_paid']}}</span></strong></td>
+                      <td><strong>{{helper.formatRupiah(detaildata['partially_paid'])}}</strong></td>
                     </tr>
                   </tbody>
                 </table>
