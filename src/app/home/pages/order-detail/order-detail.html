@@ -113,7 +113,7 @@
 				<label>Paid</label>
 				<input type="text" formControlname="repayment" readonly [value]="helper.formatRupiah(dataOrder.paid)" name="repayment" class="form-control">
 			</div>
-			<div class="mb-4 mt-3" *ngIf="['washing','pending'].includes(dataOrder.status?.toString().toLowerCase())">
+			<div class="mb-4 mt-3" *ngIf="['washing','pending'].includes(dataOrder.status?.toString().toLowerCase()) && dataOrder.payment_status?.toString().toLowerCase() != 'paid'">
 				<label>Repayment</label>
 				<input type="text" (blur)="onRepayment($event)" [value]="repayment" (keyup)="onlyNumber($event)" name="repayment" class="form-control">
 			</div>

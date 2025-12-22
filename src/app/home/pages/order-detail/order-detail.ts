@@ -80,10 +80,11 @@ export class OrderDetail implements OnInit, AfterViewInit {
           this.dataOrder = res.data[0];
           this.paid.set(this.helper.formatRupiah(this.dataOrder.partially_paid));
           if(this.dataOrder['order_items'] != null){
+            console.log(this.dataOrder.payment_status);
             this.dataOrder['order_items'].forEach((v:any)=>{
               this.dropdownRak.push(v.order_item_id);
               this.dropdownStatus.push(v.order_item_id);
-              this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id});
+              this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id, service_id:v.service_id});
               this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
             });
           }
@@ -126,7 +127,9 @@ export class OrderDetail implements OnInit, AfterViewInit {
       this.popupId = index;
       this.dropdownRak[index] = res.data;
       //console.log(res.data);
-      this.viewDropdownRak.push(...res.data);
+      if(this.viewDropdownRak.length == 0){
+        this.viewDropdownRak.push(...res.data);
+      }
       // if(status.toLowerCase() != 'pending'){
       //   this.dropdownStatus[index] = [
       //     {"id":"onprogress","title":"On Progress"},
@@ -181,6 +184,12 @@ export class OrderDetail implements OnInit, AfterViewInit {
       const curr = this.currStatus.find((c:any)=>c.ordId == this.popupId);
       if(curr){
         const obj = this.dataSelected.find(x=>x.order_item_id == this.popupId);
+        if(obj.status == 'done'){
+          if(obj.rack_id == 0 || isNaN(obj.rack_id)){
+            alert("Input Rak Not Valid");
+            return;
+          }
+        }
         if(obj){
           if(typeof obj?.rak !== 'undefined'){
             curr.value={...{rak:obj.value.rak}};
@@ -233,12 +242,15 @@ export class OrderDetail implements OnInit, AfterViewInit {
         order_id:this.dataOrder.order_id,
         order_number:this.dataOrder.order_number,
         order_items:this.dataSelected,
-        repayment:repay
+        repayment:repay,
+        payment_status:this.dataOrder.payment_status.toString()?.toLowerCase().replaceAll(" ","_"),
+        method:this.dataOrder.method?.toString().toLowerCase()
       };
+      
       if(!repay){
         delete data['repayment'];
       }
-
+      //console.log(data); return;
       const req:any = await this.service.onSubmitEdit(data);
       if(req.status == true){
         this.srvmenu.onGetTransPending();

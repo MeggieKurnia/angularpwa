@@ -53,7 +53,7 @@
 								<td>
 									{{getValStr(i,'unit')}}
 								</td>
-								<td class="w-10"><input type="number" formControlName="quantity" class="form-control w-10" value="1"></td>
+								<td class="w-10"><input type="number" min="1" formControlName="quantity" class="form-control w-10"></td>
 								<td>
 									{{helper.formatRupiah(getValStr(i,'price_per_unit'))}}
 								</td>
@@ -94,7 +94,7 @@
 				<div class="col-sm-12">
 					<div class="w-100">
 						<label><strong>Pembayaran</strong></label>
-						<input class="form-control" [readonly]="['lunas','belum'].includes(formdata.get('type_pembayaran')?.value)" formControlName="pembayaran_sebagian" (blur)="blurPembayaran()">
+						<input class="form-control" [readonly]="['lunas','belum'].includes(formdata.get('type_pembayaran')?.value)" formControlName="pembayaran_sebagian" (blur)="blurPembayaran()" (keyup)="onlyNumber($event)">
 						<div *ngIf="formdata.get('pembayaran_sebagian')?.invalid && formdata.get('pembayaran_sebagian')?.touched" style="display: flex; justify-items: left; align-content: left;">
       					<span class="error">Pembayaran Sebagian Wajib</span>
       			</div>

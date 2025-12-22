@@ -134,6 +134,7 @@ export class Order implements OnInit,AfterViewInit {
           })
           return;
         }
+        console.log(r);
         this.formdata.patchValue({
           pembayaran_sebagian:this.helper.formatRupiah(parseInt(r.trim()))
         })
@@ -305,12 +306,29 @@ export class Order implements OnInit,AfterViewInit {
 
   async submitForm(open?: any){
    if(this.formdata.valid){
+     const allOrdersx = this.formdata.get('orders')?.value || [];
+     if(allOrdersx[0].item_id == null || allOrdersx[0].quantity == null){
+      const x = [];
+      if(allOrdersx[0].item_id == null){
+        x.push("Service");
+      }
+      if(allOrdersx[0].quantity == null){
+        x.push("Quantity");
+      }
+      alert(`Please Select ${x.join(" And ")}`);
+      
+      return;
+     }
+     if(this.formdata.value?.type_pembayaran == ""){
+      alert("Please Check Your Form");
+      return;
+     }
      if(open){
         this.openPopup();
         return;
       }
      const allOrders = this.formdata.get('orders')?.value || [];
-     if(allOrders[0]['service'] != ""){
+     if(allOrders[0]['item_id'] != null){
        let filteredOrders = allOrders.filter((order: any) => order.item_id && order.item_id !== '');
        const h = Math.max(...filteredOrders.map((item: any) => item.duration));
        this.formdata.value['pickup_time'] = this.formatDateTime(new Date(Date.now() + h * 24 * 60 * 60 * 1000));
@@ -342,7 +360,6 @@ export class Order implements OnInit,AfterViewInit {
        if(this.isEdit && this.orderNum){
         res.order_number = this.orderNum;
        }
-       //console.log(res); return;
        delete res.type_pembayaran;
        delete res.pembayaran_sebagian;
        delete res.orders;
@@ -355,7 +372,7 @@ export class Order implements OnInit,AfterViewInit {
       alert("Please Insert Item Order");
      }
    }else{
-    console.log('dsafas');  
+    alert("Please Check your form");
     this.formdata.markAllAsTouched();
    }
   }
@@ -402,6 +419,7 @@ export class Order implements OnInit,AfterViewInit {
   getAvailAdd(){
     if(this.orders.length){
     const x = this.orders.at(-1).get("item_id")?.value;
+    if(this.orders.length == this.dataservice.length) return false;
     if(!x) return false;
     return true;
     }
@@ -441,5 +459,10 @@ export class Order implements OnInit,AfterViewInit {
 
   async scanqr(){
     this.route.navigate(['scanqr']);
+  }
+
+  onlyNumber(event: KeyboardEvent) {
+    const input = event.target as HTMLInputElement;
+    input.value = input.value.replace(/[^0-9]/g, '');
   }
 }

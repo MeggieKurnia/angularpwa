@@ -26,7 +26,7 @@ export class Action implements OnInit{
     },
     detail:{
       "color":"success",
-      "txt":"Detail"
+      "txt":"Process"
     }
   };
 
