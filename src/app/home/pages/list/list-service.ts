@@ -25,7 +25,7 @@ export class ListService {
         }
       }
 
-      if(status != ''){
+      if(status){
         if(param.substring(5,6) == '?'){
           param+="&status="+status;
         }else{

@@ -59,7 +59,8 @@ export class OrderDetail implements OnInit, AfterViewInit {
     }
   ];
   calender = inject(NgbCalendar);
-
+  paid:any = signal(null);
+  repayment:any = '';
   ngOnInit(){
     this.datenow = this.minDate;
   }
@@ -77,19 +78,37 @@ export class OrderDetail implements OnInit, AfterViewInit {
         }
         if(res.data){
           this.dataOrder = res.data[0];
-          this.dataOrder['order_items'].forEach((v:any)=>{
-            this.dropdownRak.push(v.order_item_id);
-            this.dropdownStatus.push(v.order_item_id);
-            this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id});
-            this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
-          });
-          console.log(this.dataSelected);
+          this.paid.set(this.helper.formatRupiah(this.dataOrder.partially_paid));
+          if(this.dataOrder['order_items'] != null){
+            this.dataOrder['order_items'].forEach((v:any)=>{
+              this.dropdownRak.push(v.order_item_id);
+              this.dropdownStatus.push(v.order_item_id);
+              this.dataSelected.push({order_item_id:v.order_item_id,status:v.status,rack_id:v.rack_id});
+              this.currStatus.push({ordId:v.order_item_id, value:{status:v.status,rak:v.rack_id}});
+            });
+          }
         }
         this.isloading.set(false);
         this.cdr.detectChanges();
       });
     });
-    
+  }
+
+  onRepayment(e:any){
+    const val = e.target.value;
+    if(val){
+      const x = parseInt(val.toString().replaceAll("Rp","").replaceAll(".","").replaceAll(" ",""));
+      this.repayment = this.helper.formatRupiah(x);
+      const total_payment = x + (this.dataOrder?.paid ?? 0);
+      if(total_payment > this.dataOrder.total_amount){
+        alert('Input Invalid');
+        this.repayment = '';
+        e.target.value='';
+      }
+      this.cdr.detectChanges();
+    }else{
+      this.repayment = '';
+    }
   }
 
 
@@ -150,6 +169,11 @@ export class OrderDetail implements OnInit, AfterViewInit {
     return this.statusSelected;
   }
 
+  onlyNumber(event: KeyboardEvent) {
+    const input = event.target as HTMLInputElement;
+    input.value = input.value.replace(/[^0-9]/g, '');
+  }
+
   updateData(done:boolean = false){
     if(done){
       this.setDone();
@@ -201,11 +225,20 @@ export class OrderDetail implements OnInit, AfterViewInit {
     if(this.dataOrder.status.toLowerCase() == 'done'){
       this.openPopupDone();
     }else{
-      const data = {
+      let repay = 0;
+      if(this.repayment){
+        repay = parseInt(this.repayment.toString().replaceAll("Rp","").replaceAll(".","").replaceAll(" ",""));
+      }
+      const data:{[key:string]:any} = {
         order_id:this.dataOrder.order_id,
         order_number:this.dataOrder.order_number,
-        order_items:this.dataSelected
+        order_items:this.dataSelected,
+        repayment:repay
       };
+      if(!repay){
+        delete data['repayment'];
+      }
+
       const req:any = await this.service.onSubmitEdit(data);
       if(req.status == true){
         this.srvmenu.onGetTransPending();
@@ -262,12 +295,12 @@ export class OrderDetail implements OnInit, AfterViewInit {
 
   openPopupDone(){
     this.orderPopup = this.dataOrder.order_items.map((k:any)=>{
-      console.log(k);
       return {
         order_item_id:k.order_item_id,
         item_name:k.item_name,
         quantity:k.quantity,
         price_per_unit:k.price_per_unit,
+        status:k.status,
         checked:k.status.toLowerCase() == 'done' ? true : false,
         use_delivery:k.status.toLowerCase() == 'done' ? true : false
       };
@@ -314,17 +347,19 @@ export class OrderDetail implements OnInit, AfterViewInit {
       }
       return g;
     });
-    // console.log(this.dataSelected);
+    const paid = parseInt(this.paid().toString()?.replaceAll("Rp","").replaceAll(".",""));
+    // console.log(this.dataSelected,paid);
     // return;
     const data = {
         order_id:this.dataOrder.order_id,
         order_number:this.dataOrder.order_number,
         delivery_time:res,
-        order_items:this.dataSelected
+        order_items:this.dataSelected,
+        amount:paid
       };
-      // console.log(data);
-      // return;
       const req:any = await this.service.onSubmitEdit(data);
+      const modalEl = document.getElementById('myModalDone')!;
+      bootstrap.Modal.getInstance(modalEl)?.hide();
       if(req.status == true){
         alert("Update Successfully");
         this.router.navigate([`dynamic/order-list/list`]);

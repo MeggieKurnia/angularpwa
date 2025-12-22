@@ -45,9 +45,9 @@
 						<tbody formArrayName="orders">
 							<tr *ngFor="let x of orders.controls; let i=index" [formGroupName]="i">
 								<td>
-									<select class="form-control" formControlName="service" (change)="changeService($event,i)">
+									<select class="form-control" formControlName="item_id" (change)="changeService($event,i)">
 										<option value="">--Pilih Service--</option>
-										<option *ngFor="let d of dataservice" [value]="d.value">{{d.title}}</option>
+										<option *ngFor="let d of dataservice" [value]="d.value" [disabled]="dataServiceSelected(d.value)">{{d.title}}</option>
 									</select>
 								</td>
 								<td>

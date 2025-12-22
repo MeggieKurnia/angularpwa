@@ -28,6 +28,7 @@ export const routes: Routes = [
 	 		{path:'order',component:Order},
 	 		{path:'order/:id',component:Order},
 	 		{path:'order-detail/:id',component:OrderDetail},
+	 		{path:'dynamic/:slug/list/:status', component: List},
 	 		{path:'dynamic/:slug/list', component: List},
 	 		{path:'dynamic/:slug/form/:type',component: Form},
 	 		{path:'dynamic/:slug/form/:type/:id',component: Form},

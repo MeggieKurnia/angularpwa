@@ -39,33 +39,58 @@
 </div>
 
 <div class="list" *ngIf="state() == 'list'">
-  <div class="card">
-    <div class="card-body">
-      <div class="card-title">
-        <h4>List Order</h4>
+  <div class="row justify-content-center mt-3">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body">
+          <ul class="nav nav-tabs nav-pills nav-fill justify-content-center">
+            <li class="nav-item">
+              <a [ngClass]="['nav-link',tab() == 'listing' ? 'active' : '']" href="javascript:void(0)" (click)="changeTab('listing')">Listing Order</a>
+            </li>
+            <li class="nav-item">
+              <a [ngClass]="['nav-link',tab() == 'order' ? 'active' : '']" href="javascript:void(0)" (click)="changeTab('order')">Create Order</a>
+            </li>
+          </ul>
+          
+          <div class="tab-pane" *ngIf="tab() == 'listing'" role="tabpanel">
+            <h5 class="m-3">List Order</h5>
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="table table-responsive">
+                  <table class="table table-success table-striped  mx-auto w-auto">
+                      <thead>
+                      <tr>
+                        <th>Order Number</th>
+                        <th>Status</th>
+                        <th>Payment Status</th>
+                        <th>Total Amount</th>
+                        <th>Paid</th>
+                        <th>Action</th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let l of listdata;" [class]="l.status == 'done' ? 'table-secondary' : ''">
+                          <td>{{l.order_number}}</td>
+                          <td><span [ngClass]="['badge',l.status == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{l.status}}</span></td>
+                          <td><span class="badge bg-label-primary"> {{l.payment_status?.toString()?.replaceAll("_"," ")}}</span></td>
+                          <td>{{helper.formatRupiah(l.total_amount)}}</td>
+                          <td>{{helper.formatRupiah(l.paid)}}</td>
+                          <td><button *ngIf="l.status == 'done'" class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button>
+                            <p *ngIf="l.status !='done'">-</p>
+                          </td>
+                        </tr>
+                      </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" *ngIf="tab() == 'order'" role="tabpanel">
+            Konten Order
+          </div>
+        </div>
       </div>
-    </div>
-    <div class=" table table-responsive">
-        <table class="table table-bordered">
-            <thead>
-            <tr>
-              <th>Order Number</th>
-              <th>Status</th>
-              <th>Payment Status</th>
-              <th>Amount</th>
-              <th>Action</th>
-            </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let l of listdata;">
-                <td>{{l.order_number}}</td>
-                <td>{{l.status}}</td>
-                <td>{{l.payment_status}}</td>
-                <td>{{helper.formatRupiah(l.total_amount)}}</td>
-                <td><button class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button></td>
-              </tr>
-            </tbody>
-        </table>
     </div>
   </div>
 </div>
@@ -80,6 +105,46 @@
                   </div>
                 </div>  
             		<img *ngIf="base64() != ''" [src]="base64()" width="350" height="350" class="mt-3" (click)="downloadImage()"/>
+                <table class="table mt-3 mb-5">
+                  <tbody>
+                    <tr>
+                      <th>Payment Status</th>
+                      <td>:</td>
+                      <td><strong><span class="badge bg-label-primary">{{detaildata['payment_status']}}</span></strong></td>
+                    </tr>
+                    <tr>
+                      <th>Payment Method</th>
+                      <td>:</td>
+                      <td><strong><span class="badge bg-label-primary">{{detaildata['method']}}</span></strong></td>
+                    </tr>
+                    <tr *ngIf="detaildata['partially_paid'] != 0 && detaildata['payment_status'] == 'partial_paid'">
+                      <th>Kurang Bayar</th>
+                      <td>:</td>
+                      <td><strong><span class="badge bg-label-primary">{{detaildata['partially_paid']}}</span></strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="table table-responsive">
+                  <table class="table table-striped">
+                    <thead>
+                      <th>Service</th>
+                      <th>Qty</th>
+                      <th>Price</th>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let d of detaildata.order_items">
+                        <td>{{d.item_name}}</td>
+                        <td>{{d.quantity+' '+d.unit}}</td>
+                        <td>{{helper.formatRupiah(d.price_per_unit?.toString())}}</td>
+                      </tr>
+                    </tbody>
+                    <tbody>
+                      <tr>
+                        <td colspan="3" align="right">Total Amount <strong>{{helper.formatRupiah(detaildata['total_amount']?.toString())}}</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
             	</div>
             </div>
     </div>
