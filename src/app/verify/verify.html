@@ -86,14 +86,60 @@
             </div>
           </div>
 
-          <div class="tab-pane" *ngIf="tab() == 'order'" role="tabpanel">
-            Konten Order
+          <div class="tab-pane py-5" *ngIf="tab() == 'order'" role="tabpanel">
+            <div class="row justify-content-center mb-2">
+              <div class="col-lg-6"><h5>Form Order</h5></div>
+            </div>
+            <div class="row justify-content-center">
+              <div class="col-lg-6">
+                <form #formOrder="ngForm" (submit)="submitOrder(formOrder)">
+                  <div class="mb-4">
+                    <label>Nama</label>
+                    <input type="text" class="form-control" [(ngModel)]="dataOrder.name" name="name">
+                  </div>
+                  <div class="mb-4">
+                    <label>Alamat</label>
+                    <input type="text" class="form-control" [(ngModel)]="dataOrder.alamat" name="address">
+                  </div>
+                  <div class="mb-4">
+                    <label>Tipe Service Service</label>
+                    <select class="form-control">
+                      <option value="">--Please Select--</option>
+                    </select>
+                  </div>
+                  <div>
+                    <button class="btn btn-danger" type="submit">Submit Order</button>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<div class="container item-center mt-3 mb-3" *ngIf="state() == 'searchOrselectOutlet'">
+  <div class="card mt-3 mb-3" style="display: flex;justify-content: center;align-items: center; padding-top:40px; padding-bottom: 40px;">
+    <div class="card-body" style="display: flex;justify-content: center;align-items: center;">
+        <h5>Search Outlet</h5>
+        <div class="row">
+
+        </div>
+    </div>
+  </div>
+
+  <div class="card" style="display: flex;justify-content: center;align-items: center; padding-top:40px; padding-bottom: 40px;">
+    <div class="card-body" style="display: flex;justify-content: center;align-items: center;">
+        <h5>List Yang Sudah Pernah Order</h5>
+        <div class="row">
+          
+        </div>
+    </div>
+  </div>
+</div>
+
 
 <div class="container item-center" *ngIf="state() == 'verify_ok'">
 	<div class="card" style="display: flex;justify-content: center;align-items: center; padding-top:40px; padding-bottom: 40px;">

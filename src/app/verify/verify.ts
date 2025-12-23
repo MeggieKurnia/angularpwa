@@ -1,5 +1,5 @@
-import { Component, signal,inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, signal,inject, AfterViewInit } from '@angular/core';
+import { FormsModule,NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { VerifyService } from './verify-service';
 import { Helper } from '../helper';
@@ -9,7 +9,7 @@ import { Helper } from '../helper';
   templateUrl: './verify.html',
   styleUrl: './verify.css',
 })
-export class Verify {
+export class Verify implements AfterViewInit {
 
   datauser = '';
   base64 = signal<string | null>(null);
@@ -19,6 +19,15 @@ export class Verify {
   helper = inject(Helper);
   detaildata:{ [key: string]: any, order_items:any[] } = {order_items: []};
   tab = signal('listing');
+  dataOrder = {
+    name:'',
+    alamat:'',
+    service:'',
+    outlet_id:''
+  };
+
+  ngAfterViewInit(){
+  }
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
@@ -27,7 +36,18 @@ export class Verify {
       this.listdata = request.data;
       // const req: any = await this.service.onGetDataBarcode(request.order_number);
       // this.base64.set(req.base64);
-      this.state.set('list');
+      this.state.set('searchOrselectOutlet');
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            console.log('Latitude:', position.coords.latitude);
+            console.log('Longitude:', position.coords.longitude);
+          },
+          error => {
+            console.error('Error:', error);
+          }
+        );
+      }
     }else{
       alert("Failed");
     }
@@ -56,6 +76,10 @@ export class Verify {
 
   toList(){
     this.state.set("list");
+  }
+
+  submitOrder(form:NgForm){
+
   }
 
 }

@@ -1,0 +1,29 @@
+importScripts('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js');
+
+firebase.initializeApp({
+  apiKey: "AIzaSyC_rMU37aJQrw8RxSP8bpV6woPiMa4j3rs",
+  authDomain: "ccbbaa-11704.firebaseapp.com",
+  projectId: "ccbbaa-11704",
+  messagingSenderId: "668694374896",
+  appId: "1:668694374896:web:43e71322dd37e419d81535"
+});
+
+firebase.messaging();
+
+
+self.addEventListener('notificationclick', function(event) {
+  console.log('Notification clicked:', event.notification);
+  event.notification.close();
+
+  // Fokus atau buka tab
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if ('focus' in client) return client.focus();
+      }
+      // Jika tidak ada window terbuka, buka baru
+      if (clients.openWindow) return clients.openWindow('dynamic/order-list/list');
+    })
+  );
+});
