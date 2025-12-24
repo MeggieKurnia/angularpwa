@@ -6,7 +6,7 @@ import { AuthService } from '../auth-service';
 import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { Helper } from '@app/helper';
 import { ServiceMessaging } from '@app/service-messaging';
-import { onMessage } from '@angular/fire/messaging';
+import {HomeService} from './home-service';
 
 declare var $: any;
 @Component({
@@ -23,6 +23,7 @@ export class Home implements OnInit,AfterViewInit{
    messaging = inject(ServiceMessaging);
    srvlogin = inject(AuthService)
    srvmenu = inject(AuthServiceMenu);
+   homeservice = inject(HomeService)
    loading = signal(true);
 
   ngOnInit(){
@@ -57,14 +58,37 @@ export class Home implements OnInit,AfterViewInit{
     if (isPlatformBrowser(this.platformId)) {
       setTimeout(()=>{
          if ('serviceWorker' in navigator) {
-            //Event ketika click notif; ------------> Background/Minimize
             navigator.serviceWorker.addEventListener('message', (event) => {  
-              console.log('Message from SW:', event.data);
               const notif = event.data?.data?.data;
+              const msgType = event.data?.messageType;
               if(notif){
                 const j = JSON.parse(notif);
                 if(j?.order_number){
-                  this.router.navigate([`order-detail/${j?.order_number}`]);  
+                  if(msgType == "notification-clicked"){
+                    this.router.navigate([`order-detail/${j?.order_number}`]);
+                  }else{
+                    if (Notification.permission === 'granted') {
+                      const notiflocal = new Notification(event.data.notification?.title || 'Notifikasi', {
+                        body: event.data.notification?.body,
+                        icon: '/assets/icons/icon-72x72.png',
+                        data: event.data,
+                      });
+
+                      notiflocal.onclick = () => {
+                        console.log('Foreground notification clicked', notiflocal.data);
+
+                        const order = notiflocal.data?.data?.data;
+                        if (order) {
+                          const jx = JSON.parse(order);
+                          if(jx?.order_number){
+                            this.router.navigate([`/order-detail/${jx?.order_number}`]);
+                          }
+                        }
+                        window.focus();
+                        notiflocal.close();
+                      };
+                    }
+                  }
                 }
               }
             });
@@ -74,13 +98,11 @@ export class Home implements OnInit,AfterViewInit{
         this.messaging.requestPermission().then((token:any)=>{
           if(token){
             console.log("TOKEN : "+token);
-            //Page Sedang Aktif
-            onMessage(this.messaging.msg, (payload) => {
-              console.log('Foreground message received:', payload);
-              //alert(payload.notification?.title + ': ' + payload.notification?.body);
-            });
+            this.homeservice.onPostFcm(token);
           }
         });
+        //Page Sedang Aktif
+        
       })
     }
   }

@@ -20,7 +20,8 @@ self.addEventListener('notificationclick', function(event) {
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(clientList => {
       for (const client of clientList) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) client.focus();
+        return;
       }
       // Jika tidak ada window terbuka, buka baru
       if (clients.openWindow) return clients.openWindow('dynamic/order-list/list');

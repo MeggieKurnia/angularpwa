@@ -15,7 +15,6 @@ export class AuthServiceMenu {
   }
 
   async onCekMenu(params: any, type:string){
-    console.log(params,type,"AAAA");
     try{
        const httpOptions = {
           headers: new HttpHeaders({

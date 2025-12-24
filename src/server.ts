@@ -23,6 +23,14 @@ app.post('/api/:type', async (req, res) => {
 
     let header:Record<string, string> = { 'Content-Type': 'application/json'};
     if (type === 'login') url = 'auth/generate-token';
+    if (type == 'postfcm'){
+      const tx = req.cookies?.sess_express;
+      const xx = tx.split(".");
+      const decodedPayload = JSON.parse(atob(xx[1]));
+      url = 'auth/fcm-token';
+      req.body['user_id'] = decodedPayload['user_id'];
+      req.body['outlet_id'] = decodedPayload['outlet_id'];
+    }
 
     const u = type.substring(0,4);
     let method = "POST";
@@ -121,7 +129,7 @@ app.post('/api/:type', async (req, res) => {
     if(type == 'validate') url = 'customer/validate';
 
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
-
+    console.log(url,req.body);
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
     const typeResponse = backendResponse.headers.get("content-type");
     let js;
@@ -531,7 +539,6 @@ app.get('/api/userdata',async(req,res)=>{
     console.log(er);
     res.status(500).send({status:false});
   }
-  
 });
 
 app.get('/api/barcode/:q', async (req, res) => {

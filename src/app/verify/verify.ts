@@ -82,4 +82,8 @@ export class Verify implements AfterViewInit {
 
   }
 
+  pilihOutlet(){
+    this.state.set("list");
+  }
+
 }
