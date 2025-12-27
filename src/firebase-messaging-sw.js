@@ -11,20 +11,26 @@ firebase.initializeApp({
 
 firebase.messaging();
 
-
 self.addEventListener('notificationclick', function(event) {
   console.log('Notification clicked:', event.notification);
   event.notification.close();
-
+  const num = event?.data?.order_number;
+  console.log(num);
   // Fokus atau buka tab
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then(clientList => {
+    clients.matchAll({ type: 'window' }).then(clientList => {
       for (const client of clientList) {
-        if ('focus' in client) client.focus();
-        return;
+        if ('focus' in client) {
+          return client.focus().then(()=> setTimeout(()=>{
+              client.navigate(`/order-detail/${num}`)
+            },500)
+          );
+        }
       }
-      // Jika tidak ada window terbuka, buka baru
-      if (clients.openWindow) return clients.openWindow('dynamic/order-list/list');
+      // If the app is not open, open a new window to the specified URL
+      if (clients.openWindow) {
+        return clients.openWindow(`/order-detail/${num}`);
+      }
     })
   );
 });

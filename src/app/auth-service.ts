@@ -1,9 +1,12 @@
 import { Injectable, inject } from '@angular/core';
+import { ServiceMessaging } from '@app/service-messaging';
 import { environment } from '../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+
+  servicemessaging = inject(ServiceMessaging);
 
   async onCeklogin(){
     return await fetch(`${window.location.origin}/me`, {
@@ -17,6 +20,7 @@ export class AuthService {
       const logout = await fetch(`${window.location.origin}/logout`, {
         credentials: 'include'
       });
+      this.servicemessaging.deleteFcmToken();
       const j = await logout.json();
       if(j.status){
         localStorage.removeItem("user");

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Messaging, getToken } from '@angular/fire/messaging';
+import { getMessaging,Messaging, getToken, deleteToken } from '@angular/fire/messaging';
+import {environment} from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ServiceMessaging {
@@ -8,9 +9,19 @@ export class ServiceMessaging {
   constructor() {}
 
   requestPermission() {
+    //const swReg = await navigator.serviceWorker.ready;
     return getToken(this.msg, {
-      vapidKey: 'BD-dzxElx9qVm76K7pHG7DEpr4OtYdQKE_XuASQb9nlLDe3no3u-Q2qmUG4LItmNYHk6reLXnQqYUIcruW0bLeE'
+      vapidKey: environment.firebase.vapidKey
+      //serviceWorkerRegistration:swReg
     });
+    // .then((v)=>{
+    //   if(v) console.log("TOKEN FCM:", v);
+    // }).catch((e)=>console.log(e));
+  }
+
+  async deleteFcmToken(){
+    const messaging = getMessaging();
+    await deleteToken(messaging);
   }
 
 }
