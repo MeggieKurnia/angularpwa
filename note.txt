@@ -1,5 +1,3 @@
 1. - update endpoint validate, jika customer tidak di temukan, tetep bisa lanjut dan hanya muncul search outlet(FE),
    - jika ada response dari backend harus ada list outlet dan harus ada outlet_id nya yang sudah terdaftar by phone, group by outlet_id (BE)
 2. search outlet by address dan name(BE)
-3. - di listing order customer, kirim no hp dan outlet id(FE)
-   - tambah kan filter outlet id dan phone(BE)
