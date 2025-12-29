@@ -19,6 +19,8 @@ export class Verify implements AfterViewInit {
   helper = inject(Helper);
   detaildata:{ [key: string]: any, order_items:any[] } = {order_items: []};
   tab = signal('listing');
+  search:string = '';
+  listSearch = signal<any[]>([]);
   dataOrder = {
     name:'',
     alamat:'',
@@ -34,6 +36,9 @@ export class Verify implements AfterViewInit {
     const request:any = await this.service.onValidateUser(this.datauser)
     if(request.status){
       this.listdata = request.data;
+      console.log(this.listdata);
+      this.dataOrder.name = this.listdata[0].name;
+      this.dataOrder.alamat = this.listdata[0].adress;
       // const req: any = await this.service.onGetDataBarcode(request.order_number);
       // this.base64.set(req.base64);
       this.state.set('searchOrselectOutlet');
@@ -84,6 +89,22 @@ export class Verify implements AfterViewInit {
 
   pilihOutlet(){
     this.state.set("list");
+  }
+
+  async searchOutlet(){
+    if(this.search){
+      const resData:any = await this.service.onSearchOutler(this.search);
+      if(resData?.status){
+        if(resData?.data != null){
+          this.listSearch.set(resData?.data);
+        }else{
+          this.listSearch.set(['notfound']);
+          console.log(this.listSearch());
+        }
+      }
+    }else{
+      this.listSearch.set([]);
+    }
   }
 
 }

@@ -21,4 +21,8 @@ export class HomeService {
       return {status:false};
     }
   }
+
+  async onDeleteTokenFcm(){
+    return await firstValueFrom(this.http.get("/api/delete-fcm"));
+  }
 }

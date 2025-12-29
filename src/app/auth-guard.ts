@@ -2,10 +2,12 @@ import { CanActivateFn, Router } from '@angular/router';
 import {AuthService} from './auth-service';
 import { isPlatformBrowser} from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
+import { ServiceMessaging } from '@app/service-messaging';
 
 
 export const authGuard: CanActivateFn = async (route, state) => {
   const platformId = inject(PLATFORM_ID);
+  const servicemessaging = inject(ServiceMessaging);
   if (!isPlatformBrowser(platformId)) {
     return true;
   }
@@ -20,6 +22,7 @@ export const authGuard: CanActivateFn = async (route, state) => {
       }
     }else{
       if(state.url !== "/login"){
+        servicemessaging.deleteFcmToken();
         return router.parseUrl('/login');
       }
     }

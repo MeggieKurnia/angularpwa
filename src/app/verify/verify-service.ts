@@ -27,4 +27,8 @@ export class VerifyService {
   async onGetDataBarcode(id:string){
     return await firstValueFrom(this.http.get('/api/barcode/'+id));
   }
+
+  async onSearchOutler(q:string){
+    return await firstValueFrom(this.http.get('/customer/searchOutlet?search='+q));
+  }
 }

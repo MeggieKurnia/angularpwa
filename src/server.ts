@@ -12,6 +12,7 @@ const angularApp = new AngularNodeAppEngine();
 /* Paths */
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
+const cust = express.Router();
 app.use(express.json());
 app.use(cookieParser());
 
@@ -126,10 +127,14 @@ app.post('/api/:type', async (req, res) => {
 
       header['Authorization'] = `Bearer ${req.cookies?.sess_express}`;
     }
-    if(type == 'validate') url = 'customer/validate';
+    if(type == 'validate'){
+      const tokenkey = getTokenKey();
+      header['Authorization'] = `Bearer ${tokenkey}`;
+      url = 'customer/validate';
+    }
 
     if (!url) return res.status(404).json({ status: false, message: 'Unknown API' });
-    console.log(url,req.body);
+    //console.log(url,req.body);
     const backendResponse = await requestHttpBackend(url,method,req.body, header);
     const typeResponse = backendResponse.headers.get("content-type");
     let js;
@@ -218,7 +223,6 @@ app.get('/api/listof/:param', async(req,res)=>{
         }
       }
       endpoint = q ? 'order-list'+q : 'order-list';
-      console.log(endpoint);
     }
   }
   if(!endpoint){
@@ -417,6 +421,42 @@ app.get('/logout',(req,res)=>{
   res.status(200).json({status:true});
 });
 
+app.get('/api/delete-fcm',async (req,res)=>{
+  try{
+    const token = req.cookies?.sess_express;
+    if(token){
+      const xx = token.split(".");
+      const decodedPayload = JSON.parse(atob(xx[1]));
+      const url = 'auth/delete-fcm-token/'+decodedPayload['user_id'];
+      const header = {
+        'Authorization':'Bearer '+token
+      };
+      const resp = await requestHttpBackend(url,'DELETE',null,header);
+      const typeResponse = resp.headers.get("content-type");
+      let js;
+      if(typeResponse && typeResponse.includes("application/json")){
+        js = await resp.json();
+      }else{
+        const d = await resp.text();
+        if(!d.includes("404")){
+          js = JSON.parse(d);
+        }else{
+          js = {status:false};
+        }
+      }
+      if(typeof js['status'] !== 'undefined'){
+        res.status(200).json(js);
+      }else{
+        res.status(500).json({status:false,code:500});
+      }
+    }else{
+      res.status(200).json({status:false});
+    }
+  }catch (err) {
+    console.log(err);
+  };
+})
+
 //delete
 app.delete('/api/delete/:type/:param',async(req,res)=>{
   let t = req.params.type;
@@ -583,6 +623,20 @@ app.get('/api/barcode/:q', async (req, res) => {
     }
 });
 
+cust.get('/searchOutlet',async(req,res)=>{
+  const q = req.query['search'];
+  if(q){
+    if(q == 'tes'){
+      res.status(200).json({status:true,data:null});
+    }else{
+      res.status(200).json({status:true,data:[{outlet_id:1,outlet_name:'abc',address:'jalan x'},{outlet_id:2,outlet_name:'cba',address:'jalan b'}]});
+    }
+  }else{
+    res.status(200).json({status:true,data:null});
+  }
+})
+
+app.use('/customer',cust);
 
 app.use(express.static(browserDistFolder, {
   maxAge: '1y',
@@ -590,16 +644,7 @@ app.use(express.static(browserDistFolder, {
   redirect: false,
 }));
 
-// app.use((req,res,next)=>{
-//   if(req.url != "/" && typeof req.cookies?.sess_express !== 'undefined'){
-//     console.log('dsa', req.url);
-//     const token = req.cookies?.sess_express;
-//     const sp = token.split(".");
-//     const u = JSON.parse(atob(sp[1]));
-//     res.data = {data:'tes'};
-//   }
-//   next();
-// });
+
 
 app.use((req, res, next) => {
   angularApp
@@ -636,4 +681,8 @@ async function requestHttpBackend(endpoint: string,method: string, body:any, hea
   }
   console.log(url,opt);
   return await fetch(url,opt);
+}
+
+function getTokenKey(){
+  return '8ny5J46HXv37UQ9zqS3m1foLAcJ6DxeC1LSAH3kIpOU2Z0s=';
 }
