@@ -32,7 +32,15 @@ export class VerifyService {
     return await firstValueFrom(this.http.get('/customer/searchOutlet?search='+q));
   }
 
-  async onHistoryOrder(phone:string){
-    return await firstValueFrom(this.http.get('/customer/history-order?phone='+phone));
+  // async onHistoryOrder(phone:string){
+  //   return await firstValueFrom(this.http.get('/customer/history-order?phone='+phone));
+  // }
+
+  async onOrderByPhone(phone:any, outletid:any){
+    return await firstValueFrom(this.http.post('/customer/get-history-order',{phone:phone,outletid:outletid}));
+  }
+
+  async onGetServiceType(outletid:any){
+    return await firstValueFrom(this.http.get('/customer/service-type?id='+outletid));
   }
 }
