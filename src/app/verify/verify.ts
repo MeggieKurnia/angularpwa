@@ -27,8 +27,9 @@ export class Verify implements AfterViewInit {
     service:'',
     outlet_id:''
   };
-
-  ngAfterViewInit(){
+  historyOrder:any = []; 
+  async ngAfterViewInit(){
+    
   }
 
   async verify(){
@@ -36,23 +37,24 @@ export class Verify implements AfterViewInit {
     const request:any = await this.service.onValidateUser(this.datauser)
     if(request.status){
       this.listdata = request.data;
-      console.log(this.listdata);
       this.dataOrder.name = this.listdata[0].name;
       this.dataOrder.alamat = this.listdata[0].adress;
       // const req: any = await this.service.onGetDataBarcode(request.order_number);
       // this.base64.set(req.base64);
-      this.state.set('searchOrselectOutlet');
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          position => {
-            console.log('Latitude:', position.coords.latitude);
-            console.log('Longitude:', position.coords.longitude);
-          },
-          error => {
-            console.error('Error:', error);
-          }
-        );
-      }
+      this.state.set('searchOrselectOutlet')
+      console.log(this.datauser);
+      await this.service.onHistoryOrder(this.datauser);;
+      // if ('geolocation' in navigator) {
+      //   navigator.geolocation.getCurrentPosition(
+      //     position => {
+      //       console.log('Latitude:', position.coords.latitude);
+      //       console.log('Longitude:', position.coords.longitude);
+      //     },
+      //     error => {
+      //       console.error('Error:', error);
+      //     }
+      //   );
+      // }
     }else{
       alert("Failed");
     }

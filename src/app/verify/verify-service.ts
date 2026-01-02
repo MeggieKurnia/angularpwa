@@ -31,4 +31,8 @@ export class VerifyService {
   async onSearchOutler(q:string){
     return await firstValueFrom(this.http.get('/customer/searchOutlet?search='+q));
   }
+
+  async onHistoryOrder(phone:string){
+    return await firstValueFrom(this.http.get('/customer/history-order?phone='+phone));
+  }
 }

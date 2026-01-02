@@ -633,7 +633,28 @@ cust.get('/searchOutlet',async(req,res)=>{
   }else{
     res.status(200).json({status:true,data:null});
   }
-})
+});
+
+cust.get('/history-order',async(req,res)=>{
+  const phone = req.query['phone'];
+  const endpoint = `bypass/endpoint/find/order?search=${phone}`;
+  console.log(endpoint);
+  const resp: any = await requestHttpBackend(endpoint,'GET',null,{'Content-Type':'application/json','Authorization':`Bearer ${getTokenKey()}`});
+  const typeResponse = resp.headers.get("content-type");
+  let js;
+  if(typeResponse && typeResponse.includes("application/json")){
+    js = await resp.json();  
+    console.log(js);
+  }else{
+    const d = await resp.text();
+    if(!d.includes("404")){
+        js = JSON.parse(d);
+    }else{
+      js = {status:false};
+    }
+  }
+  res.status(200).json(js);
+});
 
 app.use('/customer',cust);
 
