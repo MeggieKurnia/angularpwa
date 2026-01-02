@@ -301,7 +301,6 @@ app.get('/api/master/:param', async(req,res)=>{
     if(ex[0] == 'service'){
       body.is_active = 'Y';
     }
-    console.log(endpoint);
     const data = await requestHttpBackend(endpoint,method,body, header);
     const typeResponse = data.headers.get("content-type");
     let js;
