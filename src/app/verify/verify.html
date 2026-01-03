@@ -25,6 +25,7 @@
                     type="text"
                     class="form-control"
                     [(ngModel)]="datauser"
+                    (keyup.enter)="verify()"
                     autofocus
                   />
                 </div>
@@ -73,7 +74,7 @@
                         <th>Action</th>
                       </tr>
                       </thead>
-                      <tbody>
+                      <tbody *ngIf="!isEmptyData(listdata)">
                         <tr *ngFor="let l of listdata;" [class]="l.status == 'done' ? 'table-secondary' : ''">
                           <td>{{l.order_number}}</td>
                           <td><span [ngClass]="['badge',l.status == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{l.status}}</span></td>
@@ -83,6 +84,11 @@
                           <td><button *ngIf="l.status == 'done'" class="btn btn-danger" (click)="barcode(l.order_number)">Barcode</button>
                             <p *ngIf="l.status !='done'">-</p>
                           </td>
+                        </tr>
+                      </tbody>
+                      <tbody *ngIf="isEmptyData(listdata)">
+                        <tr class="table-danger">
+                          <td align="center" colspan="6">Not Found</td>
                         </tr>
                       </tbody>
                   </table>
@@ -97,25 +103,33 @@
             </div>
             <div class="row justify-content-center">
               <div class="col-lg-6">
-                <form #formOrder="ngForm" (submit)="submitOrder(formOrder)">
+                <form [formGroup]="formdata" (submit)="submitOrder()">
                   <div class="mb-4">
                     <label>Nama</label>
-                    <input type="text" class="form-control" [(ngModel)]="dataOrder.name" name="name">
+                    <input type="text" class="form-control" formControlName="name" name="name">
                   </div>
                   <div class="mb-4">
                     <label>Alamat</label>
-                    <input type="text" class="form-control" [(ngModel)]="dataOrder.alamat" name="address">
+                    <input type="text" class="form-control" formControlName="address" name="address">
                   </div>
                   <hr/>
                   <div><h4>Pilih Service</h4></div>
-                  <div class="mb-4">
-                    <select class="form-control">
-                      <option value="">--Please Select--</option>
-                      <option *ngFor="let srv of listService" [value]="srv.service_id">{{srv.service_name}}</option>
-                    </select>
-                    <div class="mt-1">
-                      <button class="btn btn-primary" type="button" (click)="addService()"><i class="bx bx-plus tf-icons"></i> </button>
+                  <div formArrayName="order_items">
+                    <div class="mb-4" *ngFor="let frm of order.controls; let i=index" [formGroupName]="i">
+                      <div class="row g-2">
+                        <div class="col-lg-10">
+                          <select class="form-control" formControlName="service_id" (change)="changeSrv($event,i)">
+                            <option *ngFor="let srv of listService" [value]="srv.service_id" [disabled]="disableService(srv.service_id)">{{srv.service_name}}</option>
+                          </select>
+                        </div>
+                        <div class="col-lg-2">
+                          <button class="btn btn-danger" type="button" (click)="delOrder(i)"><i class="bx bx-trash tf-icons"></i></button>
+                        </div>
+                      </div>
                     </div>
+                     <div class="mb-3" *ngIf="availAdd()">
+                        <button class="btn btn-primary" type="button" (click)="addService()"><i class="bx bx-plus tf-icons"></i> </button>
+                     </div>
                   </div>
                   <div>
                     <button class="btn btn-danger" type="submit">Submit Order</button>
@@ -130,46 +144,52 @@
   </div>
 </div>
 
-<div class="container item-center mt-3 mb-3" *ngIf="state() == 'searchOrselectOutlet'">
-  <div class="card mt-3 mb-3" style="display: flex;justify-content: center;align-items: center; padding-top:40px; padding-bottom: 40px;">
-    <div class="card-body" style="display: flex;justify-content: center;align-items: center;">
-      <div class="item-center">
-        <div class="row">
-          <div class="col-lg-12 justify-content-center">
+<div class="container mt-3 mb-3" *ngIf="state() == 'searchOrselectOutlet'">
+  <div class="card mt-3 mb-3">
+    <div class="card-body">
+      <div class="">
+        <div class="row text-center">
+          <div class="col-lg-12">
             <h5>Search Outlet</h5>
           </div>
-          <div class="col-lg-8">
-            <input type="text" [(ngModel)]="search" class="form-control border-0 border-bottom rounded-0" placeholder="Karang Tengah...">
+        </div>
+        <div class="row justify-content-center align-items-center text-center g-2">
+          <div class="col-auto">
+            <input type="text" [(ngModel)]="search" class="form-control border-0 border-bottom rounded-0" (keyup.enter)="searchOutlet()" placeholder="Karang Tengah...">
           </div>
-          <div class="col-lg-4">
+          <div class="col-auto">
             <button class="btn btn-primary" type="button" (click)="searchOutlet()">Search</button>
           </div>
         </div>
-        <div class="row mt-3" *ngIf="listSearch().length > 0">
+        <div class="row mt-3 text-center" *ngIf="listSearch().length > 0">
           <div class="col-lg-6"><strong>Result Search</strong></div>
-          <div class="col-lg-12">
-            <table class="table table-bordered" *ngIf="listSearch()[0] != 'notfound'">
-              <thead>
-                <tr>
-                  <th>Nama</th>
-                  <th>Alamat</th>
-                  <th>Email</th>
-                  <th>Contact Number</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let lst of listSearch()">
-                  <td>{{lst['outlet_name']}}</td>
-                  <td>{{lst['address']}}</td>
-                  <td>{{lst['email']}}</td>
-                  <td>{{lst['contact_number']}}</td>
-                  <td align="center" width="10%">
-                    <button class="btn btn-success btn-sm" type="button" (click)="pilihOutlet(lst['outlet_id'])">Pilih</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+        </div>
+        <div class="row mt-3 justify-content-center align-items-center" *ngIf="listSearch().length > 0">
+          <div class="col-auto">
+            <div class="table table-responsive">
+              <table class="table table-bordered" *ngIf="listSearch()[0] != 'notfound'">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Alamat</th>
+                    <th>Email</th>
+                    <th>Contact Number</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let lst of listSearch()">
+                    <td>{{lst['outlet_name']}}</td>
+                    <td>{{lst['address']}}</td>
+                    <td>{{lst['email']}}</td>
+                    <td>{{lst['contact_number']}}</td>
+                    <td align="center" width="10%">
+                      <button class="btn btn-success btn-sm" type="button" (click)="pilihOutlet(lst['outlet_id'])">Pilih</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
             <div *ngIf="listSearch()[0] == 'notfound'"><h5>Not Found</h5></div>
           </div>
         </div>
@@ -183,6 +203,13 @@
         <h5>List Yang Sudah Pernah Order</h5>
         <div class="row">
           <table class="table table-bordered">
+            <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Alamat</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
             <thead>
               <tr *ngFor="let ho of historyOrder">
                 <td>{{ho.outlet_name}}</td>

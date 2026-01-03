@@ -694,6 +694,26 @@ cust.post('/get-history-order', async(req,res)=>{
   res.status(200).json(js);
 });
 
+cust.post('/order',async(req,res)=>{
+  const endpoint = 'bypass/endpoint/order';
+  const resp: any = await requestHttpBackend(endpoint,'POST',req.body,{'Content-Type':'application/json','api-key':`${getTokenKey()}`});
+  const typeResponse = resp.headers.get("content-type");
+  let js;
+  console.log(resp);
+  if(typeResponse && typeResponse.includes("application/json")){
+    js = await resp.json();
+  }else{
+    const d = await resp.text();
+    if(!d.includes("404")){
+        js = JSON.parse(d);
+    }else{
+      js = {status:false};
+    }
+  }
+  console.log(js);
+  res.status(200).json(js);
+});
+
 app.use('/customer',cust);
 
 app.use(express.static(browserDistFolder, {

@@ -1,11 +1,11 @@
 import { Component, signal,inject, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormBuilder, FormGroup, FormArray,FormsModule,NgForm } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray,FormsModule, Validators, ReactiveFormsModule,NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { VerifyService } from './verify-service';
 import { Helper } from '../helper';
 @Component({
   selector: 'app-verify',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './verify.html',
   styleUrl: './verify.css',
 })
@@ -24,6 +24,7 @@ export class Verify implements AfterViewInit {
   tab = signal('listing');
   search:string = '';
   listSearch = signal<any[]>([]);
+  outletSelected = '';
   listService:any = [];
   dataOrder = {
     name:'',
@@ -33,37 +34,26 @@ export class Verify implements AfterViewInit {
   };
   historyOrder:any = []; 
   async ngAfterViewInit(){
-    
+
   }
 
   async verify(){
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
+    if(this.datauser == '' || isNaN(parseInt(this.datauser))){
+      alert('Harap Isi No handphone');
+      return;
+    }
     const request:any = await this.service.onValidateUser(this.datauser)
     if(request.status){
       this.listdata = request.data;
-      // this.dataOrder.name = this.listdata[0].name;
-      // this.dataOrder.alamat = this.listdata[0].adress;
-
       this.historyOrder = Array.from(new Map(this.listdata.map(i => [i.outlet_id,i])).values());
-      console.log(this.historyOrder);
-      // const req: any = await this.service.onGetDataBarcode(request.order_number);
-      // this.base64.set(req.base64);
-      this.state.set('searchOrselectOutlet')
-      // console.log(this.datauser);
-      // await this.service.onHistoryOrder(this.datauser);;
-      // if ('geolocation' in navigator) {
-      //   navigator.geolocation.getCurrentPosition(
-      //     position => {
-      //       console.log('Latitude:', position.coords.latitude);
-      //       console.log('Longitude:', position.coords.longitude);
-      //     },
-      //     error => {
-      //       console.error('Error:', error);
-      //     }
-      //   );
-      // }
+      this.state.set('searchOrselectOutlet');
     }else{
-      alert("Failed");
+      if(request.code == 404){
+        this.state.set('searchOrselectOutlet');
+      }else{
+        alert("Failed");
+      }
     }
   }
 
@@ -85,6 +75,9 @@ export class Verify implements AfterViewInit {
   }
 
   changeTab(val:string){
+    if(val == 'order'){
+      this.createForm();
+    }
     this.tab.set(val);
   }
 
@@ -92,18 +85,47 @@ export class Verify implements AfterViewInit {
     this.state.set("list");
   }
 
-  submitOrder(form:NgForm){
-
+  submitOrder(){
+    if(this.formdata.invalid){
+      if(this.formdata.get('order_items')?.invalid){
+        alert("Harap Isi Service");
+      }else{
+        alert("Harap Isi Form anda");
+      }
+      return;
+    }
+    if(this.order.length == 0){
+      alert("Harap Isi Service");
+      return;
+    }
+    const orders = this.order.value.map((i:any) => ({
+      ...i,
+      service_id:parseInt(i.service_id)
+    }));
+    this.formdata.value.order_items = orders;
+    this.service.onSubmitOrder(this.formdata.value).then((res:any)=>{
+    });
   }
+
+  formatDateTime(date: Date): string {
+    const yyyy = date.getFullYear();
+    const mm   = String(date.getMonth() + 1).padStart(2, '0');
+    const dd   = String(date.getDate()).padStart(2, '0');
+    const HH   = String(date.getHours()).padStart(2, '0');
+    const ii   = String(date.getMinutes()).padStart(2, '0');
+    const ss   = String(date.getSeconds()).padStart(2, '0');
+
+    return `${yyyy}-${mm}-${dd} ${HH}:${ii}:${ss}`;
+ }
 
   pilihOutlet(outletid:any){
     this.state.set("list");
     this.loadingList.set(true);
+    this.outletSelected = outletid;
     setTimeout(()=>{
       this.service.onOrderByPhone(this.datauser,outletid).then((v:any)=>{
           this.listdata = v.data;
           this.loadingList.set(false);
-          this.cdr.detectChanges();
       });
       this.service.onGetServiceType(outletid).then((s:any)=>{
         if(s.data != null){
@@ -113,16 +135,23 @@ export class Verify implements AfterViewInit {
     },1000);
   }
 
+  isEmptyData(data:any){
+    if(data == null) return true;
+    return Object.keys(data).length > 0 ? false : true ;
+  }
+
   async searchOutlet(){
     if(this.search){
       const resData:any = await this.service.onSearchOutler(this.search);
       if(resData?.status){
         if(resData?.data != null){
-          console.log(resData?.data);
-          this.listSearch.set(resData?.data);
+          if(resData.data.length > 0){
+            this.listSearch.set(resData?.data);
+          }else{
+            this.listSearch.set(['notfound']);  
+          }
         }else{
           this.listSearch.set(['notfound']);
-          console.log(this.listSearch());
         }
       }
     }else{
@@ -130,21 +159,76 @@ export class Verify implements AfterViewInit {
     }
   }
 
+  createForm(){
+    this.formdata = this.fb.group({
+      phone:[this.datauser, Validators.required],
+      outlet_id:[this.outletSelected],
+      name:[this.listdata[0]?.name,Validators.required],
+      address:[this.listdata[0]?.address,Validators.required],
+      payment_status:'unpaid',
+      method:'cash',
+      amount:0,
+      is_online:'Y',
+      order_items:this.fb.array([])
+    });
 
+    // this.order.controls.forEach(ctrl => {
+    //   ctrl.get('service_id')?.valueChanges.subscribe(val => {
+    //     if(val typeof === 'string'){
+    //       ctrl.get('service_id')?.setValue(Number(val),{ emitEvent: false })
+    //     }
+    //   })
+    // });
+  }
+
+  get order(): FormArray{
+    return this.formdata.get('order_items') as FormArray;
+  }
+
+  initOrder(){
+    return this.fb.group({
+      service_id:['',Validators.required],
+      item_name:[''],
+      status:['pending'],
+      pickup_time:[this.formatDateTime(new Date(Date.now() + 3 * 24 * 60 * 60 * 1000))],
+      delivery_time:[this.formatDateTime(new Date())],
+      quantity:[1],
+      duration:[3],
+      price_per_unit:[''],
+      unit:[''],
+      notes:['']
+    })
+  }
+
+  disableService(srvid:any){
+    const d = this.order.value.find((x:any)=>x.service_id == srvid);
+    if(d) return true;
+    return false;
+  }
+
+  changeSrv(e:any,index:any){
+    console.log(index);
+    const select = e.target as HTMLSelectElement;
+    const text = select.options[select.selectedIndex].text;
+    this.order.at(index).patchValue({item_name:text});
+  }
+
+  availAdd(){
+    if(this.order.length){
+      const x = this.order.at(-1).get("service_id")?.value;
+      if(this.order.length == this.listService.length) return false;
+      if(!x) return false;
+      return true;
+    }
+    return true;
+  }
 
   addService(){
-    return this.fb.group({
-      item_id:[''],
-      item_name:[''],
-      delivery_time:[''],
-      pickup_time:[''],
-      unit:[''],
-      quantity:[''],
-      status:[''],
-      notes:[''],
-      price_per_unit:[''],
-      duration:['']
-    })
+    this.order.push(this.initOrder());
+  }
+
+  delOrder(i:any){
+    this.order.removeAt(i);
   }
 
 }

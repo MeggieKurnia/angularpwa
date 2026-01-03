@@ -43,4 +43,17 @@ export class VerifyService {
   async onGetServiceType(outletid:any){
     return await firstValueFrom(this.http.get('/customer/service-type?id='+outletid));
   }
+
+  async onSubmitOrder(data:any){
+    try{
+      const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json'
+          })
+        };
+        return await firstValueFrom(this.http.post('/customer/order',data, httpOptions));
+    }catch(er){
+      return false;
+    }
+  }
 }
