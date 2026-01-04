@@ -27,7 +27,7 @@
 				<tr>
 					<th class="p-0">Address</th>
 					<th class="p-0">:</th>
-					<th class="fw-bold">{{dataOrder.adress}}</th>
+					<th class="fw-bold">{{dataOrder.address}}</th>
 				</tr>
 				<tr>
 					<th class="p-0">Payment Status</th>
@@ -183,7 +183,7 @@
 		  			<input type="text" class="form-control" readonly name="ps" [value]="helper.formatRupiah(dataOrder.paid)">
 		  		</div>
 		  		<div class="mb-4" *ngIf="dataOrder.payment_status != 'paid'">
-		  			<label>Partially Paid</label>&nbsp;<div class="form-check" *ngIf="dataOrder.payment_status?.toString().toLowerCase() == 'partial paid' && dataOrder.partially_paid > 0">
+		  			<label>Partially Paid</label>&nbsp;<div class="form-check" *ngIf="dataOrder.partially_paid > 0">
 						  <input class="form-check-input" (change)="xbayar($event)" [checked]="sudhBayar()" type="checkbox" value="" id="defaultCheck1">
 						  <label class="form-check-label" for="defaultCheck1">
 						    Sudah Bayar ?

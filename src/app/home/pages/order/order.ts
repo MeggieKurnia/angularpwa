@@ -55,11 +55,15 @@ export class Order implements OnInit,AfterViewInit {
   getService(arr?:any){
     this.srv.onGetService().then((val: any)=>{
       if(val.data?.length > 0){
+        console.log(val.data);
         const s = val.data.filter((k: any)=> k.is_active == 'Y')
         .map((v: any)=>{
           return {
             value:v.service_id,
-            title:v.service_name
+            title:v.service_name,
+            price:v.price,
+            unit:v.unit,
+            duration:v.duration
           }
         });
         this.dataservice = s;
@@ -134,7 +138,6 @@ export class Order implements OnInit,AfterViewInit {
           })
           return;
         }
-        console.log(r);
         this.formdata.patchValue({
           pembayaran_sebagian:this.helper.formatRupiah(parseInt(r.trim()))
         })
@@ -224,16 +227,17 @@ export class Order implements OnInit,AfterViewInit {
     // }
     const txt = val.target.options[val.target.selectedIndex].text;
     if(value){
-      const req: any = await this.srv.onGetChange(value);
+      const req = this.dataservice.find((s:any)=>s.value == parseInt(value));
+      console.log(req);
       this.orders.at(i).patchValue({
           item_id:parseInt(value),
           item_name:txt,
-          price_per_unit:req['data'][0]?.price,
-          unit:req['data'][0]?.unit,
+          price_per_unit:req?.price,
+          unit:req?.unit,
           status:'pending',
           delivery_time:this.formatDateTime(new Date()),
-          pickup_time:this.formatDateTime(new Date(Date.now() + parseInt(req['data'][0]?.duration) * 24 * 60 * 60 * 1000)),
-          duration:parseInt(req['data'][0]?.duration)
+          pickup_time:this.formatDateTime(new Date(Date.now() + parseInt(req?.duration) * 24 * 60 * 60 * 1000)),
+          duration:req?.duration
       });
       this.cd.detectChanges();
     }else{

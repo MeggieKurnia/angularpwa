@@ -165,20 +165,15 @@ export class Verify implements AfterViewInit {
       outlet_id:[this.outletSelected],
       name:[this.listdata[0]?.name,Validators.required],
       address:[this.listdata[0]?.address,Validators.required],
-      payment_status:'unpaid',
-      method:'cash',
-      amount:0,
-      is_online:'Y',
-      order_items:this.fb.array([])
+      payment_status:['unpaid'],
+      method:['cash'],
+      amount:[0],
+      is_online:['Y'],
+      customer_id:[this.listdata[0]?.customer_id],
+      order_items:this.fb.array([]),
+      pickup_time:[this.formatDateTime(new Date(Date.now() + 3 * 24 * 60 * 60 * 1000))],
+      delivery_time:[this.formatDateTime(new Date())],
     });
-
-    // this.order.controls.forEach(ctrl => {
-    //   ctrl.get('service_id')?.valueChanges.subscribe(val => {
-    //     if(val typeof === 'string'){
-    //       ctrl.get('service_id')?.setValue(Number(val),{ emitEvent: false })
-    //     }
-    //   })
-    // });
   }
 
   get order(): FormArray{
@@ -194,7 +189,7 @@ export class Verify implements AfterViewInit {
       delivery_time:[this.formatDateTime(new Date())],
       quantity:[1],
       duration:[3],
-      price_per_unit:[''],
+      price_per_unit:[0],
       unit:[''],
       notes:['']
     })
@@ -207,10 +202,12 @@ export class Verify implements AfterViewInit {
   }
 
   changeSrv(e:any,index:any){
-    console.log(index);
     const select = e.target as HTMLSelectElement;
     const text = select.options[select.selectedIndex].text;
-    this.order.at(index).patchValue({item_name:text});
+    const srvid = select.value;
+    const srv = this.listService.find((s:any)=>s.service_id == srvid);
+    this.order.at(index).patchValue({item_name:text,price_per_unit:srv.price,unit:srv.unit});
+    console.log(this.order.at(index));
   }
 
   availAdd(){

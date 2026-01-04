@@ -249,16 +249,26 @@ export class OrderDetail implements OnInit, AfterViewInit {
     }else{
       const c = confirm('Are you sure ?');
       if(!c) return;
+      let paystatus = this.dataOrder.payment_status.toString()?.toLowerCase().replaceAll(" ","_");
       let repay = 0;
       if(this.repayment){
         repay = parseInt(this.repayment.toString().replaceAll("Rp","").replaceAll(".","").replaceAll(" ",""));
+        if(repay > this.dataOrder.total_amount){
+          alert("Input Not Valid");
+          return;
+        }
+        if(repay == this.dataOrder.total_amount){
+          paystatus = 'paid';
+        }else{
+          paystatus = 'partial_paid';
+        }
       }
       const data:{[key:string]:any} = {
         order_id:this.dataOrder.order_id,
         order_number:this.dataOrder.order_number,
         order_items:this.dataSelected,
         repayment:repay,
-        payment_status:this.dataOrder.payment_status.toString()?.toLowerCase().replaceAll(" ","_"),
+        payment_status:paystatus,
         method:this.dataOrder.method?.toString().toLowerCase()
       };
       
@@ -384,7 +394,9 @@ export class OrderDetail implements OnInit, AfterViewInit {
         order_number:this.dataOrder.order_number,
         delivery_time:res,
         order_items:this.dataSelected,
-        amount:paid
+        repayment:paid,
+        method:'cash',
+        payment_status:'paid'
       };
       const req:any = await this.service.onSubmitEdit(data);
       const modalEl = document.getElementById('myModalDone')!;
