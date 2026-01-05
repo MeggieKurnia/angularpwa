@@ -1,6 +1,6 @@
-import { Component, signal,inject, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, signal,inject, AfterViewInit, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray,FormsModule, Validators, ReactiveFormsModule,NgForm } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { VerifyService } from './verify-service';
 import { Helper } from '../helper';
 @Component({
@@ -18,6 +18,7 @@ export class Verify implements AfterViewInit {
   service = inject(VerifyService);
   listdata: any[] = [];
   loadingList = signal(false);
+  platform = inject(PLATFORM_ID);
   cdr = inject(ChangeDetectorRef);
   helper = inject(Helper);
   detaildata:{ [key: string]: any, order_items:any[] } = {order_items: []};
@@ -34,7 +35,16 @@ export class Verify implements AfterViewInit {
   };
   historyOrder:any = []; 
   async ngAfterViewInit(){
-
+    if(isPlatformBrowser(this.platform)){
+      const user = sessionStorage.getItem('user');
+      if(user){
+        const dataSessUser = JSON.parse(user);
+        setTimeout(()=>{
+          this.datauser = dataSessUser.user;
+          this.verify();
+        },500);
+      }
+    }
   }
 
   async verify(){
@@ -44,12 +54,19 @@ export class Verify implements AfterViewInit {
       return;
     }
     const request:any = await this.service.onValidateUser(this.datauser)
+    const userLogin = sessionStorage.getItem('user');
     if(request.status){
+      if(!userLogin){
+        sessionStorage.setItem('user',JSON.stringify({user:this.datauser}));
+      }
       this.listdata = request.data;
       this.historyOrder = Array.from(new Map(this.listdata.map(i => [i.outlet_id,i])).values());
       this.state.set('searchOrselectOutlet');
     }else{
       if(request.code == 404){
+        if(!userLogin){
+          sessionStorage.setItem('user',JSON.stringify({user:this.datauser}));
+        }
         this.state.set('searchOrselectOutlet');
       }else{
         alert("Failed");
@@ -104,6 +121,14 @@ export class Verify implements AfterViewInit {
     }));
     this.formdata.value.order_items = orders;
     this.service.onSubmitOrder(this.formdata.value).then((res:any)=>{
+      console.log(res);
+      if(res.status){
+        this.formdata.reset();
+        alert("Submit Order Successfully");
+        this.pilihOutlet(this.outletSelected);
+        this.changeTab('listing');
+      }
+
     });
   }
 
@@ -226,6 +251,11 @@ export class Verify implements AfterViewInit {
 
   delOrder(i:any){
     this.order.removeAt(i);
+  }
+
+  onLogout(){
+    sessionStorage.removeItem('user');
+    window.location.reload();
   }
 
 }
