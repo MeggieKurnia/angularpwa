@@ -72,7 +72,6 @@ export class Home implements OnInit,AfterViewInit{
       navigator.serviceWorker.addEventListener('message', event => {
         const data = event.data;
         const num = data?.data?.order_number;
-        console.log(num);
         if(data.messageType == "notification-clicked"){
           this.router.navigate([`order-detail/${num}`]);
         }else{
