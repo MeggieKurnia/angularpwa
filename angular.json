@@ -97,7 +97,10 @@
               "buildTarget": "angularpwa:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "allowedHosts":["5920efbe6d10.ngrok-free.app"]
+          }
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n"

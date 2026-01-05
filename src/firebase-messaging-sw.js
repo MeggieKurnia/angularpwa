@@ -12,10 +12,13 @@ firebase.initializeApp({
 firebase.messaging();
 
 self.addEventListener('notificationclick', function(event) {
-  console.log('Notification clicked:', event.notification);
+  console.log('Notification clicked:', event.notification, event.data);
   event.notification.close();
-  const num = event?.data?.order_number;
-  console.log(num);
+  let num = event?.data?.order_number;
+  if(!num){
+    num = event.notification.data?.order_number;
+
+  }
   // Fokus atau buka tab
   event.waitUntil(
     clients.matchAll({ type: 'window' }).then(clientList => {

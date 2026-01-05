@@ -69,25 +69,33 @@ export class Home implements OnInit,AfterViewInit{
         console.log(v);
         this.homeservice.onPostFcm(v);
       }).catch(er=>console.log('err get token fcm'));
-
       navigator.serviceWorker.addEventListener('message', event => {
         const data = event.data;
         const num = data?.data?.order_number;
+        console.log(num);
         if(data.messageType == "notification-clicked"){
           this.router.navigate([`order-detail/${num}`]);
         }else{
           if (Notification.permission === 'granted') {
-              const notiflocal = new Notification(event.data.notification?.title || 'Notifikasi', {
-                body: event.data.notification?.body,
-                icon: '/assets/icons/icon-72x72.png',
-                data: event.data,
-              });
+              // alert('ada notif');
+              // const notiflocal = new Notification(event.data.notification?.title || 'Notifikasi', {
+              //   body: event.data.notification?.body,
+              //   icon: '/assets/icons/icon-72x72.png',
+              //   data: event.data,
+              // });
 
-              notiflocal.onclick = () => {
-                console.log('Foreground notification clicked', notiflocal.data);
-                this.router.navigate([`/order-detail/${num}`]);
-                notiflocal.close();
-              };
+              // notiflocal.onclick = () => {
+              //   console.log('Foreground notification clicked', notiflocal.data);
+              //   this.router.navigate([`/order-detail/${num}`]);
+              //   notiflocal.close();
+              // };
+              navigator.serviceWorker.ready.then(reg => {
+                reg.showNotification(event.data.notification?.title || 'Notifikasi', {
+                   body: event.data.notification?.body,
+                   icon: '/assets/icons/icon-72x72.png',
+                   data: {order_number:num},
+                });
+              });
           }
         }
        
