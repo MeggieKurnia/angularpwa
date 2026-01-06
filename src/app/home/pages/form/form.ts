@@ -204,7 +204,8 @@ export class Form implements OnInit, AfterViewInit {
   }
 
   setDisabled(k:any){
-    if(k == 'username'){
+    console.log(this.typeForm);
+    if(k == 'username' && this.typeForm == 'edit'){
       return true;
     }
     return false;

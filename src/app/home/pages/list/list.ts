@@ -18,7 +18,9 @@ import {
     NgbDateAdapter,
     NgbDateParserFormatter} from '@ng-bootstrap/ng-bootstrap';
 import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
+//import { saveAs } from 'file-saver';
+import { saveAs } from 'file-saver-es';
+//import * as FileSaver from 'file-saver';
 
 registerLocaleData(localeId, 'id-ID');
 

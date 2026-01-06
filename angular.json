@@ -13,6 +13,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "allowedCommonJsDependencies": ["file-saver"],
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
@@ -99,7 +100,7 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "allowedHosts":["5920efbe6d10.ngrok-free.app"]
+            "allowedHosts":["c4ac85d4a2d8.ngrok-free.app"]
           }
         },
         "extract-i18n": {

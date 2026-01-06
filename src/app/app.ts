@@ -15,6 +15,7 @@ export class App implements OnInit {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/firebase-messaging-sw.js')
           .then(reg => {
+            console.log("FW OK");
           })
           .catch(err => {
             console.error('SW register failed:', err);

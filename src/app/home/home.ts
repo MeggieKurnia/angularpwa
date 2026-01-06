@@ -71,8 +71,14 @@ export class Home implements OnInit,AfterViewInit{
       }).catch(er=>console.log('err get token fcm'));
       navigator.serviceWorker.addEventListener('message', event => {
         const data = event.data;
-        const num = data?.data?.order_number;
+        let num = data?.data?.order_number;
+        if(!num){
+          num = data?.url;
+        }
+        console.log(data,num);
         if(data.messageType == "notification-clicked"){
+          this.router.navigate([`order-detail/${num}`]);
+        }else if(data?.type == 'navigate'){
           this.router.navigate([`order-detail/${num}`]);
         }else{
           if (Notification.permission === 'granted') {
@@ -88,13 +94,15 @@ export class Home implements OnInit,AfterViewInit{
               //   this.router.navigate([`/order-detail/${num}`]);
               //   notiflocal.close();
               // };
-              navigator.serviceWorker.ready.then(reg => {
-                reg.showNotification(event.data.notification?.title || 'Notifikasi', {
-                   body: event.data.notification?.body,
-                   icon: '/assets/icons/icon-72x72.png',
-                   data: {order_number:num},
+              if(event.data.notification?.title){
+                navigator.serviceWorker.ready.then(reg => {
+                  reg.showNotification(event.data.notification?.title+' FG', {
+                     body: event.data.notification?.body+' FG',
+                     icon: '/assets/icons/icon-72x72.png',
+                     data: {order_number:num},
+                  });
                 });
-              });
+              }
           }
         }
        
