@@ -12,19 +12,16 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function(payload) {
-  console.log('Pesan di background diterima:', payload);
-  const notificationTitle = 'Pesan Baru';
-  const notificationOptions = {
+  self.registration.showNotification(payload.notification.title+' SELF ', {
     body: payload.notification.body,
-    icon: payload.notification.icon,
-    data:{order_number:payload.data?.order_number}
-  };
-
-  self.registration.showNotification(notificationTitle, notificationOptions);
+    icon: '/icons/icon-72x72.png',
+    data: {
+      order_number: payload.data.order_number
+    }
+  });
 });
 
 self.addEventListener('notificationclick', function(event) {
-  console.log('Notification clicked:', event.notification, event.data);
   event.notification.close();
   let num = event?.data?.order_number;
   if(!num){
@@ -37,8 +34,8 @@ self.addEventListener('notificationclick', function(event) {
       for (const client of clientList) {
         if ('focus' in client) {
           return client.focus().then(()=> setTimeout(()=>{
-              client.postMessage({ type: 'navigate', url: num });
-              //client.navigate(`/order-detail/${num}`)
+              //client.postMessage({ type: 'navigate', url: num });
+              client.navigate(`/order-detail/${num}`)
             },500)
           );
         }

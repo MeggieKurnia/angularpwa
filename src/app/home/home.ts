@@ -28,7 +28,7 @@ export class Home implements OnInit,AfterViewInit{
    homeservice = inject(HomeService)
    loading = signal(true);
    message: any;
-
+   deferredPrompt: any;
   ngOnInit(){
     if(typeof window !== 'undefined'){
       this.srvmenu.menus$.subscribe(async(menu:any)=>{
@@ -52,6 +52,11 @@ export class Home implements OnInit,AfterViewInit{
           this.user = menu;
         }
         this.loading.set(false);
+         window.addEventListener('beforeinstallprompt', (event: any) => {
+          event.preventDefault(); // stop auto prompt
+          this.deferredPrompt = event;
+          console.log('PWA bisa di-install');
+        });
       });
     }
   }
@@ -73,12 +78,12 @@ export class Home implements OnInit,AfterViewInit{
         const data = event.data;
         let num = data?.data?.order_number;
         if(!num){
-          num = data?.url;
+          num = data?.data?.notification?.data?.order_number;
         }
         console.log(data,num);
-        if(data.messageType == "notification-clicked"){
+        if(data.messageType == "notification-clicked"){ //handle background
           this.router.navigate([`order-detail/${num}`]);
-        }else if(data?.type == 'navigate'){
+        }else if(data.type == 'NOTIFICATION_CLICK'){ //handle forground
           this.router.navigate([`order-detail/${num}`]);
         }else{
           if (Notification.permission === 'granted') {
@@ -98,7 +103,7 @@ export class Home implements OnInit,AfterViewInit{
                 navigator.serviceWorker.ready.then(reg => {
                   reg.showNotification(event.data.notification?.title+' FG', {
                      body: event.data.notification?.body+' FG',
-                     icon: '/assets/icons/icon-72x72.png',
+                     icon: '/icons/icon-72x72.png',
                      data: {order_number:num},
                   });
                 });

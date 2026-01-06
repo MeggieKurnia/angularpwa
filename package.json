@@ -6,6 +6,7 @@
     "start": "ng serve --port 4321",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "watch:prod": "ng build --watch --configuration production",
     "test": "ng test",
     "serve:ssr:angularpwa": "node dist/angularpwa/server/server.mjs"
   },
