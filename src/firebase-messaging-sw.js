@@ -1,3 +1,33 @@
+self.addEventListener('notificationclick', function(event) {
+  console.log('Notif click',event);
+  event.notification.close();
+  let num = event?.data?.order_number;
+  if(!num){
+    num = event.notification.data?.FCM_MSG?.data?.order_number;
+
+  }
+  // Fokus atau buka tab
+  event.waitUntil(
+    clients.matchAll({ type: 'window',includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({
+            type: 'NAVIGATE',
+            url: `/order-detail/${num}`
+          });
+          return;
+        }
+      }
+      // If the app is not open, open a new window to the specified URL
+      if (clients.openWindow) {
+        console.log("OPEN NEW TAB");
+        return clients.openWindow(`/order-detail/${num}`);
+      }
+    })
+  );
+});
+
 importScripts('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js');
 
@@ -10,40 +40,3 @@ firebase.initializeApp({
 });
 
 const messaging = firebase.messaging();
-
-messaging.onBackgroundMessage(function(payload) {
-  self.registration.showNotification(payload.notification.title+' SELF ', {
-    body: payload.notification.body,
-    icon: '/icons/icon-72x72.png',
-    data: {
-      order_number: payload.data.order_number
-    }
-  });
-});
-
-self.addEventListener('notificationclick', function(event) {
-  event.notification.close();
-  let num = event?.data?.order_number;
-  if(!num){
-    num = event.notification.data?.order_number;
-
-  }
-  // Fokus atau buka tab
-  event.waitUntil(
-    clients.matchAll({ type: 'window' }).then(clientList => {
-      for (const client of clientList) {
-        if ('focus' in client) {
-          return client.focus().then(()=> setTimeout(()=>{
-              //client.postMessage({ type: 'navigate', url: num });
-              client.navigate(`/order-detail/${num}`)
-            },500)
-          );
-        }
-      }
-      // If the app is not open, open a new window to the specified URL
-      if (clients.openWindow) {
-        return clients.openWindow(`/order-detail/${num}`);
-      }
-    })
-  );
-});

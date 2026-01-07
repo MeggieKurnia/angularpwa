@@ -52,11 +52,6 @@ export class Home implements OnInit,AfterViewInit{
           this.user = menu;
         }
         this.loading.set(false);
-         window.addEventListener('beforeinstallprompt', (event: any) => {
-          event.preventDefault(); // stop auto prompt
-          this.deferredPrompt = event;
-          console.log('PWA bisa di-install');
-        });
       });
     }
   }
@@ -67,121 +62,91 @@ export class Home implements OnInit,AfterViewInit{
         console.warn('Browser tidak support notification');
         return;
       }
-
       Notification.requestPermission().then(permission => {
+        if(permission === 'granted'){
+          this.initFirebase();
+        }else{
+          alert("Please Enable Permission Notification");
+          this.listenNotificationPermission();
+        }
       });
-      this.messaging.requestPermission().then((v:any)=>{
-        console.log(v);
-        this.homeservice.onPostFcm(v);
-      }).catch(er=>console.log('err get token fcm'));
+    }
+  }
+
+  initFirebase(){
+    this.messaging.requestPermission().then((v:any)=>{
+      console.log(v);
+      const channel = new BroadcastChannel('fcm-channel');
+
+      let isLeader = true;
+      channel.postMessage({ type: 'who-is-leader' });
+
+      channel.onmessage = event => {
+        if (event.data.type === 'leader-exists') {
+          isLeader = false;
+        }
+
+        if (event.data.type === 'who-is-leader' && isLeader) {
+          channel.postMessage({ type: 'leader-exists' });
+        }
+      };
+      this.homeservice.onPostFcm(v);
       navigator.serviceWorker.addEventListener('message', event => {
+        console.log('onMessage',event);
         const data = event.data;
         let num = data?.data?.order_number;
         if(!num){
           num = data?.data?.notification?.data?.order_number;
         }
-        console.log(data,num);
         if(data.messageType == "notification-clicked"){ //handle background
+          console.log('BG', data);
           this.router.navigate([`order-detail/${num}`]);
-        }else if(data.type == 'NOTIFICATION_CLICK'){ //handle forground
-          this.router.navigate([`order-detail/${num}`]);
+        }else if(data.type == 'NAVIGATE'){
+          this.router.navigate([data.url]);
         }else{
-          if (Notification.permission === 'granted') {
-              // alert('ada notif');
-              // const notiflocal = new Notification(event.data.notification?.title || 'Notifikasi', {
-              //   body: event.data.notification?.body,
-              //   icon: '/assets/icons/icon-72x72.png',
-              //   data: event.data,
-              // });
-
-              // notiflocal.onclick = () => {
-              //   console.log('Foreground notification clicked', notiflocal.data);
-              //   this.router.navigate([`/order-detail/${num}`]);
-              //   notiflocal.close();
-              // };
-              if(event.data.notification?.title){
-                navigator.serviceWorker.ready.then(reg => {
-                  reg.showNotification(event.data.notification?.title+' FG', {
-                     body: event.data.notification?.body+' FG',
-                     icon: '/icons/icon-72x72.png',
-                     data: {order_number:num},
-                  });
-                });
+          if(event.data.notification?.title){
+            const notif = new Notification(
+              event.data.notification?.title + ' FG',
+              {
+                body: event.data.notification?.body + ' FG',
+                icon: '/icons/icon-72x72.png',
+                data: { order_number: num }
               }
+            );
+            notif.onclick = (e) => {
+              e.preventDefault();
+              window.focus(); // 🔥 ini yg kamu mau
+              this.router.navigate([`order-detail/${num}`]);
+              notif.close();
+            };
           }
         }
-       
       });
-      
-      // navigator.serviceWorker.addEventListener('message', (event) => {
-      //   console.log("EVENT SW,",event.data);
-      // });
-        //  if ('serviceWorker' in navigator) {
-        //     navigator.serviceWorker.addEventListener('message', (event) => { 
-        //       console.log(event.data); 
-        //       const notif = event.data?.data?.data;
-        //       const msgType = event.data?.messageType;
-        //       if(notif){
-        //         const j = JSON.parse(notif);
-        //         if(j?.order_number){
-        //           console.log(j);
-        //           if(msgType == "notification-clicked"){
-        //             //this.zone.run(() => {
-        //             this.router.navigate([`order-detail/${j?.order_number}`]);
-        //             //});
-        //           }
-        //           //else{
-        //             //if (Notification.permission === 'granted') {
-        //               // const notiflocal = new Notification(event.data.notification?.title || 'Notifikasi', {
-        //               //   body: event.data.notification?.body,
-        //               //   icon: '/assets/icons/icon-72x72.png',
-        //               //   data: event.data,
-        //               // });
+    }).catch(er=>console.log('err get token fcm'));
+  }
 
-        //               // notiflocal.onclick = () => {
-        //               //   console.log('Foreground notification clicked', notiflocal.data);
+  async listenNotificationPermission() {
+    if (!('permissions' in navigator)) return;
 
-        //               //   const order = notiflocal.data?.data?.data;
-        //               //   if (order) {
-        //               //     const jx = JSON.parse(order);
-        //               //     if(jx?.order_number){
-        //               //       this.router.navigate([`/order-detail/${jx?.order_number}`]);
-        //               //     }
-        //               //   }
-        //               //   window.focus();
-        //               //   notiflocal.close();
-        //               // };
-        //            // }
-        //           //}
-        //         }
-        //       }
-        //     });
-        // } else {
-        //   console.warn('No service worker controlling the page yet.');
-        // }
-        // navigator.serviceWorker.register('./firebase-messaging-sw.js')
-        //   .then((registration) => {
-        //     // this.messagingService.requestPermission(registration).then(token => {
-        //     //   console.log('FCM Token:', token);
-        //     // });
-        //     this.messaging.requestPermission().then((token:any)=>{
-        //       if(token){
-        //         console.log("TOKEN : "+token);
-        //         this.homeservice.onPostFcm(token);
-        //       }
-        //       onMessage(this.messaging.msg, (payload) => {
-        //         alert(JSON.stringify(payload));
-        //         // ...
-        //       });
-        //       // this.messaging.msg.onMessage((v:any)=>{
-        //       //   console.log(v);
-        //       // })
-        //     });
-        //   });
-        
-        //Page Sedang Aktif
-        
-    }
+    const status = await navigator.permissions.query({
+      name: 'notifications' as PermissionName
+    });
+
+    console.log('Initial permission:', status.state);
+
+    status.onchange = () => {
+      console.log('Permission changed:', status.state);
+
+      if (status.state === 'granted') {
+        // permission baru di-allow
+        console.log("granted");
+        this.initFirebase();
+      }
+
+      if (status.state === 'denied') {
+        console.log("denied");
+      }
+    };
   }
 
   onLogout(){
