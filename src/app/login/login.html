@@ -6,7 +6,7 @@
             <div class="card-body">
               <!-- Logo -->
               <div class="app-brand justify-content-center mb-0">
-                <a href="index.html" class="app-brand-link">
+                <a href="javascript:void" class="app-brand-link">
                   <span class="app-brand-logo demo">
                     <img src="icons/icon-128x128.png"/>
                   </span>
@@ -66,4 +66,33 @@
           <!-- /Register -->
         </div>
       </div>
+</div>
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:200;">
+  <div
+    id="pwaInstallToast"
+    class="toast"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true"
+  >
+    <div class="toast-header">
+      <strong class="me-auto">Install App</strong>
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="toast"
+      ></button>
+    </div>
+    <div class="toast-body">
+      Install aplikasi ini untuk pengalaman lebih baik.
+      <div class="mt-2 pt-2 border-top text-end">
+        <button class="btn btn-sm btn-secondary me-2" data-bs-dismiss="toast">
+          Nanti
+        </button>
+        <button class="btn btn-sm btn-primary" (click)="installPwa()">
+          Install
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

@@ -13,3 +13,12 @@
 .range {
   background-color: #cfe2ff;
 }
+
+.pagination-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pagination {
+  flex-wrap: nowrap;
+}

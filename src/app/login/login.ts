@@ -1,4 +1,4 @@
-import { Component, inject, PLATFORM_ID, AfterViewInit } from '@angular/core';
+import { Component, inject, PLATFORM_ID, AfterViewInit, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule , isPlatformBrowser} from '@angular/common';
 import { Servicelogin } from './servicelogin';
@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import {AuthServiceMenu} from '@app/auth/auth-service-menu';
 
 declare var $: any;
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-login',
@@ -19,6 +20,10 @@ export class Login implements AfterViewInit{
   loginForm: FormGroup;
   srvmenu = inject(AuthServiceMenu);
   router = inject(Router);
+
+  deferredPrompt: any = null;
+  showInstall = false;
+  installToast: any;
 
   private platformId = inject(PLATFORM_ID);
   private scripts: HTMLScriptElement[] = [];
@@ -67,6 +72,33 @@ export class Login implements AfterViewInit{
     }else{
       alert("ERROR LOGIN");
     }
+  }
+
+  @HostListener('window:beforeinstallprompt', ['$event'])
+  onBeforeInstallPrompt(event: any) {
+    console.log('onbeforeInstallPromp');
+    this.deferredPrompt = event;
+    this.showInstall = true;
+
+    const el = document.getElementById('pwaInstallToast');
+    this.installToast = new bootstrap.Toast(el, { autohide: false });
+    this.installToast.show();
+  }
+
+  installPwa() {
+    if (!this.deferredPrompt) return;
+
+    this.deferredPrompt.prompt();
+
+    this.deferredPrompt.userChoice.then(() => {
+      this.deferredPrompt = null;
+      this.installToast?.hide();
+    });
+  }
+
+  @HostListener('window:appinstalled')
+  onInstalled() {
+    this.installToast?.hide();
   }
 
 
