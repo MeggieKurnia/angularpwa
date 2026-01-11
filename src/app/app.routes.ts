@@ -4,7 +4,6 @@ import { Home } from './home/home';
 import { Profile } from './home/pages/profile/profile';
 import { authGuard } from './auth-guard';
 import { onlyAdminGuard } from './auth/only-admin-guard';
-import { authMenuGuard } from './auth/auth-menu-guard';
 import { loginGuard } from './login-guard';
 import { List } from './home/pages/list/list';
 import { Form } from './home/pages/form/form';

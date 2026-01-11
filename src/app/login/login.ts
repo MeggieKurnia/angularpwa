@@ -1,8 +1,9 @@
-import { Component, inject, PLATFORM_ID, AfterViewInit, HostListener } from '@angular/core';
+import { Component, inject, PLATFORM_ID, AfterViewInit, HostListener, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule , isPlatformBrowser} from '@angular/common';
 import { Servicelogin } from './servicelogin';
 import { Router } from '@angular/router';
+import { OverlayService } from '../overlay/overlay-service';
 import {AuthServiceMenu} from '@app/auth/auth-service-menu';
 
 declare var $: any;
@@ -16,10 +17,12 @@ declare var bootstrap: any;
 })
 export class Login implements AfterViewInit{
   fb = inject(FormBuilder);
+  isloading = signal(false);
   service = inject(Servicelogin)
   loginForm: FormGroup;
   srvmenu = inject(AuthServiceMenu);
   router = inject(Router);
+  overlay = inject(OverlayService);
 
   deferredPrompt: any = null;
   showInstall = false;
@@ -33,6 +36,10 @@ export class Login implements AfterViewInit{
       $(document).ready(()=>{
         setTimeout(()=>{
           this.reInitjs();
+          const elements = document.querySelectorAll('.lg-badge-container');
+
+          // loop dan remove masing-masing
+          elements.forEach(el => el.remove());
         },100)
       });
     }
@@ -60,6 +67,7 @@ export class Login implements AfterViewInit{
     if(this.loginForm.invalid){
       return;
     }
+    this.overlay.show();
     const {email,password} = this.loginForm.value;
     var req = await this.service.onLogin(email,password);
     if((req as any)['status'] == true){
@@ -68,7 +76,10 @@ export class Login implements AfterViewInit{
       this.srvmenu.setMenu(user.data.user);
       localStorage.setItem("user",JSON.stringify(user.data.user));
       //this.router.navigate(['welcome']);
-      window.location.reload();
+      setTimeout(()=>{
+        this.overlay.hide();
+        window.location.reload();
+      },1000);
     }else{
       alert("ERROR LOGIN");
     }
@@ -76,13 +87,12 @@ export class Login implements AfterViewInit{
 
   @HostListener('window:beforeinstallprompt', ['$event'])
   onBeforeInstallPrompt(event: any) {
-    console.log('onbeforeInstallPromp');
     this.deferredPrompt = event;
     this.showInstall = true;
 
     const el = document.getElementById('pwaInstallToast');
     this.installToast = new bootstrap.Toast(el, { autohide: false });
-    this.installToast.show();
+    this.installToast?.show();
   }
 
   installPwa() {

@@ -1,10 +1,12 @@
 import { Component, signal, OnInit,HostListener, inject } from '@angular/core';
 import { RouterOutlet} from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
+import { OverlayComponent } from './overlay/overlay-component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet,OverlayComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

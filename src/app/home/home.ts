@@ -8,7 +8,7 @@ import { Helper } from '@app/helper';
 import { ServiceMessaging } from '@app/service-messaging';
 import {HomeService} from './home-service';
 import { getMessaging, onMessage} from 'firebase/messaging';
-
+import { OverlayService } from '../overlay/overlay-service';
 
 declare var $: any;
 @Component({
@@ -27,6 +27,7 @@ export class Home implements OnInit,AfterViewInit{
    srvmenu = inject(AuthServiceMenu);
    homeservice = inject(HomeService)
    loading = signal(true);
+   overlay = inject(OverlayService);
    message: any;
    deferredPrompt: any;
   ngOnInit(){
@@ -150,12 +151,14 @@ export class Home implements OnInit,AfterViewInit{
   }
 
   onLogout(){
+    this.overlay.show();
     this.srvlogin.onLogout().then(async (res: any)=>{
       const user = localStorage.getItem("user")!;
       if(user){
         localStorage.removeItem("user");
       }
       this.messaging.deleteFcmToken();
+      this.overlay.hide();
       this.router.navigate(['/login']);
     });
   }
