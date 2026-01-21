@@ -580,6 +580,30 @@ app.get('/api/userdata',async(req,res)=>{
   }
 });
 
+app.get('/api/dashboard/:type/:api',async(req,res)=>{
+  const type = req.params.type;
+  const api = req.params.api;
+  const token = req.cookies?.sess_express;
+  const header = {
+    'Content-Type':'application/json',
+    'Authorization':'Bearer '+token
+  };
+  let endpoint = '';
+  if(type == 'master'){
+    if(api == 'total-outlet'){
+      endpoint = 'dashboard/total/outlets';
+    }else if(api == 'total-user-outlet'){
+      endpoint = 'dashboard/total/users-outlet';
+    }
+    const resp:any = await requestHttpBackend(endpoint,'GET',null,header);
+    const js = await resp.json();
+    console.log(js);
+    res.status(200).json(js);
+  }else{
+    res.status(200).json({status:false});
+  }
+});
+
 app.get('/api/barcode/:q', async (req, res) => {
     const id = req.params.q;
     const schema = req.protocol;
@@ -699,7 +723,6 @@ cust.post('/order',async(req,res)=>{
   const resp: any = await requestHttpBackend(endpoint,'POST',req.body,{'Content-Type':'application/json','api-key':`${getTokenKey()}`});
   const typeResponse = resp.headers.get("content-type");
   let js;
-  console.log(resp);
   if(typeResponse && typeResponse.includes("application/json")){
     js = await resp.json();
   }else{
@@ -711,6 +734,75 @@ cust.post('/order',async(req,res)=>{
     }
   }
   console.log(js);
+  res.status(200).json(js);
+});
+
+cust.post('/regist',async(req,res)=>{
+  req.body['is_active'] = 'P';
+  const endpoint = 'bypass/endpoint/create-customer';
+  const resp:any = await requestHttpBackend(endpoint,'POST',req.body,{'Content-Type':'application/json','api-key':`${getTokenKey()}`});
+  const typeResponse = resp.headers.get("content-type");
+  let js;
+  if(typeResponse && typeResponse.includes("application/json")){
+    js = await resp.json();
+  }else{
+    const d = await resp.text();
+    if(!d.includes("404")){
+        js = JSON.parse(d);
+    }else{
+      js = {status:false};
+    }
+  }
+  res.status(200).json(js);
+});
+
+cust.post('/login', async(req,res)=>{
+  const endpoint = 'customer/login';
+  const resp:any = await requestHttpBackend(endpoint,'POST',req.body,{'Content-Type':'application/json','api-key':`${getTokenKey()}`})
+  const typeResponse = resp.headers.get("content-type");
+  let js;
+  if(typeResponse && typeResponse.includes("application/json")){
+    js = await resp.json();
+    if(js.status){
+      const url = 'customer/validate';
+      const phone = js.data[0]['phone'];
+      const req2:any = await requestHttpBackend(url,'POST',{phone:phone},{'Content-Type':'application/json','api-key':`${getTokenKey()}`}); 
+      const res2 = await req2.json();
+      res2['user'] = js.data;
+      if(res2.status || res2.code == 404){
+        res.status(200).send(res2);
+        return;
+      }else{
+        res.status(200).send({status:false});
+        return;
+      }
+    }
+  }else{
+    const d = await resp.text();
+    if(!d.includes("404")){
+        js = JSON.parse(d);
+    }else{
+      js = {status:false};
+    }
+  }
+  res.status(200).json(js);
+});
+
+cust.get('/outlet', async(req,res)=>{
+  const endpoint = `bypass/endpoint/find/outlet`;
+  const resp:any = await requestHttpBackend(endpoint,'GET',null,{'Content-Type':'application/json','api-key':`${getTokenKey()}`})
+  const typeResponse = resp.headers.get("content-type");
+  let js;
+  if(typeResponse && typeResponse.includes("application/json")){
+    js = await resp.json();
+  }else{
+    const d = await resp.text();
+    if(!d.includes("404")){
+        js = JSON.parse(d);
+    }else{
+      js = {status:false};
+    }
+  }
   res.status(200).json(js);
 });
 
@@ -762,5 +854,5 @@ async function requestHttpBackend(endpoint: string,method: string, body:any, hea
 }
 
 function getTokenKey(){
-  return '3eZy65tpuZIm2SZoyaeUSqXPuDAql1kSeP7NMVBEomRo';
+  return 'yz0X+4bQ2odE3FtEzFVqFaNgvULoE+TEQkOZmeHD5vo3/g4nGAsWZC5tqkNWlzz2902PCGFFa1KQ2igvOFFku+iUDa29IgLNOFqpGMN2hZr95Kq50/lDRsNhA3k=';
 }

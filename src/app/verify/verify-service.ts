@@ -8,7 +8,23 @@ import { firstValueFrom } from 'rxjs';
 export class VerifyService {
   private http = inject(HttpClient);
 
-  async onValidateUser(num:any){
+  async onValidateUser(num:any,pass:any){
+    try{
+      const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json'
+          }),
+          withCredentials:true
+        };
+        return await firstValueFrom(this.http.post('/customer/login',{username:num,password:pass}, httpOptions));
+    }catch(er){
+      console.log(er);
+      return false;
+    }
+    
+  }
+
+  async onValidateUser2(num:any){
     try{
       const httpOptions = {
           headers: new HttpHeaders({
@@ -55,5 +71,22 @@ export class VerifyService {
     }catch(er){
       return false;
     }
+  }
+
+  async onRegisUser(data:any){
+    try{
+      const httpOptions = {
+          headers: new HttpHeaders({
+            'Content-Type': 'application/json'
+          })
+        };
+        return await firstValueFrom(this.http.post('/customer/regist',data, httpOptions));
+    }catch(er){
+      return false;
+    }
+  }
+
+  async onGetOutlet(){
+    return await firstValueFrom(this.http.get('/customer/outlet'));
   }
 }

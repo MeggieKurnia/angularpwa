@@ -301,6 +301,9 @@ export class List implements OnInit, AfterViewInit {
         return '<span class="badge bg-label-primary me-1">'+this.helper.ucfirst(v)+'</span>';
       }
     }
+    if(kys == 'phone'){
+      return '<a href="https://wa.me/'+v+'" target="_blank">'+v+'</a>'
+    }
     if(['total_amount','paid','partially_paid'].includes(kys)){
       return this.helper.formatRupiah(v);
     }

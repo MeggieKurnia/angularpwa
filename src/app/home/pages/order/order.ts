@@ -368,7 +368,8 @@ export class Order implements OnInit,AfterViewInit {
         payment_status:res_payment,
         method:pay_method != 'belum' ? 'cash' : '-',
         email:this.dataSendEmail,
-        is_online:'N'
+        is_online:'N',
+        is_active:'Y'
        };
        if(this.isEdit && this.orderNum){
         res.order_number = this.orderNum;
