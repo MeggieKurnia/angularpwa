@@ -56,7 +56,7 @@ export class Verify implements AfterViewInit {
         const dataSessUser = JSON.parse(user);
         setTimeout(()=>{
           this.datauser = dataSessUser.user;
-          this.listdata = dataSessUser.data;
+          this.listdata = dataSessUser.outlet;
           this.listOutlet = dataSessUser.outlet;
           if(this.listOutlet[0]['outlets'].length || typeof this.listOutlet[0]['outlets'] === 'undefined'){
             this.historyOrder = Array.from(new Map(this.listOutlet[0]['outlets'].map((i:any) => [i.outlet_id,i])).values());
@@ -99,7 +99,7 @@ export class Verify implements AfterViewInit {
     const userLogin = sessionStorage.getItem('user');
     if(request.status || request.code == 404){
       sessionStorage.setItem('user',JSON.stringify({user:this.datauser,data:request.data,outlet:request.user}));
-      this.listdata = request.data;
+      this.listdata = request.user;
       this.listOutlet = request.user;
       this.historyOrder = Array.from(new Map(this.listOutlet[0]['outlets'].map((i:any) => [i.outlet_id,i])).values());
       
@@ -135,7 +135,6 @@ export class Verify implements AfterViewInit {
   async toRegis(){
     this.overlay.show();
     const req:any = await this.service.onGetOutlet();
-    console.log(req.data);
     this.overlay.hide();
     if(req.status){
       this.dataOutlet = req.data;
@@ -169,7 +168,6 @@ export class Verify implements AfterViewInit {
         this.formdata.addControl('is_active', new FormControl('N'));
       }
     }else{
-      this.formdata.patchValue({customer_id:0});
       this.formdata.addControl('is_active', new FormControl('N'));
     }
     const orders = this.order.value.map((i:any) => ({
@@ -210,7 +208,10 @@ export class Verify implements AfterViewInit {
     this.state.set("list");
     this.loadingList.set(true);
     this.outletSelected = outletid;
-    const data = this.listdata.filter(v => v.outlet_id == outletid);
+
+    const data = (this.listdata && this.listdata.length > 0) 
+    ? this.listdata.filter(v => v.outlet_id == outletid) 
+    : [];
     if(data.length){
       this.dataOutletSelected = data[0];
     }else{
@@ -255,6 +256,7 @@ export class Verify implements AfterViewInit {
   }
 
   createForm(){
+    console.log(this.listdata);
     this.formdata = this.fb.group({
       phone:[this.datauser, Validators.required],
       outlet_id:[this.outletSelected],

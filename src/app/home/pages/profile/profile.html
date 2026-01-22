@@ -107,12 +107,23 @@
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
       <div class="card-body">
-        <div class="card-title">Total Outlet</div>
         <canvas
           *ngIf="barChatTotalUser.datasets.length"
           baseChart
           [data]="barChatTotalUser"
           [options]="barChartOptions"
+          [type]="barChartType">
+        </canvas>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-body">
+        <canvas
+          *ngIf="barChatTotalUserOutlet.datasets.length"
+          baseChart
+          [data]="barChatTotalUserOutlet"
+          [options]="barChartTotalUser"
           [type]="barChartType">
         </canvas>
       </div>

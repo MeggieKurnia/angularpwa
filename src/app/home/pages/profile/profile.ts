@@ -24,21 +24,81 @@ export class Profile implements OnInit, AfterViewInit {
   isMaster:boolean = false;
   dashboardMaster:any = {};
   barChartType = 'bar' as const;
+  displayedValues:any = {};
   public barChartOptions: ChartConfiguration<'bar'>['options'] = {
     // We use these empty structures as placeholders for dynamic theming.
     scales: {
-      x: {},
+      x: {
+        min:0
+      },
       y: {
-        min: 10,
+        min: 0,
+        ticks: {
+          // Menghilangkan koma atau angka desimal di sumbu Y
+          stepSize: 1  
+        },
       },
     },
     plugins: {
-      legend: {
+      title: {
         display: true,
+        text: 'Data Outlet', // Ganti dengan judul yang sesuai
+        font: {
+          size: 18,  // Ukuran font judul
+          weight: 'bold', // Berat font
+          family: 'Arial', // Jenis font
+        },
+        padding: {
+          top: 20,  // Jarak padding atas
+          bottom: 20, // Jarak padding bawah
+        },
+        color: '#333' // Warna font
+      },
+      legend: {
+        display: false,
+      }
+    },
+  };
+  public barChartTotalUser: ChartConfiguration<'bar'>['options'] = {
+    // We use these empty structures as placeholders for dynamic theming.
+    indexAxis:'y',
+    scales: {
+      x: {
+        beginAtZero: true,
+        ticks: {
+          // Menghilangkan koma atau angka desimal di sumbu Y
+          stepSize: 1  
+        },
+      },
+      y: {
+        min: 0,
+      },
+    },
+    plugins: {
+      title: {
+        display: true,
+        text: 'Data Total User Outlet', // Ganti dengan judul yang sesuai
+        font: {
+          size: 18,  // Ukuran font judul
+          weight: 'bold', // Berat font
+          family: 'Arial', // Jenis font
+        },
+        padding: {
+          top: 20,  // Jarak padding atas
+          bottom: 20, // Jarak padding bawah
+        },
+        color: '#333' // Warna font
+      },
+      legend: {
+        display: false,
       }
     },
   };
   barChatTotalUser:ChartData<'bar'> = {
+    labels: [],
+    datasets: []
+  };
+  barChatTotalUserOutlet:ChartData<'bar'> = {
     labels: [],
     datasets: []
   };
@@ -58,16 +118,23 @@ export class Profile implements OnInit, AfterViewInit {
         const dataDashboard:any = await this.srv.onGetDashboardMaster();
         const total_outlet = dataDashboard.total_outlet;
         const total_user_outlet = dataDashboard.total_user_outlet;
-        console.log(total_user_outlet);
         this.barChatTotalUser.labels = ['Total', 'Aktif', 'Nonaktif'];
         this.barChatTotalUser.datasets = [
           {
               data: [
                 total_outlet.data['total_outlets'],
                 total_outlet.data['total_active'],
-                total_outlet.data['total_inactive']
+                total_outlet.data['total_inactive'] ?? 0
               ],
               backgroundColor: ['#3b82f6', '#22c55e', '#ef4444']
+          }
+        ];
+        const len = total_user_outlet.data.length;
+        this.barChatTotalUserOutlet.labels = total_user_outlet.data.map((i:any) => i.outlet_name);
+        this.barChatTotalUserOutlet.datasets = [
+          {
+              data: total_user_outlet.data.map((i:any) => i.total_users),
+              backgroundColor: ['#3b82f6', '#22c55e', '#ef4444'].sort(() => Math.random() - 0.5).slice(0, len)
           }
         ];
         setTimeout(()=>{
