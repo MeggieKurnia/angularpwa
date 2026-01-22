@@ -100,7 +100,7 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "allowedHosts":["d47f05fc1bf4.ngrok-free.app"]
+            "allowedHosts":["4f2c40f57518.ngrok-free.app"]
           }
         },
         "extract-i18n": {

@@ -31,10 +31,11 @@
     {
       "name": "api",
       "urls": [
-        "http://localhost:4000"
+        "http://localhost:4000",
+        "/api/**"
       ],
       "cacheConfig": {
-        "strategy": "freshness",
+        "strategy": "performance",
         "maxSize": 100,
         "maxAge": "1h",
         "timeout": "5s"
