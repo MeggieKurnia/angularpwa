@@ -1,7 +1,8 @@
 import { Component, signal,inject, AfterViewInit, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
-import { FormBuilder, FormGroup, FormArray,FormsModule, Validators, ReactiveFormsModule,NgForm } from '@angular/forms';
+import { FormBuilder, FormGroup,FormControl, FormArray,FormsModule, Validators, ReactiveFormsModule,NgForm } from '@angular/forms';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { VerifyService } from './verify-service';
+import { OverlayService } from '../overlay/overlay-service';
 import { Helper } from '../helper';
 @Component({
   selector: 'app-verify',
@@ -13,18 +14,23 @@ export class Verify implements AfterViewInit {
   fb = inject(FormBuilder);
   formdata!: FormGroup; 
   datauser = '';
+  password = '';
   base64 = signal<string | null>(null);
   state = signal('need-verify');
   service = inject(VerifyService);
   listdata: any[] = [];
+  orderList:any[] = [];
   loadingList = signal(false);
   platform = inject(PLATFORM_ID);
+  overlay = inject(OverlayService);
   cdr = inject(ChangeDetectorRef);
+  dataOutletSelected:any = {};
   helper = inject(Helper);
   detaildata:{ [key: string]: any, order_items:any[] } = {order_items: []};
   tab = signal('listing');
   search:string = '';
   listSearch = signal<any[]>([]);
+  listOutlet:any = [];
   outletSelected = '';
   listService:any = [];
   dataOrder = {
@@ -33,6 +39,15 @@ export class Verify implements AfterViewInit {
     service:'',
     outlet_id:''
   };
+  dataUserRegis = {
+    phone:'',
+    name:'',
+    email:'',
+    address:'',
+    password:'',
+    outlet_id:0
+  };
+  dataOutlet:any = [];
   historyOrder:any = []; 
   async ngAfterViewInit(){
     if(isPlatformBrowser(this.platform)){
@@ -41,37 +56,56 @@ export class Verify implements AfterViewInit {
         const dataSessUser = JSON.parse(user);
         setTimeout(()=>{
           this.datauser = dataSessUser.user;
-          this.verify();
+          this.listdata = dataSessUser.data;
+          this.listOutlet = dataSessUser.outlet;
+          if(this.listOutlet[0]['outlets'].length || typeof this.listOutlet[0]['outlets'] === 'undefined'){
+            this.historyOrder = Array.from(new Map(this.listOutlet[0]['outlets'].map((i:any) => [i.outlet_id,i])).values());
+          }
+          this.state.set('searchOrselectOutlet');
         },500);
       }
     }
   }
 
+  // async onValidate(){
+  //   this.overlay.show();
+  //   const request:any = await this.service.onValidateUser2(this.datauser)
+  //   console.log(request);
+  //   const userLogin = sessionStorage.getItem('user');
+  //   if(request.status || request.code == 404){
+  //     sessionStorage.setItem('user',JSON.stringify({user:this.datauser}));
+  //     if(request.code != 404){
+  //       this.listdata = request.data;
+  //       this.listOutlet = request.user
+  //       console.log(this.listOutlet,this.listdata);
+  //       this.historyOrder = Array.from(new Map(this.listOutlet['outlets'].map((i:any) => [i.outlet_id,i])).values());
+  //     }
+  //     this.state.set('searchOrselectOutlet');
+  //   }
+  //   this.overlay.hide();
+  // }
+
   async verify(){
+    this.overlay.show();
     //endpoint verify customer untuk dapatkan order id + status, klo done jangan tampilkan barcode
     if(this.datauser == '' || isNaN(parseInt(this.datauser))){
-      alert('Harap Isi No handphone');
+      setTimeout(()=>{
+        alert('Harap Isi No handphone');
+      },1000);
+      this.overlay.hide();
       return;
     }
-    const request:any = await this.service.onValidateUser(this.datauser)
+    const request:any = await this.service.onValidateUser(this.datauser,this.password)
     const userLogin = sessionStorage.getItem('user');
-    if(request.status){
-      if(!userLogin){
-        sessionStorage.setItem('user',JSON.stringify({user:this.datauser}));
-      }
+    if(request.status || request.code == 404){
+      sessionStorage.setItem('user',JSON.stringify({user:this.datauser,data:request.data,outlet:request.user}));
       this.listdata = request.data;
-      this.historyOrder = Array.from(new Map(this.listdata.map(i => [i.outlet_id,i])).values());
+      this.listOutlet = request.user;
+      this.historyOrder = Array.from(new Map(this.listOutlet[0]['outlets'].map((i:any) => [i.outlet_id,i])).values());
+      
       this.state.set('searchOrselectOutlet');
-    }else{
-      if(request.code == 404){
-        if(!userLogin){
-          sessionStorage.setItem('user',JSON.stringify({user:this.datauser}));
-        }
-        this.state.set('searchOrselectOutlet');
-      }else{
-        alert("Failed");
-      }
     }
+    this.overlay.hide();
   }
 
   downloadImage() {
@@ -98,6 +132,21 @@ export class Verify implements AfterViewInit {
     this.tab.set(val);
   }
 
+  async toRegis(){
+    this.overlay.show();
+    const req:any = await this.service.onGetOutlet();
+    console.log(req.data);
+    this.overlay.hide();
+    if(req.status){
+      this.dataOutlet = req.data;
+    } 
+    this.state.set('register');
+  }
+
+  toLogin(){
+    this.state.set("need-verify");
+  }
+
   toList(){
     this.state.set("list");
   }
@@ -115,18 +164,32 @@ export class Verify implements AfterViewInit {
       alert("Harap Isi Service");
       return;
     }
+    if(Object.keys(this.dataOutletSelected).length > 0){
+      if(this.dataOutletSelected['active_flag'] == 'P'){
+        this.formdata.addControl('is_active', new FormControl('N'));
+      }
+    }else{
+      this.formdata.patchValue({customer_id:0});
+      this.formdata.addControl('is_active', new FormControl('N'));
+    }
     const orders = this.order.value.map((i:any) => ({
       ...i,
       service_id:parseInt(i.service_id)
     }));
     this.formdata.value.order_items = orders;
+    
     this.service.onSubmitOrder(this.formdata.value).then((res:any)=>{
-      console.log(res);
       if(res.status){
         this.formdata.reset();
         alert("Submit Order Successfully");
         this.pilihOutlet(this.outletSelected);
         this.changeTab('listing');
+      }else{
+        if(typeof res.message !== 'undefined'){
+          alert(res.message);
+        }else{
+          alert("Something Wrong!");
+        }
       }
 
     });
@@ -147,9 +210,16 @@ export class Verify implements AfterViewInit {
     this.state.set("list");
     this.loadingList.set(true);
     this.outletSelected = outletid;
+    const data = this.listdata.filter(v => v.outlet_id == outletid);
+    if(data.length){
+      this.dataOutletSelected = data[0];
+    }else{
+      this.dataOutletSelected = {};
+    }
+    console.log(data);
     setTimeout(()=>{
       this.service.onOrderByPhone(this.datauser,outletid).then((v:any)=>{
-          this.listdata = v.data;
+          this.orderList = v.data;
           this.loadingList.set(false);
       });
       this.service.onGetServiceType(outletid).then((s:any)=>{
@@ -253,9 +323,25 @@ export class Verify implements AfterViewInit {
     this.order.removeAt(i);
   }
 
+  async registUser(){
+    this.overlay.show();
+    const x = this.dataUserRegis['outlet_id'].toString();
+    this.dataUserRegis['outlet_id'] = parseInt(x);
+    console.log(this.dataUserRegis);
+    const req:any = await this.service.onRegisUser(this.dataUserRegis);
+    if(req.status){
+      alert("Register Successfully");
+      window.location.reload();
+    }else{
+      this.overlay.hide();
+      alert("Register Failed");
+    }
+  }
+
   onLogout(){
     sessionStorage.removeItem('user');
     window.location.reload();
   }
+
 
 }

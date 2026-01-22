@@ -11,4 +11,13 @@ export class ProfileService {
   async onGetDataUser(){
     return firstValueFrom(this.http.get('/api/userdata'));
   }
+
+  async onGetDashboardMaster(){
+    const total_outlet = await firstValueFrom(this.http.get('/api/dashboard/master/total-outlet'));
+    const total_user_outlet = await firstValueFrom(this.http.get('/api/dashboard/master/total-user-outlet'));
+    return {
+      total_outlet:total_outlet,
+      total_user_outlet:total_user_outlet
+    };
+  }
 }

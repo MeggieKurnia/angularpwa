@@ -10,6 +10,7 @@
   import { provideAnimations } from '@angular/platform-browser/animations';
   import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
   import { provideMessaging, getMessaging } from '@angular/fire/messaging';
+  import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
   import { environment } from '../environments/environment';
 
   export const appConfig: ApplicationConfig = {
@@ -19,6 +20,7 @@
         withFetch(),
         withInterceptors([authIntercepInterceptor])
       ),
+      provideCharts(withDefaultRegisterables()),
       provideFirebaseApp(() => initializeApp(environment.firebase)),
       provideMessaging(() => getMessaging()),
       provideAnimations(),

@@ -13,30 +13,125 @@
                 </a>
               </div>
               <!-- /Logo -->
-              <div class="text-center">
-                <h4 class="mb-2">Verify Pickup</h4>
-                <p class="mb-4">Please enter phone number or PIN</p>
-              </div>
-
-             
-                <div class="mb-3">
-                  <label for="email" class="form-label">No Telephone Atau PIN</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    [(ngModel)]="datauser"
-                    (keyup.enter)="verify()"
-                    autofocus
-                  />
+              <form (submit)="verify()">
+                <div class="text-center">
+                  <h4 class="mb-2">Panel Order</h4>
                 </div>
-                <div class="mb-3">
-                  <button class="btn btn-primary d-grid w-100" (click)="verify()" type="button">Verify</button>
-                </div>
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Phone Number / Email</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      name="datauser"
+                      [(ngModel)]="datauser"
+                      autofocus
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Password</label>
+                    <input
+                      type="password"
+                      class="form-control"
+                      [(ngModel)]="password"
+                      name="password"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <button class="btn btn-primary d-grid w-100" (click)="verify()" type="button">Verify</button>
+                  </div>
+                </form>
+                <p class="text-center">
+                  <span>Belum Punya Akun?</span>
+                  <a href="javascript:void(0)" (click)="toRegis()">
+                    <span>Buat akun</span>
+                  </a>
+                </p>
             </div>
           </div>
           <!-- /Register -->
+
         </div>
       </div>
+</div>
+
+
+<div class="container-xxl" *ngIf="state()=='register'">
+  <div class="authentication-wrapper authentication-basic container-p-y">
+    <div class="authentication-inner">
+      <!-- Register Card -->
+      <div class="card">
+        <div class="card-body">
+          <!-- Logo -->
+          <div class="app-brand justify-content-center mb-0">
+            <a href="index.html" class="app-brand-link">
+              <span class="app-brand-logo demo">
+                <img src="icons/icon-128x128.png"/>
+              </span>
+            </a>
+          </div>
+          <!-- /Logo -->
+          <div class="text-center">
+            <h4 class="mb-2">Form Register</h4>
+          </div>
+
+          <form id="formAuthentication" class="mb-3" (submit)="registUser()" method="POST">
+            <div class="mb-3">
+              <label for="username" class="form-label">Phone</label>
+              <input
+                [(ngModel)]="dataUserRegis.phone"
+                type="text"
+                class="form-control"
+                id="phone"
+                name="phone"
+                placeholder=""
+                autofocus
+              />
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Nama</label>
+              <input type="text" name="nama" [(ngModel)]="dataUserRegis.name" class="form-control"/>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Alamat</label>
+              <textarea [(ngModel)]="dataUserRegis.address" name="alamat" class="form-control"></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="text" [(ngModel)]="dataUserRegis.email" class="form-control" name="email" id="email" />
+            </div>
+            <div class="mb-3 form-password-toggle">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-group input-group-merge">
+                <input
+                  [(ngModel)]="dataUserRegis.password"
+                  type="password"
+                  class="form-control"
+                  name="password"
+                  placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                  aria-describedby="password"
+                />
+              </div>
+            </div>
+            <div class="mb-3">
+                <label for="outlet" class="form-label">Outlet</label>
+                <select class="form-control" name="outlet_id" [(ngModel)]="dataUserRegis.outlet_id">
+                  <option *ngFor="let oid of dataOutlet" value="{{oid.outlet_id}}">{{oid.outlet_name}} {{oid.address ? ' - '+oid.address : ''}}</option>
+                </select>
+            </div>
+            <button class="btn btn-primary d-grid w-100" type="submit">Sign up</button>
+          </form>
+
+          <p class="text-center">
+            <span>Sudah Punya Akun?</span>
+            <a href="javascript:void(0)" (click)="toLogin()">
+              <span>Login</span>
+            </a>
+          </p>
+        </div>
+      </div>
+      <!-- Register Card -->
+    </div>
+  </div>
 </div>
 
 <div class="list" *ngIf="state() == 'list'">
@@ -77,8 +172,8 @@
                         <th>Action</th>
                       </tr>
                       </thead>
-                      <tbody *ngIf="!isEmptyData(listdata)">
-                        <tr *ngFor="let l of listdata;" [class]="l.status == 'done' ? 'table-secondary' : ''">
+                      <tbody *ngIf="!isEmptyData(orderList)">
+                        <tr *ngFor="let l of orderList;" [class]="l.status == 'done' ? 'table-secondary' : ''">
                           <td>{{l.order_number}}</td>
                           <td><span [ngClass]="['badge',l.status == 'done' ? 'bg-label-primary' : 'bg-label-danger','me-1']">{{l.status}}</span></td>
                           <td><span class="badge bg-label-primary"> {{l.payment_status?.toString()?.replaceAll("_"," ")}}</span></td>
@@ -89,7 +184,7 @@
                           </td>
                         </tr>
                       </tbody>
-                      <tbody *ngIf="isEmptyData(listdata)">
+                      <tbody *ngIf="isEmptyData(orderList)">
                         <tr class="table-danger">
                           <td align="center" colspan="6">Not Found</td>
                         </tr>
@@ -206,7 +301,7 @@
   <div class="card" style="display: flex;justify-content: center;align-items: center; padding-top:40px; padding-bottom: 40px;" *ngIf="historyOrder.length">
     <div class="card-body" style="display: flex;justify-content: center;align-items: center;">
       <div class="item-center">
-        <h5>List Yang Sudah Pernah Order</h5>
+        <h5>Outlet Terdaftar</h5>
         <div class="row">
           <table class="table table-bordered">
             <thead>
@@ -219,7 +314,7 @@
             <thead>
               <tr *ngFor="let ho of historyOrder">
                 <td>{{ho.outlet_name}}</td>
-                <td>{{ho.outlet_address}}</td>
+                <td>{{ho.address}}</td>
                 <td>
                   <button class="btn btn-success btn-sm" type="button" (click)="pilihOutlet(ho.outlet_id)">Pilih</button>
                 </td>

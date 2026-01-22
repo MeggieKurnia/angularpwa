@@ -24,7 +24,7 @@ export const FormCustomer = {
 		{
 			"active_flag":{
 				"type":"select",
-				"option":[{"title":"Active","value":"Y"},{"title":"Inactive","value":"N"}],
+				"option":[{"title":"Active","value":"Y"},{"title":"Inactive","value":"N"},{"title":"Pending","value":"P"}],
 				"label":"Active ?"
 			}
 		},
