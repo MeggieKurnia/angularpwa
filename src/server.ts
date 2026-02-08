@@ -594,6 +594,9 @@ app.get('/api/dashboard/:type/:api',async(req,res)=>{
       endpoint = 'dashboard/total/outlets';
     }else if(api == 'total-user-outlet'){
       endpoint = 'dashboard/total/users-outlet';
+    }else if(api == 'filter-dashboard'){
+      endpoint = 'dashboard/total/orders-outlet?outlet_code='+req.query['outlet_code']+'&year='+req.query['year']+'&status='+req.query['status'];
+      console.log(endpoint);
     }
     const resp:any = await requestHttpBackend(endpoint,'GET',null,header);
     const js = await resp.json();

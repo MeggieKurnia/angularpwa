@@ -20,4 +20,12 @@ export class ProfileService {
       total_user_outlet:total_user_outlet
     };
   }
+
+  async onFilterDashboard(data:any){
+    return await firstValueFrom(this.http.get('/api/dashboard/master/filter-dashboard',{params:data}));
+  }
+
+  async onGetOutlet(){
+    return await firstValueFrom(this.http.get('/api/listof/outlet'));
+  }
 }

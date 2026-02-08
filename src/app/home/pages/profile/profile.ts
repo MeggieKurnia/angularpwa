@@ -5,6 +5,7 @@ import {ProfileService} from './profile-service';
 import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { ChartConfiguration,ChartData, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
+import { FormsModule } from '@angular/forms';
 import {
     NgbDatepicker, 
     NgbInputDatepicker, 
@@ -17,7 +18,7 @@ import {
 
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule,RouterModule, BaseChartDirective, NgbDatepickerModule],
+  imports: [CommonModule,RouterModule, BaseChartDirective, NgbDatepickerModule, FormsModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
@@ -39,6 +40,18 @@ export class Profile implements OnInit, AfterViewInit {
   dashboardMaster:any = {};
   barChartType = 'bar' as const;
   displayedValues:any = {};
+  valueStatus:any = [
+    {title:"Paid",value:"Paid"},
+    {title:"Partial Paid",value:"partial_paid"},
+    {title:"Unpaid",value:"unpaid"},
+  ];
+  form_outlet_code = '';
+  form_range_date_from = '';
+  form_range_date_to = '';
+  form_outlet_status = '';
+  year:any = [];
+  selectYear = '';
+  dataOutlet:any = [];
   public barChartOptions: ChartConfiguration<'bar'>['options'] = {
     // We use these empty structures as placeholders for dynamic theming.
     responsive: true,
@@ -132,6 +145,15 @@ export class Profile implements OnInit, AfterViewInit {
         this.isMaster = true;
         this.cdf.detectChanges();
         const dataDashboard:any = await this.srv.onGetDashboardMaster();
+        const getdataOutlet:any = await this.srv.onGetOutlet();
+        if(getdataOutlet['code'] == 200){
+          this.dataOutlet = getdataOutlet['data'];
+        }
+        const currentYear = new Date().getFullYear();
+        for (let y = 2025; y <= currentYear; y++) {
+          this.year.push(y);
+        }
+        this.selectYear = currentYear.toString();
         const total_outlet = dataDashboard.total_outlet;
         const total_user_outlet = dataDashboard.total_user_outlet;
         this.barChatTotalUser.labels = ['Total', 'Aktif', 'Nonaktif'];
@@ -153,6 +175,7 @@ export class Profile implements OnInit, AfterViewInit {
               backgroundColor: ['#3b82f6', '#22c55e', '#ef4444'].sort(() => Math.random() - 0.5).slice(0, len)
           }
         ];
+
         setTimeout(()=>{
           this.isloading.set(false);
         },1000);
@@ -182,7 +205,6 @@ export class Profile implements OnInit, AfterViewInit {
 
   onDateSelection(date: NgbDate,q:any) {
     if (!this.fromDate && !this.toDate) {
-      console.log('a');
       this.fromDate = date;
     } else if (this.fromDate && !this.toDate && date.after(this.fromDate)) {
       this.toDate = date;
@@ -224,8 +246,27 @@ export class Profile implements OnInit, AfterViewInit {
 
   formatRange(): string {
     if (!this.fromDate) return '';
-    const from = `${this.fromDate.year}/${this.fromDate.month}/${this.fromDate.day}`;
-    const to = this.toDate ? `${this.toDate.year}/${this.toDate.month}/${this.toDate.day}` : '';
-    return to ? `${from} - ${to}` : from;
+    const from = `${this.fromDate.year}-${this.fromDate.month.toString().length == 1 ? "0"+this.fromDate.month : this.fromDate.month}-${this.fromDate.day.toString().length == 1 ? "0"+this.fromDate.day : this.fromDate.day}`;
+    const to = this.toDate ? `${this.toDate.year}-${this.toDate.month.toString().length == 1 ? "0"+this.toDate.month : this.toDate.month}-${this.toDate.day.toString().length == 1 ? "0"+this.toDate.day : this.toDate.day}` : '';
+    if(to){
+      this.form_range_date_from = from;
+      this.form_range_date_to = to;
+      return `${from} | ${to}`;
+    }
+    return from;
+  }
+
+  async filterDashboard(){
+    if(!this.form_outlet_code){
+      alert("Please Input Outlet Code");
+      return;
+    }
+    console.log(this.selectYear,this.form_outlet_code);
+    const req = {
+      outlet_code:this.form_outlet_code,
+      year: this.selectYear.toString(),
+      status: this.form_outlet_status,
+    };
+    await this.srv.onFilterDashboard(req);
   }
 }
