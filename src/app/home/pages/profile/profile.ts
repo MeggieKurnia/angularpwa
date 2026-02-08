@@ -5,15 +5,29 @@ import {ProfileService} from './profile-service';
 import { AuthServiceMenu } from '@app/auth/auth-service-menu';
 import { ChartConfiguration,ChartData, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
+import {
+    NgbDatepicker, 
+    NgbInputDatepicker, 
+    NgbDateStruct, 
+    NgbCalendar, 
+    NgbDate,
+    NgbDatepickerModule,
+    NgbDateAdapter,
+    NgbDateParserFormatter} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule,RouterModule, BaseChartDirective],
+  imports: [CommonModule,RouterModule, BaseChartDirective, NgbDatepickerModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit, AfterViewInit {
   @ViewChild(BaseChartDirective) chart: BaseChartDirective<'bar'> | undefined;
+
+  fromDate: NgbDate | null = null;
+  toDate: NgbDate | null = null;
+  hoveredDate: NgbDate | null = null;
+
   srv = inject(ProfileService);
   isloading = signal(true);
   route = inject(Router);
@@ -162,5 +176,54 @@ export class Profile implements OnInit, AfterViewInit {
   goTo(val:string){
     console.log(`dynamic/order-list/list/${val}`);
     this.route.navigate([`dynamic/order-list/list/${val}`]);
+  }
+
+  onDateSelection(date: NgbDate,q:any) {
+    if (!this.fromDate && !this.toDate) {
+      console.log('a');
+      this.fromDate = date;
+    } else if (this.fromDate && !this.toDate && date.after(this.fromDate)) {
+      this.toDate = date;
+      q?.close();
+    } else {
+      this.fromDate = date;
+      this.toDate = null;
+    }
+  }
+
+  clearDate(){
+    this.fromDate = null;
+    this.toDate = null;
+    this.hoveredDate = null;
+  }
+
+  isFrom(date: NgbDate): boolean {
+    return this.fromDate ? date.equals(this.fromDate) : false;
+  }
+
+  isTo(date: NgbDate): boolean {
+    return this.toDate ? date.equals(this.toDate) : false;
+  }
+
+  isRange(date: NgbDate): boolean {
+    if (!this.fromDate) return false;
+
+    if (this.toDate && date.after(this.fromDate) && date.before(this.toDate)) {
+      return true;
+    }
+
+    // hover preview
+    if (this.hoveredDate && !this.toDate && date.after(this.fromDate) && date.before(this.hoveredDate)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  formatRange(): string {
+    if (!this.fromDate) return '';
+    const from = `${this.fromDate.year}/${this.fromDate.month}/${this.fromDate.day}`;
+    const to = this.toDate ? `${this.toDate.year}/${this.toDate.month}/${this.toDate.day}` : '';
+    return to ? `${from} - ${to}` : from;
   }
 }

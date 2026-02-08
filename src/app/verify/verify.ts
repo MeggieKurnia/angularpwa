@@ -16,7 +16,7 @@ export class Verify implements AfterViewInit {
   datauser = '';
   password = '';
   base64 = signal<string | null>(null);
-  state = signal('need-verify');
+  state = signal('loadingx');
   service = inject(VerifyService);
   listdata: any[] = [];
   orderList:any[] = [];
@@ -53,16 +53,17 @@ export class Verify implements AfterViewInit {
     if(isPlatformBrowser(this.platform)){
       const user = sessionStorage.getItem('user');
       if(user){
+        this.state.set('searchOrselectOutlet');
         const dataSessUser = JSON.parse(user);
-        setTimeout(()=>{
+        
           this.datauser = dataSessUser.user;
           this.listdata = dataSessUser.outlet;
           this.listOutlet = dataSessUser.outlet;
           if(this.listOutlet[0]['outlets'].length || typeof this.listOutlet[0]['outlets'] === 'undefined'){
             this.historyOrder = Array.from(new Map(this.listOutlet[0]['outlets'].map((i:any) => [i.outlet_id,i])).values());
           }
-          this.state.set('searchOrselectOutlet');
-        },500);
+      }else{
+        this.state.set('need-verify');
       }
     }
   }
@@ -217,7 +218,6 @@ export class Verify implements AfterViewInit {
     }else{
       this.dataOutletSelected = {};
     }
-    console.log(data);
     setTimeout(()=>{
       this.service.onOrderByPhone(this.datauser,outletid).then((v:any)=>{
           this.orderList = v.data;
@@ -256,7 +256,6 @@ export class Verify implements AfterViewInit {
   }
 
   createForm(){
-    console.log(this.listdata);
     this.formdata = this.fb.group({
       phone:[this.datauser, Validators.required],
       outlet_id:[this.outletSelected],
@@ -304,7 +303,6 @@ export class Verify implements AfterViewInit {
     const srvid = select.value;
     const srv = this.listService.find((s:any)=>s.service_id == srvid);
     this.order.at(index).patchValue({item_name:text,price_per_unit:srv.price,unit:srv.unit});
-    console.log(this.order.at(index));
   }
 
   availAdd(){
@@ -329,7 +327,6 @@ export class Verify implements AfterViewInit {
     this.overlay.show();
     const x = this.dataUserRegis['outlet_id'].toString();
     this.dataUserRegis['outlet_id'] = parseInt(x);
-    console.log(this.dataUserRegis);
     const req:any = await this.service.onRegisUser(this.dataUserRegis);
     if(req.status){
       alert("Register Successfully");

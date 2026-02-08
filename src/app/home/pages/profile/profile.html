@@ -128,5 +128,43 @@
         </canvas>
       </div>
     </div>
+
+    <div class="card mt-3">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-lg-3">
+            <input
+                style="background-color: transparent;"
+                class="form-control"
+                placeholder="mm/dd/yyyy"
+                ngbDatepicker
+                #dp="ngbDatepicker"
+                [dayTemplate]="t"
+                [autoClose]="false"
+                [displayMonths]="2"
+                [value]="formatRange()"
+                [footerTemplate]="footerTemplate"
+                readonly
+                (click)="dp.toggle()"
+            />
+            <ng-template #t let-date="date">
+              <span class="custom-day"
+                    (click)="onDateSelection(date,dp);"
+                    (mouseenter)="hoveredDate = date"
+                    (mouseleave)="hoveredDate = null"
+                    [class.from]="isFrom(date)"
+                    [class.to]="isTo(date)"
+                    [class.range]="isRange(date)">
+                {{ date.day }}
+              </span>
+            </ng-template>
+            <ng-template #footerTemplate>
+              <hr class="my-0" />
+              <button class="btn btn-danger btn-sm m-2 float-end" (click)="clearDate(); dp.close();">Clear</button>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
