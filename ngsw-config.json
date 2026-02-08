@@ -10,7 +10,7 @@
           "/favicon.ico",
           "/index.csr.html",
           "/index.html",
-          "/manifest.webmanifest",
+          "/manifest.json",
           "/*.css",
           "/*.js"
         ]
@@ -31,8 +31,12 @@
     {
       "name": "api",
       "urls": [
-        "http://localhost:4000",
-        "/api/**"
+        "/api/**",
+        "/me",
+        "/logout",
+        "/cekoutlet",
+        "/menux",
+        "/act"
       ],
       "cacheConfig": {
         "strategy": "performance",
