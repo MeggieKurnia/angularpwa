@@ -27,6 +27,7 @@ export class Profile implements OnInit, AfterViewInit {
   displayedValues:any = {};
   public barChartOptions: ChartConfiguration<'bar'>['options'] = {
     // We use these empty structures as placeholders for dynamic theming.
+    responsive: true,
     scales: {
       x: {
         min:0
@@ -61,6 +62,7 @@ export class Profile implements OnInit, AfterViewInit {
   };
   public barChartTotalUser: ChartConfiguration<'bar'>['options'] = {
     // We use these empty structures as placeholders for dynamic theming.
+    responsive: true,
     indexAxis:'y',
     scales: {
       x: {
